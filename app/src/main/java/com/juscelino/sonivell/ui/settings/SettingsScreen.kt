@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import com.juscelino.sonivell.system.PlaylistPublisher
 import androidx.compose.ui.res.pluralStringResource
+import com.juscelino.sonivell.data.iconStyle
 import com.juscelino.sonivell.data.MIN_DURATION_STEPS
 import com.juscelino.sonivell.data.SPEED_STEPS
 import androidx.compose.ui.text.font.FontWeight
@@ -396,6 +397,18 @@ private fun AppearancePage(settings: AppSettings, actions: SettingsActions) {
                 }
             }
         }
+    }
+    // Família dos ícones: o Phosphor no peso do layout (padrão) ou o Fluent em qualquer layout.
+    Group(stringResource(R.string.settings_icon_style)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconStyleOption(settings.uiStyle.iconStyle, stringResource(R.string.icon_set_phosphor), !settings.fluentIcons, Modifier.weight(1f)) {
+                actions.onUpdate { it.copy(fluentIcons = false) }
+            }
+            IconStyleOption(IconStyle.FLUENT, stringResource(R.string.icon_set_fluent), settings.fluentIcons, Modifier.weight(1f)) {
+                actions.onUpdate { it.copy(fluentIcons = true) }
+            }
+        }
+        Text(stringResource(R.string.settings_icon_style_hint), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 8.dp))
     }
     Group(stringResource(R.string.settings_accent)) {
         val dynamicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

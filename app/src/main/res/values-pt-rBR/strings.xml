@@ -195,6 +195,7 @@
     <string name="theme_dark">Escuro</string>
     <string name="settings_accent">Cor de destaque</string>
     <string name="settings_icon_style">Estilo dos ícones</string>
+    <string name="settings_icon_style_hint">O Phosphor acompanha o traço do layout; o Fluent (Microsoft) vale em todos os layouts.</string>
     <string name="icon_style_fine">Fino</string>
     <string name="icon_style_rounded">Grosso</string>
     <string name="accent_lime">Lima</string>

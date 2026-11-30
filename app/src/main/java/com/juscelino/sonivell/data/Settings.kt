@@ -37,6 +37,10 @@ enum class UiStyle {
 val UiStyle.iconStyle: IconStyle
     get() = if (this == UiStyle.ESSENCIAL) IconStyle.FINO else IconStyle.TRACO
 
+/** Ícones em uso: o Fluent, quando ligado em Aparência, ou o peso do Phosphor do layout. */
+val AppSettings.appliedIconStyle: IconStyle
+    get() = if (fluentIcons) IconStyle.FLUENT else uiStyle.iconStyle
+
 /** Temas que usam as telas do Sonivell (Para você, Biblioteca pelos cartões, Perfil, Flow, Mapa…). */
 val UiStyle.usesSonivellScreens: Boolean
     get() = this == UiStyle.SONIVELL
@@ -98,6 +102,8 @@ data class AppSettings(
     val artBackdrop: Boolean = true,
     /** Troca todo o vidro (fundo da capa, desfoque e cartões translúcidos) por superfícies sólidas. */
     val reduceTransparency: Boolean = false,
+    /** Trocar os ícones do Phosphor pelos do Fluent UI (Microsoft), em qualquer layout. */
+    val fluentIcons: Boolean = false,
 )
 
 /** Velocidades oferecidas. */
@@ -148,6 +154,7 @@ class SettingsStore(private val prefs: SharedPreferences) {
             .putBoolean(KEY_VISUALIZER, next.visualizer)
             .putBoolean(KEY_ART_BACKDROP, next.artBackdrop)
             .putBoolean(KEY_REDUCE_TRANSPARENCY, next.reduceTransparency)
+            .putBoolean(KEY_FLUENT_ICONS, next.fluentIcons)
             .apply()
     }
 
@@ -186,6 +193,7 @@ class SettingsStore(private val prefs: SharedPreferences) {
         visualizer = prefs.getBoolean(KEY_VISUALIZER, false),
         artBackdrop = prefs.getBoolean(KEY_ART_BACKDROP, true),
         reduceTransparency = prefs.getBoolean(KEY_REDUCE_TRANSPARENCY, false),
+        fluentIcons = prefs.getBoolean(KEY_FLUENT_ICONS, false),
     )
 
     companion object {
@@ -219,6 +227,7 @@ class SettingsStore(private val prefs: SharedPreferences) {
         const val KEY_VISUALIZER = "visualizer"
         const val KEY_ART_BACKDROP = "art_backdrop"
         const val KEY_REDUCE_TRANSPARENCY = "reduce_transparency"
+        const val KEY_FLUENT_ICONS = "fluent_icons"
         /** Escrita pelo MainViewModel: a fila atual é do SMART. */
         const val KEY_SMART_MODE = "smart_mode"
     }
