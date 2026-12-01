@@ -298,7 +298,9 @@ private fun MainContent(vm: MainViewModel) {
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
 
+    // library = resultados do Explorar (com a busca); browse = a biblioteca inteira, para o resto do app.
     val library by vm.library.collectAsStateWithLifecycle()
+    val browse by vm.browse.collectAsStateWithLifecycle()
     val collectionSorts by vm.collectionSorts.collectAsStateWithLifecycle()
     val player by vm.playerState.collectAsStateWithLifecycle()
     val current by vm.currentTrack.collectAsStateWithLifecycle()
@@ -682,6 +684,8 @@ private fun MainContent(vm: MainViewModel) {
                     Routes.LIBRARY to LibraryMode.Biblioteca,
                 ).forEach { (r, mode) ->
                     composable(r) {
+                        // Só o Explorar tem campo de busca; Início e Biblioteca mostram tudo.
+                        val modeState = if (mode == LibraryMode.Buscar) library else browse
                         if (r == Routes.LIBRARY && initialStyle.usesSonivellScreens && !startRouted) {
                             LaunchedEffect(Unit) {
                                 startRouted = true
@@ -694,20 +698,20 @@ private fun MainContent(vm: MainViewModel) {
                         }
                         when (uiStyle) {
                             UiStyle.ONDAS -> LibraryScreenOndas(
-                                mode = mode, state = library, favorites = favorites, currentId = current?.id,
+                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
                                 contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
                                 forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
                                 genreOfMonth = genreOfMonth, recentSearches = recentSearches, tagBannerCount = tagBannerCount,
                                 lyricHits = lyricHits,
                             )
                             UiStyle.CONTRASTE -> LibraryScreenContraste(
-                                mode = mode, state = library, favorites = favorites, currentId = current?.id,
+                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
                                 contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
                                 forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
                                 tagBannerCount = tagBannerCount,
                             )
                             UiStyle.ESSENCIAL -> LibraryScreenEssencial(
-                                mode = mode, state = library, favorites = favorites, currentId = current?.id,
+                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
                                 contentPadding = listPadding, actions = libraryActions,
                                 forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
                                 recentSearches = recentSearches, tagBannerCount = tagBannerCount,
@@ -721,7 +725,7 @@ private fun MainContent(vm: MainViewModel) {
                                     BackHandler { activity?.finish() }
                                     SvHomeScreen(
                                         contentPadding = listPadding,
-                                        state = library,
+                                        state = modeState,
                                         favoritesCount = favorites.size,
                                         playlistCount = playlists.size,
                                         mixSeeds = forYou.mixSeeds,
@@ -745,21 +749,21 @@ private fun MainContent(vm: MainViewModel) {
                                     )
                                 }
                                 LibraryMode.Buscar -> LibraryScreenOndas(
-                                    mode = mode, state = library, favorites = favorites, currentId = current?.id,
+                                    mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
                                     contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
                                     forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
                                     genreOfMonth = genreOfMonth, recentSearches = recentSearches, tagBannerCount = tagBannerCount,
                                     lyricHits = lyricHits,
                                 )
                                 LibraryMode.Biblioteca -> SvLibraryScreen(
-                                    state = library, favorites = favorites, playlists = playlists, smartPlaylists = smartPlaylists,
+                                    state = modeState, favorites = favorites, playlists = playlists, smartPlaylists = smartPlaylists,
                                     contentPadding = listPadding, actions = libraryActions,
                                     tab = svLibraryTab, onTab = { svLibraryTab = it },
                                     tagBannerCount = tagBannerCount,
                                 )
                             }
                             UiStyle.CLASSICA -> LibraryScreenClassica(
-                                mode = mode, state = library, favorites = favorites, currentId = current?.id,
+                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
                                 contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
                                 forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
                                 recentSearches = recentSearches, genreOfMonth = genreOfMonth, tagBannerCount = tagBannerCount,
@@ -772,7 +776,7 @@ private fun MainContent(vm: MainViewModel) {
                 composable(Routes.PROFILE) {
                     SvProfileScreen(
                         trackCount = library.allTracks.size,
-                        artistCount = library.artists.size,
+                        artistCount = browse.artists.size,
                         monthListenedMs = monthStats.listenedMs,
                         smartAvailable = vm.smart.isAvailable,
                         analysed = smartProgress.analysed,
@@ -808,7 +812,7 @@ private fun MainContent(vm: MainViewModel) {
                 }
                 composable(Routes.SV_MAP) {
                     SvMapScreen(
-                        genres = library.genres,
+                        genres = browse.genres,
                         contentPadding = listPadding,
                         onBack = { nav.popBackStack() },
                         onOpenGenre = { nav.navigate(Routes.genre(it)) },
@@ -865,12 +869,12 @@ private fun MainContent(vm: MainViewModel) {
                 }
                 composable(Routes.GENRE) { entry ->
                     val name = entry.arguments?.getString("name")
-                    val genre = library.genres.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                    val genre = browse.genres.firstOrNull { it.name.equals(name, ignoreCase = true) }
                     Collection(genre?.let { CollectionData(it.name, stringResource(R.string.tab_genres), it.tracks, kind = "genre") })
                 }
                 composable(Routes.FOLDER) { entry ->
                     val path = entry.arguments?.getString("path")
-                    val folder = library.folders.firstOrNull { it.path == path }
+                    val folder = browse.folders.firstOrNull { it.path == path }
                     Collection(folder?.let { CollectionData(it.name, it.path, it.tracks, kind = "folder") })
                 }
                 composable(Routes.PLAYLIST, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
