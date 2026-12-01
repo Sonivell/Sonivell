@@ -9,8 +9,9 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /**
- * Estilo dos ícones escolhido em Aparência: o peso do traço do Phosphor (phosphoricons.com).
- * Os nomes das constantes ficam os de antes para a escolha salva continuar valendo.
+ * Estilo dos ícones: o peso do traço do Phosphor (phosphoricons.com), que cada layout escolhe,
+ * ou o Fluent UI System Icons, ligado em Aparência. Os nomes das constantes ficam os de antes
+ * para a escolha salva continuar valendo.
  */
 enum class IconStyle {
     /** Phosphor Light: traço fino. */
@@ -21,6 +22,9 @@ enum class IconStyle {
 
     /** Phosphor Regular: o peso padrão. */
     TRACO,
+
+    /** Fluent UI System Icons (Microsoft): Regular nas linhas, Filled nos estados ativos. */
+    FLUENT,
 }
 
 /**
@@ -227,15 +231,118 @@ private fun phosphorIcons(w: Weight): SonivellIcons {
     )
 }
 
-/** Cada peso é montado só quando usado pela primeira vez. */
+/** Monta um vetor a partir de um caminho do Fluent (viewBox 0 0 24 24). */
+private fun fluentVector(name: String, path: String, autoMirror: Boolean = false): ImageVector =
+    ImageVector.Builder(
+        name = "Fluent.$name",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+        autoMirror = autoMirror,
+    )
+        .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black))
+        .build()
+
+/**
+ * O conjunto inteiro no Fluent, com a mesma regra do Phosphor: linhas no Regular; estados ativos e
+ * controles de reprodução no Filled. A onda do Para você continua a do Sonivell, no traço do Fluent.
+ */
+private fun fluentIcons(): SonivellIcons {
+    val F = Fluent
+    fun line(name: String, p: FluentPath, autoMirror: Boolean = false) = fluentVector("Regular.$name", p.regular, autoMirror)
+    fun solid(name: String, p: FluentPath) = fluentVector("Filled.$name", p.filled)
+    return SonivellIcons(
+        back = line("back", F.ArrowLeft, autoMirror = true),
+        close = line("close", F.Dismiss),
+        check = line("check", F.Checkmark),
+        add = line("add", F.Add),
+        remove = line("remove", F.Subtract),
+        search = line("search", F.Search),
+        searchActive = solid("search", F.Search),
+        settings = line("settings", F.Settings),
+        more = line("more", F.MoreVertical),
+        moreHoriz = line("moreHoriz", F.MoreHorizontal),
+        collapse = line("collapse", F.ChevronDown),
+        chevron = line("chevron", F.ChevronRight, autoMirror = true),
+        play = solid("play", F.Play),
+        pause = solid("pause", F.Pause),
+        skipPrevious = solid("skipPrevious", F.Previous),
+        skipNext = solid("skipNext", F.Next),
+        shuffle = line("shuffle", F.ArrowShuffle),
+        smart = line("smart", F.Sparkle),
+        repeat = line("repeat", F.ArrowRepeatAll),
+        repeatOne = line("repeatOne", F.ArrowRepeat1),
+        like = line("like", F.Heart),
+        liked = solid("liked", F.Heart),
+        queue = line("queue", F.TextBulletListLtr, autoMirror = true),
+        playNext = line("playNext", F.ArrowEnterUp),
+        addToPlaylist = line("addToPlaylist", F.TextBulletListAdd),
+        removeItem = line("removeItem", F.SubtractCircle),
+        dragHandle = line("dragHandle", F.ReOrderDotsVertical),
+        album = line("album", F.Record),
+        artist = line("artist", F.Person),
+        genre = line("genre", F.Guitar),
+        folder = line("folder", F.Folder),
+        folderOpen = line("folderOpen", F.FolderOpen),
+        share = line("share", F.Share),
+        edit = line("edit", F.Edit),
+        delete = line("delete", F.Delete),
+        export = line("export", F.ArrowExportLtr, autoMirror = true),
+        sleep = line("sleep", F.WeatherMoon),
+        timer = line("timer", F.Timer),
+        timerOff = line("timerOff", F.TimerOff),
+        musicNote = line("musicNote", F.MusicNote1),
+        lyrics = line("lyrics", F.Mic),
+        nowPlaying = line("nowPlaying", F.DataBarVertical),
+        device = line("device", F.Phone),
+        volumeUp = line("volumeUp", F.Speaker2),
+        volumeDown = line("volumeDown", F.Speaker1),
+        sort = line("sort", F.ArrowSort),
+        home = line("home", F.Home),
+        homeActive = solid("home", F.Home),
+        library = line("library", F.MusicNote2),
+        libraryActive = solid("library", F.MusicNote2),
+        forYou = waveIcon("Fluent.forYou", 1.5f),
+        forYouActive = waveIcon("Fluent.forYouActive", 2.3f),
+        grid = line("grid", F.Grid),
+        list = line("list", F.List),
+        profile = line("profile", F.PersonCircle),
+        profileActive = solid("profile", F.PersonCircle),
+        trendUp = line("trendUp", F.ArrowTrending),
+        trendDown = line("trendDown", F.ArrowTrendingDown),
+        fresh = line("fresh", F.StarEmphasis),
+        recent = line("recent", F.Clock),
+        star = line("star", F.Star),
+        starFilled = solid("star", F.Star),
+        image = line("image", F.Image),
+        imageRemove = line("imageRemove", F.ImageOff),
+        ringtone = line("ringtone", F.AlertOn),
+        block = line("block", F.Prohibited),
+        blockArtist = line("blockArtist", F.PersonProhibited),
+        rules = line("rules", F.Options),
+        save = line("save", F.Save),
+        appearance = line("appearance", F.Color),
+        car = line("car", F.VehicleCar),
+        playback = line("playback", F.PlayCircle),
+        transitions = line("transitions", F.ArrowSwap),
+        history = line("history", F.DataTrending),
+        backup = line("backup", F.CloudArrowUp),
+        info = line("info", F.Info),
+    )
+}
+
+/** Cada conjunto é montado só quando usado pela primeira vez. */
 private val LightIcons: SonivellIcons by lazy { phosphorIcons(Weight.LIGHT) }
 private val RegularIcons: SonivellIcons by lazy { phosphorIcons(Weight.REGULAR) }
 private val BoldIcons: SonivellIcons by lazy { phosphorIcons(Weight.BOLD) }
+private val FluentIconSet: SonivellIcons by lazy { fluentIcons() }
 
 fun IconStyle.icons(): SonivellIcons = when (this) {
     IconStyle.FINO -> LightIcons
     IconStyle.ARREDONDADO -> BoldIcons
     IconStyle.TRACO -> RegularIcons
+    IconStyle.FLUENT -> FluentIconSet
 }
 
 val LocalSonivellIcons = staticCompositionLocalOf { IconStyle.TRACO.icons() }

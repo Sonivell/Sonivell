@@ -1,6 +1,6 @@
 package com.juscelino.sonivell
 
-import com.juscelino.sonivell.data.iconStyle
+import com.juscelino.sonivell.data.appliedIconStyle
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
             SonivellTheme(
                 accent = settings.accent,
                 darkTheme = dark,
-                iconStyle = settings.uiStyle.iconStyle,
+                iconStyle = settings.appliedIconStyle,
                 darkBackground = settings.darkBackground,
                 tintedBackground = settings.tintedBackground,
                 systemColors = settings.systemColors,
