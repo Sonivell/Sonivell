@@ -29,10 +29,13 @@ class LibraryBrowser(private val context: Context, private val prefs: SharedPref
 
     private suspend fun library(): List<Track> = lock.withLock {
         val now = System.currentTimeMillis()
-        tracks?.takeIf { now - loadedAt < CACHE_MS } ?: MusicRepository(context).loadTracks().also {
-            tracks = it
-            loadedAt = now
-        }
+        tracks?.takeIf { now - loadedAt < CACHE_MS }
+            // MediaStore fora do ar: usa a lista anterior e tenta de novo na próxima chamada.
+            ?: MusicRepository(context).loadTracks()?.also {
+                tracks = it
+                loadedAt = now
+            }
+            ?: tracks.orEmpty()
     }
 
     /** Todas as faixas do aparelho (com o cache de alguns minutos), para quem abastece a fila no serviço. */

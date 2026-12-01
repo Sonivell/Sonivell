@@ -346,15 +346,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * com a busca esperando a digitação acalmar. Antes rodava na thread principal a cada tecla,
      * normalizando os textos a cada comparação (auditoria PERF-01).
      */
-    @OptIn(kotlinx.coroutines.FlowPreview::class)
-    private val libraryComputed = combine(
-        allTracks,
-        query.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MS },
-        tab,
-        sort,
-        sorts,
-    ) { all, q, t, s, gs ->
-        if (all == null) return@combine LibraryState(loading = true, query = q, tab = t, sort = s, sorts = gs)
+    private fun computeLibrary(all: List<Track>?, q: String, t: LibraryTab, s: SortOrder, gs: LibrarySorts): LibraryState {
+        if (all == null) return LibraryState(loading = true, query = q, tab = t, sort = s, sorts = gs)
         val keys = SortKeys()
         // Busca tolerante (sem acentos, fora de ordem, pequenos erros, anos/décadas).
         val parsed = Search.parse(q)
@@ -378,7 +371,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val albums = filtered.groupBy { it.albumId }.map { (id, ts) ->
             Album(id, ts.first().album, albumArtistOf(allByAlbum[id] ?: ts, variousArtists), ts)
         }
-        LibraryState(
+        return LibraryState(
             loading = false,
             allTracks = all,
             tracks = sorted,
@@ -411,6 +404,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             sort = s,
             sorts = gs,
         )
+    }
+
+    /**
+     * A biblioteca inteira, sem a busca: é o que Início, Biblioteca e as telas de pasta, gênero etc.
+     * mostram. Antes todas liam o estado filtrado pela busca do Explorar, que continuava valendo sem
+     * campo visível: depois de buscar e tocar algo, a Biblioteca ficava só com aquilo até forçar a parada.
+     */
+    private val browseComputed = combine(allTracks, tab, sort, sorts) { all, t, s, gs -> computeLibrary(all, "", t, s, gs) }
+        .flowOn(Dispatchers.Default)
+
+    val browse: StateFlow<LibraryState> = browseComputed
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
+
+    /** Resultados do Explorar: com a busca vazia, é a própria [browse] (sem refazer as contas). */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private val libraryComputed = combine(browseComputed, query.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MS }) { b, q ->
+        if (q.isBlank() || b.loading) b.copy(query = q) else computeLibrary(b.allTracks, q, b.tab, b.sort, b.sorts)
     }.flowOn(Dispatchers.Default)
 
     /** O texto digitado entra na hora (o campo de busca o lê daqui); o resultado chega logo depois. */
@@ -717,7 +727,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Relê o MediaStore; [train] = treinar o gosto depois (não a cada atualização automática). */
     private fun reload(train: Boolean) {
         viewModelScope.launch {
-            scanned = repository.loadTracks()
+            // MediaStore fora do ar: fica a lista de antes (antes virava uma biblioteca vazia).
+            scanned = repository.loadTracks() ?: if (allTracks.value == null) emptyList() else return@launch
             _scannedFolders.value = scanned.map { it.folder }.distinct().sortedBy { sortKey(it.substringAfterLast('/')) }
             val tracks = applyLibraryFilter()
             if (smart.isAvailable) {

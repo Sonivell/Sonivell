@@ -5,13 +5,18 @@ import android.content.ContentUris
 import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Lê as músicas do aparelho direto do MediaStore — sem banco próprio, leve e rápido. */
 class MusicRepository(private val context: Context) {
 
-    suspend fun loadTracks(): List<Track> = withContext(Dispatchers.IO) {
+    /**
+     * As faixas do aparelho, ou null quando o MediaStore não respondeu (o provedor de mídia estava
+     * reiniciando, sem permissão etc.). Null não é "nenhuma música": quem chama mantém a lista que já tinha.
+     */
+    suspend fun loadTracks(): List<Track>? = withContext(Dispatchers.IO) {
         val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         } else {
@@ -47,13 +52,23 @@ class MusicRepository(private val context: Context) {
         }.toTypedArray()
 
         val tracks = mutableListOf<Track>()
-        context.contentResolver.query(
-            collection,
-            projection,
-            "${MediaStore.Audio.Media.IS_MUSIC} != 0",
-            null,
-            "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC",
-        )?.use { c ->
+        val cursor = try {
+            context.contentResolver.query(
+                collection,
+                projection,
+                "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+                null,
+                "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC",
+            )
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "MediaStore indisponível", e)
+            null
+        }
+        if (cursor == null) {
+            Log.w(TAG, "MediaStore não respondeu; a biblioteca atual fica como está")
+            return@withContext null
+        }
+        cursor.use { c ->
             val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
@@ -116,5 +131,9 @@ class MusicRepository(private val context: Context) {
             }
         }
         tracks
+    }
+
+    private companion object {
+        const val TAG = "MusicRepository"
     }
 }
