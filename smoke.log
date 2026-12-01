@@ -1,0 +1,10 @@
+variant=default rc=0
+    SMOKE: dim=960 norm=0.9999995789284208
+variant=arena rc=0
+    SMOKE: dim=960 norm=0.9999995789284208
+variant=noopt rc=0
+    SMOKE: dim=960 norm=0.9999995789284208
+variant=nopattern rc=0
+    SMOKE: dim=960 norm=0.9999995789284208
+variant=threads rc=0
+    SMOKE: dim=960 norm=0.9999995789284208
