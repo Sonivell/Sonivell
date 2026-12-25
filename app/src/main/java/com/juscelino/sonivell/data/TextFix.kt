@@ -9,7 +9,6 @@ import java.nio.charset.CodingErrorAction
  * Conserta tags gravadas com a codificação errada ("Whatâ€™s" → "What’s", "SÃ£o" → "São"):
  * texto UTF-8 que algum programa leu como Windows-1252. Só mexe quando o texto tem a marca
  * típica do erro e a volta para UTF-8 é válida; senão devolve o texto como veio.
- * (Uma cópia igual vive no desktop, em Basics.kt.)
  */
 object TextFix {
     private val marker = Regex(

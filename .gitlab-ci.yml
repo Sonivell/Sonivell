@@ -1,7 +1,7 @@
 # CI do Sonivell no GitLab. Para poupar os 400 min/mês do plano gratuito:
 #  - os jobs rodam só quando você clica em "Run" (manual) ou em tags v*;
 #  - o cache do Gradle é reaproveitado entre execuções.
-# Os artefatos (APKs, .deb e capturas de tela) ficam em Build > Jobs > Download artifacts.
+# Os artefatos (APKs) ficam em Build > Jobs > Download artifacts.
 
 image: eclipse-temurin:21-jdk-jammy
 
@@ -53,51 +53,4 @@ apk:
     paths:
       - app/build/outputs/apk/lite/release/*.apk
       - app/build/outputs/apk/smart/release/*.apk
-    expire_in: 30 days
-
-desktop-deb:
-  extends: .manual_or_tag
-  stage: build
-  timeout: 40m
-  before_script:
-    - apt-get update -qq && apt-get install -y -qq fakeroot dpkg-dev binutils curl xz-utils file >/dev/null
-  script:
-    - ./gradlew -Psonivell.desktop=only :desktop:packageDeb
-    # inclui o ffmpeg como dependência do pacote
-    - deb=$(find desktop/build -name "*.deb" | head -n 1)
-    - work=$(mktemp -d)
-    - dpkg-deb -R "$deb" "$work/pkg"
-    - control="$work/pkg/DEBIAN/control"
-    - if grep -q '^Depends:' "$control"; then sed -i 's/^Depends:\(.*\)$/Depends:\1, ffmpeg/' "$control"; else echo 'Depends: ffmpeg' >> "$control"; fi
-    - chmod 0755 "$work/pkg/DEBIAN"
-    - fakeroot dpkg-deb --root-owner-group -b "$work/pkg" "$work/out.deb"
-    - mkdir -p dist && cp "$work/out.deb" "dist/$(basename "$deb")"
-    - dpkg-deb -I dist/*.deb
-    - tools/desktop-appimage.sh && cp desktop/build/appimage/*.AppImage dist/
-    - ./gradlew -Psonivell.desktop=only :desktop:test
-  artifacts:
-    name: sonivell-desktop-deb
-    paths:
-      - dist/*.deb
-      - dist/*.AppImage
-    expire_in: 30 days
-
-desktop-screenshots:
-  extends: .manual_or_tag
-  stage: test
-  needs: [desktop-deb]
-  timeout: 20m
-  allow_failure: true
-  script:
-    - apt-get update -qq
-    - apt-get install -y -qq xvfb xdotool imagemagick ffmpeg x11-utils fonts-dejavu-core libgl1 libxrender1 libxtst6 libxi6 libfreetype6 libasound2 >/dev/null
-    - mkdir -p /usr/share/applications /usr/share/desktop-directories /etc/xdg/menus/applications-merged /usr/share/mime/packages
-    - dpkg -i dist/*.deb || true
-    - apt-get install -f -y -qq >/dev/null
-    - bash tools/desktop-screenshot.sh "$CI_PROJECT_DIR/screenshots"
-  artifacts:
-    when: always
-    name: sonivell-desktop-screenshots
-    paths:
-      - screenshots/
     expire_in: 30 days

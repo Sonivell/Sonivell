@@ -1,6 +1,6 @@
 name: Ícones do app
 
-# Gera os PNGs dos ícones (Android lite/smart e PC) a partir de tools/gen_app_icons.py.
+# Gera os PNGs dos ícones (Android lite e smart) a partir de tools/gen_app_icons.py.
 #  - gerar:    roda o script (só leitura) e guarda os PNGs como artefato;
 #  - publicar: faz o commit dos PNGs na própria branch. Só em branches icones/** (push) ou execução
 #              manual fora da main, para só este job ter escrita (mesmo padrão do "capturas").
@@ -43,8 +43,6 @@ jobs:
             app/src/smart/res/mipmap-*/ic_launcher*.png
             app/src/lite/res/mipmap-*/ic_launcher*.png
             app/src/main/ic_launcher-playstore.png
-            desktop/packaging/sonivell.png
-            desktop/src/main/resources/icon.png
           if-no-files-found: error
 
   publicar:
@@ -69,7 +67,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          git add -A app/src/smart/res app/src/lite/res app/src/main/ic_launcher-playstore.png desktop/packaging/sonivell.png desktop/src/main/resources/icon.png
+          git add -A app/src/smart/res app/src/lite/res app/src/main/ic_launcher-playstore.png
           if git diff --cached --quiet; then
             echo "::notice::Ícones já estavam atualizados."
             exit 0

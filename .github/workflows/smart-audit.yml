@@ -1,12 +1,11 @@
 name: SMART — testes do motor
 
-# Testes de regressão e de qualidade da fila do SMART (desktop-smart/src/jvmTest), mais os testes do
-# PC que usam o motor. Roda em pull requests que mexem no motor e sob demanda.
+# Testes de regressão e de qualidade da fila do SMART (core/smart/src/androidHostTest).
+# Roda em pull requests que mexem no motor e sob demanda.
 on:
   pull_request:
     paths:
       - 'core/smart/**'
-      - 'desktop-smart/**'
       - '.github/workflows/smart-audit.yml'
   workflow_dispatch:
 
@@ -28,21 +27,18 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-      - name: Dependências (cmake para a libljq4, ffmpeg para o teste de ponta a ponta)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake g++ ffmpeg >/dev/null
 
       - name: Testes do motor (cenários sintéticos e regressões numéricas)
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew -Psonivell.desktop=only :desktop-smart:jvmTest -i 2>&1 | tee smart-tests.log
-          echo "### Métricas SMART-EVAL" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -o 'SMART-EVAL.*' smart-tests.log >> "$GITHUB_STEP_SUMMARY" || true
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Testes do PC (ONNX Runtime, ffmpeg e fila de ponta a ponta)
-        run: ./gradlew -Psonivell.desktop=only :desktop:test
+          ./gradlew :core:smart:testAndroidHostTest -i 2>&1 | tee smart-tests.log
+          {
+            echo "### Métricas SMART-EVAL"
+            echo '```'
+            grep -o 'SMART-EVAL.*' smart-tests.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Relatórios
         if: always()
@@ -50,7 +46,6 @@ jobs:
         with:
           name: smart-test-reports
           path: |
-            desktop-smart/build/reports/tests/
-            desktop/build/reports/tests/
+            core/smart/build/reports/tests/
             smart-tests.log
           if-no-files-found: ignore

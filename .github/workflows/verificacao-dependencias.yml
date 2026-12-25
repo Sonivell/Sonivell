@@ -54,17 +54,11 @@ jobs:
       - name: Gerar os hashes rodando as mesmas tarefas do CI
         run: |
           cp .github/ci/verification-metadata.base.xml gradle/verification-metadata.xml
-          # Tudo numa execução só, com o app e o PC juntos: assim o arquivo cobre os APKs, os testes,
-          # o lint, o .deb, o motor SMART do PC e a lista usada pelo OSV-Scanner. Sem a chave (este job não
-          # recebe secrets), só o empacotamento do release falha, depois de baixar tudo o que ele usa.
+          # Tudo numa execução só, com tudo junto: assim o arquivo cobre os APKs, os testes,
+          # o lint e o motor SMART. Sem a chave (este job não recebe secrets), só o empacotamento do release falha, depois de baixar tudo o que ele usa.
           ./gradlew --write-verification-metadata sha256 --continue --no-configuration-cache \
-            -Psonivell.desktop=true \
-            --init-script .github/ci/travar-runtime.gradle \
             assembleLiteRelease assembleSmartRelease :app:testLiteDebugUnitTest \
-            :app:lintLiteDebug :app:lintSmartDebug \
-            :desktop:packageDeb :desktop:createDistributable :desktop:test :desktop-smart:jvmTest \
-            sonivellTravarRuntime || echo "::warning::Alguma tarefa falhou; os hashes das dependências baixadas foram gravados mesmo assim."
-          find . -name gradle.lockfile -not -path './.gradle/*' -delete
+            :app:lintLiteDebug :app:lintSmartDebug :core:smart:testAndroidHostTest || echo "::warning::Alguma tarefa falhou; os hashes das dependências baixadas foram gravados mesmo assim."
           n=$(grep -c '<component ' gradle/verification-metadata.xml || true)
           echo "::notice::$n componentes verificados"
           [ "$n" -gt 50 ] || { echo "::error::poucos componentes ($n): a geração falhou"; exit 1; }
@@ -72,7 +66,6 @@ jobs:
       - name: Conferir com a verificação ligada
         run: |
           ./gradlew --no-configuration-cache help
-          ./gradlew --no-configuration-cache -Psonivell.desktop=only help
 
       - name: Gravar no branch
         env:

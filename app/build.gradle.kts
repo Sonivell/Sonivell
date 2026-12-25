@@ -13,7 +13,7 @@ fun requiredEnv(name: String): String =
     System.getenv(name)?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("SONIVELL_KEYSTORE foi definido, mas falta $name.")
 
-// Versão única (version.properties na raiz): a mesma no APK lite, no SMART, no .deb e no AppImage.
+// Versão única (version.properties na raiz): a mesma no APK lite e no SMART.
 val sonivellVersionName: String = Properties()
     .apply { rootProject.file("version.properties").inputStream().use { load(it) } }
     .getProperty("versionName")

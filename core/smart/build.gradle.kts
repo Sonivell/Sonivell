@@ -20,7 +20,9 @@ kotlin {
         compileSdk = 36
         minSdk = 24
         // Host tests are OPT-IN on com.android.kotlin.multiplatform.library.
-        // Without this block, commonTest silently never runs on the JVM.
+        // Engine evaluation and regressions (synthetic scenarios, no ONNX models):
+        //   ./gradlew :core:smart:testAndroidHostTest
+        withHostTest {}
     }
 
     // iOS inference is injected by the application shell through IosInferenceProvider.
@@ -39,6 +41,10 @@ kotlin {
             implementation(libs.onnxruntime.android)
             implementation(project(":core:ort-ops"))
             implementation(project(":core:map-native"))
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.junit)
         }
         // An iOS test target exists so the native ports can be gated on the same
         // fixtures the JVM ones are. Without it the iOS actuals — the tokenizer's

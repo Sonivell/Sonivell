@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera os ícones do Sonivell (proposta "Onda plana") para Android e PC.
+"""Gera os ícones do Sonivell (proposta "Onda plana") para Android.
 
     python3 -m pip install --require-hashes -r .github/ci/requisitos-icones.txt
     python3 tools/gen_app_icons.py
@@ -18,7 +18,6 @@ Grade de referência: quadro de 96 x 96.
 Saída (sobrescreve):
   app/src/{smart,lite}/res/mipmap-*/ic_launcher{,_round,_background,_foreground,_monochrome}.png
   app/src/main/ic_launcher-playstore.png (512 x 512, quadrado cheio: a Play aplica a máscara)
-  desktop/packaging/sonivell.png e desktop/src/main/resources/icon.png
 """
 from pathlib import Path
 
@@ -51,18 +50,16 @@ def onda(img, cor, k, ox=0.0, oy=0.0, escala=1.0):
             d.ellipse([px - raio, py - raio, px + raio, py + raio], fill=cor)
 
 
-def quadrado(cantos=True, margem=0.0):
-    """Ícone inteiro: fundo grafite com a onda. margem: fração vazia em volta (ícone do PC)."""
+def quadrado(cantos=True):
+    """Ícone inteiro: fundo grafite com a onda."""
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    lado = S * (1 - 2 * margem)
-    o = S * margem
-    k = lado / 96
+    k = S / 96
     d = ImageDraw.Draw(img)
     if cantos:
-        d.rounded_rectangle([o, o, o + lado - 1, o + lado - 1], radius=24 * k, fill=FUNDO)
+        d.rounded_rectangle([0, 0, S - 1, S - 1], radius=24 * k, fill=FUNDO)
     else:
         d.rectangle([0, 0, S - 1, S - 1], fill=FUNDO)
-    onda(img, ONDA_COR, k, o, o)
+    onda(img, ONDA_COR, k, 0, 0)
     return img
 
 
@@ -112,9 +109,6 @@ def main():
             for nome, img in (("background", fundo), ("foreground", frente), ("monochrome", mono)):
                 salvar(img, pasta / f"ic_launcher_{nome}.png", round(108 * f))
     salvar(quadrado(cantos=False), ROOT / "app" / "src" / "main" / "ic_launcher-playstore.png", 512)
-    pc = quadrado(margem=0.025)
-    salvar(pc, ROOT / "desktop" / "packaging" / "sonivell.png", 512)
-    salvar(pc, ROOT / "desktop" / "src" / "main" / "resources" / "icon.png", 512)
 
 
 if __name__ == "__main__":
