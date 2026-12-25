@@ -1,0 +1,3 @@
+4
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+ssse3 fma sse4_1 avx avx2 avx512f avx_vnni 

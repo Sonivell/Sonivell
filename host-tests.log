@@ -1,0 +1,6 @@
+== ljq4_test
+/home/runner/work/_temp/b6e344eb-6e9f-479b-ba25-dc4720cc8b40.sh: line 8: /tmp/ljq4-host/ljq4_test: No such file or directory
+rc=127
+== ljdots_test
+/home/runner/work/_temp/b6e344eb-6e9f-479b-ba25-dc4720cc8b40.sh: line 8: /tmp/ljq4-host/ljdots_test: No such file or directory
+rc=127

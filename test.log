@@ -1,0 +1,4 @@
+full rc=1
+The client will now receive all logging from the daemon (pid: 3510). The daemon log file: /home/runner/.gradle/daemon/9.5.1/daemon-3510.out.log
+Starting 6th build in daemon [uptime: 12.714 secs, performance: 98%, GC rate: 0.00/s, heap usage: 0% of 4 GiB]
+BUILD FAILED in 684ms

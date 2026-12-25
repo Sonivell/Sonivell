@@ -1,0 +1,5 @@
+variant=default rc=1
+variant=arena rc=1
+variant=noopt rc=1
+variant=nopattern rc=1
+variant=threads rc=1
