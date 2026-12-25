@@ -25,7 +25,3 @@ Componentes nativos (código C/C++ dentro do APK da edição SMART):
 - core/ort-ops: KleidiAI, Copyright Arm Limited (Apache License 2.0, ver
   core/ort-ops/src/main/cpp/vendor/kleidiai/LICENSES) e cabeçalhos do ONNX Runtime, Copyright
   Microsoft (MIT, ver core/ort-ops/src/main/cpp/vendor/onnxruntime/LICENSE).
-
-Sonivell para PC: o AppImage embute o ffmpeg/ffprobe do projeto FFmpeg (build do BtbN, GPL),
-executados como programas separados. A versão exata, o SHA-256 e onde obter o código-fonte
-correspondente ficam em usr/share/doc/ffmpeg/SOURCE dentro do AppImage.

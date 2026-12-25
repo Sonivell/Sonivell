@@ -6,8 +6,7 @@ import org.junit.Test
 
 /**
  * Capa Onda: a cor sai do artista e a onda do álbum, de forma estável. Os valores esperados são do
- * FNV-1a de 32 bits; o teste do desktop (OndaSeedDesktopTest) confere os mesmos números, para o
- * Android e o PC darem a mesma capa.
+ * FNV-1a de 32 bits.
  */
 class OndaSeedTest {
     @Test

@@ -5,7 +5,6 @@ import java.text.Normalizer
 /**
  * Chave de ordem alfabética: ignora símbolos no começo ("!Tchau radar!", "#LaMafia",
  * "(Everything I Do)") e acentos ("Água" junto do A), sem diferenciar maiúsculas.
- * (Uma cópia igual vive no desktop, em Basics.kt.)
  */
 fun sortKey(text: String): String {
     val trimmed = text.trimStart { !it.isLetterOrDigit() }.ifEmpty { text }

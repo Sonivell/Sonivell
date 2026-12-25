@@ -44,8 +44,8 @@ import java.util.Locale
 
 /**
  * Escolha estável da capa Onda: a cor sai do artista e o formato da onda do álbum.
- * FNV-1a de 32 bits sobre o texto em UTF-8 (sem String.hashCode), para o Android e o PC
- * darem o mesmo resultado; o desktop tem a mesma conta em desktop/.../ui/Components.kt.
+ * FNV-1a de 32 bits sobre o texto em UTF-8 (sem String.hashCode), para o resultado ser sempre
+ * o mesmo.
  */
 object OndaSeed {
     const val CORES = 5

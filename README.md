@@ -77,9 +77,9 @@ APKs antigos assinados com a chave de teste (que era pública) não atualizam pa
 
 ### Release
 
-A versão é uma só para tudo: o `versionName` em [`version.properties`](version.properties) vale para o APK lite, o APK SMART, o `.deb` e o AppImage. O `versionCode` do Android sai dele (`X*10000 + Y*100 + Z`, então 1.2.0 = 10200), e todo build da mesma versão tem o mesmo código.
+A versão é uma só para tudo: o `versionName` em [`version.properties`](version.properties) vale para o APK lite e o APK SMART. O `versionCode` do Android sai dele (`X*10000 + Y*100 + Z`, então 1.2.0 = 10200), e todo build da mesma versão tem o mesmo código.
 
-Para lançar: aumente o `versionName`, faça o merge na `main` e rode **Actions → Release → Run workflow**. O workflow compila os APKs assinados, o `.deb` e o AppImage, confere que todos saíram com a mesma versão e publica o release `v<versão>` com os quatro arquivos e um `SHA256SUMS.txt`. Uma versão que já foi lançada não é publicada de novo.
+Para lançar: aumente o `versionName`, faça o merge na `main` e rode **Actions → Release → Run workflow**. O workflow compila os APKs assinados, confere que os dois saíram com a mesma versão e publica o release `v<versão>` com os dois APKs e um `SHA256SUMS.txt`. Uma versão que já foi lançada não é publicada de novo.
 
 ## Créditos
 
