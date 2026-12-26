@@ -1,8 +1,6 @@
 package com.juscelino.sonivell.ui.collection
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,45 +13,74 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.juscelino.sonivell.CollectionSort
+import com.juscelino.sonivell.CollectionSortPref
 import com.juscelino.sonivell.R
 import com.juscelino.sonivell.data.Track
-import com.juscelino.sonivell.data.formatDuration
 import com.juscelino.sonivell.ui.components.AlbumArt
-import com.juscelino.sonivell.ui.components.IconBtn
+import com.juscelino.sonivell.ui.components.Botao
+import com.juscelino.sonivell.ui.components.BotaoIcone
+import com.juscelino.sonivell.ui.components.CapaComNome
+import com.juscelino.sonivell.ui.components.IconesDoSistemaEscuros
+import com.juscelino.sonivell.ui.components.Lado
+import com.juscelino.sonivell.ui.components.SortMenuButton
+import com.juscelino.sonivell.ui.components.TipoBotao
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.components.TituloSecao
 import com.juscelino.sonivell.ui.components.TrackRow
-import com.juscelino.sonivell.ui.theme.LocalGlassMaterial
-import com.juscelino.sonivell.ui.theme.screenBackground
+import com.juscelino.sonivell.ui.components.corDaCapa
+import com.juscelino.sonivell.ui.components.tempoLongo
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.theme.SonivellTheme
+import com.juscelino.sonivell.ui.theme.Textos
+import com.juscelino.sonivell.ui.theme.Titulos
 import kotlin.math.roundToInt
+
+/** O desenho do cabeçalho de cada coleção. */
+sealed interface TipoColecao {
+    data object Album : TipoColecao
+    data object Artista : TipoColecao
+
+    /** Playlist, gênero ou pasta: três capas lado a lado. */
+    data class Capas(val rotulo: String?) : TipoColecao
+
+    /** Coleção sem capa própria (Curtidas, Mais ouvidas…): um ícone grande numa cor fixa. */
+    data class Simbolo(val icone: ImageVector, val cor: Color?, val rotulo: String? = null) : TipoColecao
+}
 
 data class CollectionActions(
     val onBack: () -> Unit,
@@ -65,28 +92,29 @@ data class CollectionActions(
     /** Reordenar faixas (só playlists); null desliga o arrasto. */
     val onMove: ((from: Int, to: Int) -> Unit)? = null,
     /** Ordem escolhida; null esconde o botão "Ordenar por". */
-    val sort: com.juscelino.sonivell.CollectionSortPref? = null,
-    val onSort: (com.juscelino.sonivell.CollectionSort) -> Unit = {},
+    val sort: CollectionSortPref? = null,
+    val onSort: (CollectionSort) -> Unit = {},
     val onToggleReversed: () -> Unit = {},
+    val onOpenAlbum: (Long) -> Unit = {},
 )
 
-/**
- * Tela de uma coleção de faixas: álbum, artista, gênero, pasta ou playlist.
- * Cabeçalho com capa, nome e total; botões Tocar e Aleatório; a lista de faixas.
- */
+/** Uma coleção de músicas. O topo leva a cor da capa até a barra de status; embaixo, as músicas. */
 @Composable
 fun CollectionScreen(
     title: String,
-    subtitle: String,
+    tipo: TipoColecao,
     tracks: List<Track>,
     currentId: Long?,
     contentPadding: PaddingValues,
     actions: CollectionActions,
     emptyText: String? = null,
 ) {
-    val c = SonivellTheme.colors
-    val rowHeight = 72.dp
-    val rowPx = with(LocalDensity.current) { rowHeight.toPx() }
+    val c = LocalBlocos.current
+    val lista = rememberLazyListState()
+    val noTopo by remember { derivedStateOf { lista.firstVisibleItemIndex == 0 } }
+    if (noTopo) IconesDoSistemaEscuros()
+
+    var rowPx by remember { mutableIntStateOf(1) }
     var dragging by remember { mutableStateOf<Int?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val lastIndex by rememberUpdatedState(tracks.lastIndex)
@@ -99,149 +127,180 @@ fun CollectionScreen(
             "${t.id}#$n" to t
         }
     }
+    val largura = Modifier.widthIn(max = Medidas.larguraMaxima)
+    val ordem = actions.sort
 
-    LazyColumn(
-        Modifier.fillMaxSize().screenBackground(),
-        contentPadding = PaddingValues(
-            start = 24.dp,
-            end = 16.dp,
-            top = contentPadding.calculateTopPadding() + 8.dp,
-            bottom = contentPadding.calculateBottomPadding() + 16.dp,
-        ),
-    ) {
-        item(key = "top") {
-            Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(SonivellTheme.icons.back, stringResource(R.string.cd_back), actions.onBack, background = c.surface)
-                Box(Modifier.weight(1f))
-                actions.onMore?.let {
-                    IconBtn(SonivellTheme.icons.more, stringResource(R.string.cd_more_options), it, background = c.surface)
-                }
+    Box(Modifier.fillMaxSize().background(c.fundo)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = lista,
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item(key = "cabecalho") { Cabecalho(title, tipo, tracks, contentPadding, actions) }
+
+            if (tipo is TipoColecao.Artista) {
+                item(key = "albuns-titulo") { TituloSecao(stringResource(R.string.tab_albums), largura.then(Lado).padding(top = 16.dp)) }
+                item(key = "albuns") { AlbunsDoArtista(tracks, actions.onOpenAlbum, largura.padding(top = 16.dp)) }
+                item(key = "musicas-titulo") { TituloSecao(stringResource(R.string.tab_songs), largura.then(Lado).padding(top = 16.dp)) }
             }
-        }
-        item(key = "header") {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 20.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                AlbumArt(tracks.firstOrNull(), Modifier.size(120.dp), corner = 20.dp, detailed = true)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(title, style = MaterialTheme.typography.headlineSmall, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (subtitle.isNotBlank()) {
-                        Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (ordem != null && tracks.size > 1) {
+                item(key = "ordem") {
+                    val arrasta = emptyText != null
+                    Row(largura.then(Lado).padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(if (!arrasta) R.string.sort_menu_title else if (ordem.isDefault) R.string.playlist_drag_hint else R.string.sort_drag_hint),
+                            Modifier.weight(1f),
+                            color = if (arrasta) c.apoio else c.texto,
+                            style = if (arrasta) Textos.filtro else Textos.sincronia,
+                        )
+                        SortMenuButton(CollectionSort.entries, ordem.order, { it.label }, ordem.reversed, actions.onSort, actions.onToggleReversed)
                     }
-                    val total = tracks.sumOf { it.durationMs }
-                    Text(
-                        pluralStringResource(R.plurals.songs_count, tracks.size, tracks.size) + " · " + formatDuration(total),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = c.textSecondary,
+                }
+            }
+            if (tracks.isEmpty() && emptyText != null) {
+                item(key = "empty") { Text(emptyText, largura.then(Lado).padding(top = 24.dp).fillMaxWidth(), color = c.apoio, style = Textos.corpo) }
+            }
+            item(key = "folga") { Box(Modifier.height(12.dp)) }
+            itemsIndexed(keyed, key = { _, k -> k.first }) { index, (itemKey, track) ->
+                val latestIndex by rememberUpdatedState(index)
+                val isDragging = dragging == index
+                val reorder = actions.onMove
+                Box(
+                    largura
+                        .zIndex(if (isDragging) 1f else 0f)
+                        .offset { IntOffset(0, if (isDragging) dragOffset.roundToInt() else 0) }
+                        .onSizeChanged { if (it.height > 0) rowPx = it.height }
+                        .background(if (isDragging) c.cartao else Color.Transparent),
+                ) {
+                    val albumArtista = if (tipo is TipoColecao.Album) track.albumArtist ?: tracks.first().artist else null
+                    TrackRow(
+                        track,
+                        onClick = { actions.onPlay(index) },
+                        modifier = Lado,
+                        highlighted = track.id == currentId,
+                        onMore = { actions.onTrackMenu(track, index) },
+                        // No álbum, o artista só aparece quando não é o do álbum.
+                        apoio = if (albumArtista != null && albumArtista.equals(track.artist, ignoreCase = true)) "" else track.artist,
+                        numero = if (tipo is TipoColecao.Album) index + 1 else null,
+                        trailing = if (reorder == null) null else {
+                            {
+                                val dragLabel = stringResource(R.string.cd_drag_reorder, track.title)
+                                Box(
+                                    Modifier
+                                        .size(Medidas.toque)
+                                        .semantics { contentDescription = dragLabel }
+                                        .pointerInput(itemKey) {
+                                            detectVerticalDragGestures(
+                                                onDragStart = { dragging = latestIndex; dragOffset = 0f },
+                                                onVerticalDrag = { change, amount ->
+                                                    change.consume()
+                                                    dragOffset += amount
+                                                    val from = dragging ?: return@detectVerticalDragGestures
+                                                    if (dragOffset > rowPx * 0.6f && from < lastIndex) {
+                                                        reorder(from, from + 1); dragging = from + 1; dragOffset -= rowPx
+                                                    } else if (dragOffset < -rowPx * 0.6f && from > 0) {
+                                                        reorder(from, from - 1); dragging = from - 1; dragOffset += rowPx
+                                                    }
+                                                },
+                                                onDragEnd = { dragging = null; dragOffset = 0f },
+                                                onDragCancel = { dragging = null; dragOffset = 0f },
+                                            )
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(SonivellTheme.icons.dragHandle, null, Modifier.size(22.dp), tint = c.apoio) }
+                            }
+                        },
                     )
                 }
             }
         }
-        item(key = "buttons") {
-            Row(Modifier.fillMaxWidth().padding(bottom = 16.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.cd_play), SonivellTheme.icons.play, filled = true, enabled = tracks.isNotEmpty(), modifier = Modifier.weight(1f)) {
-                    actions.onPlay(0)
-                }
-                PillButton(stringResource(R.string.shuffle), SonivellTheme.icons.shuffle, filled = false, enabled = tracks.isNotEmpty(), modifier = Modifier.weight(1f), onClick = actions.onShuffle)
+        // Rolando, a lista não passa por baixo dos ícones do sistema.
+        if (!noTopo) Box(Modifier.fillMaxWidth().height(contentPadding.calculateTopPadding()).background(c.fundo))
+    }
+}
+
+@Composable
+private fun Cabecalho(title: String, tipo: TipoColecao, tracks: List<Track>, contentPadding: PaddingValues, actions: CollectionActions) {
+    val c = LocalBlocos.current
+    val icons = SonivellTheme.icons
+    val primeira = tracks.firstOrNull()
+    val cor = when {
+        tipo is TipoColecao.Simbolo -> tipo.cor ?: c.destaque
+        primeira != null -> corDaCapa(primeira)
+        else -> Bloco.Lilas
+    }
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = Medidas.cantoCabecalho, bottomEnd = Medidas.cantoCabecalho)).background(cor),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(
+            Modifier.widthIn(max = Medidas.larguraMaxima).fillMaxWidth()
+                .padding(start = Medidas.margem, end = Medidas.margem, top = contentPadding.calculateTopPadding() + 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                BotaoIcone(icons.back, stringResource(R.string.cd_back), actions.onBack, fundo = Bloco.VeuTinta, tinta = Bloco.Tinta)
+                actions.onMore?.let { BotaoIcone(icons.moreHoriz, stringResource(R.string.cd_more_options), it, fundo = Bloco.VeuTinta, tinta = Bloco.Tinta) }
             }
-        }
-        val sort = actions.sort
-        if (sort != null && tracks.size > 1) {
-            item(key = "sort") {
-                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // Com outra ordem, o arrasto da playlist fica desligado: avisa como voltar a ele.
-                    val hint = if (!sort.isDefault && emptyText != null) stringResource(R.string.sort_drag_hint) else ""
-                    Text(hint, style = MaterialTheme.typography.labelMedium, color = c.textSecondary, maxLines = 2, modifier = Modifier.weight(1f).padding(end = 8.dp))
-                    com.juscelino.sonivell.ui.components.SortMenuButton(
-                        com.juscelino.sonivell.CollectionSort.entries, sort.order, { it.label }, sort.reversed,
-                        actions.onSort, actions.onToggleReversed,
-                    )
-                }
+            when (tipo) {
+                TipoColecao.Album -> AlbumArt(primeira, Modifier.size(210.dp), corner = Medidas.cantoDestaque, sobreBloco = true)
+                TipoColecao.Artista -> AlbumArt(primeira, Modifier.size(150.dp), corner = 75.dp, sobreBloco = true)
+                is TipoColecao.Capas -> TresCapas(tracks)
+                is TipoColecao.Simbolo -> Icon(tipo.icone, null, Modifier.size(92.dp), tint = Bloco.Tinta)
             }
-        }
-        if (tracks.isEmpty() && emptyText != null) {
-            item(key = "empty") {
-                Text(emptyText, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary, modifier = Modifier.padding(vertical = 24.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Titulo(title, if (title.length <= 24) Titulos.colecao else Titulos.bloco, cor = Bloco.Tinta)
+                Text(resumo(tipo, tracks), color = Bloco.Tinta, style = Textos.resumo)
             }
-        }
-        itemsIndexed(keyed, key = { _, k -> k.first }) { index, (itemKey, track) ->
-            val latestIndex by rememberUpdatedState(index)
-            val isDragging = dragging == index
-            val rowBackground = if (LocalGlassMaterial.current.backdrop) Color.Transparent else c.background
-            val reorder = actions.onMove
-            Box(
-                Modifier
-                    .zIndex(if (isDragging) 1f else 0f)
-                    .offset { IntOffset(0, if (isDragging) dragOffset.roundToInt() else 0) }
-                    .height(rowHeight)
-                    .clip(RoundedCornerShape(12.dp))
-                    // Parada, a linha é transparente (deixa ver o fundo da capa); arrastada, ganha a superfície.
-                    .background(if (isDragging) c.surface else rowBackground),
-                contentAlignment = Alignment.Center,
-            ) {
-                TrackRow(
-                    track,
-                    onClick = { actions.onPlay(index) },
-                    highlighted = track.id == currentId,
-                    onMore = { actions.onTrackMenu(track, index) },
-                    trailing = if (reorder == null) null else {
-                        {
-                            val dragLabel = stringResource(R.string.cd_drag_reorder, track.title)
-                            Box(
-                                Modifier
-                                    .size(40.dp)
-                                    .semantics { contentDescription = dragLabel }
-                                    .pointerInput(itemKey) {
-                                        detectVerticalDragGestures(
-                                            onDragStart = { dragging = latestIndex; dragOffset = 0f },
-                                            onVerticalDrag = { change, amount ->
-                                                change.consume()
-                                                dragOffset += amount
-                                                val from = dragging ?: return@detectVerticalDragGestures
-                                                if (dragOffset > rowPx * 0.6f && from < lastIndex) {
-                                                    reorder(from, from + 1); dragging = from + 1; dragOffset -= rowPx
-                                                } else if (dragOffset < -rowPx * 0.6f && from > 0) {
-                                                    reorder(from, from - 1); dragging = from - 1; dragOffset += rowPx
-                                                }
-                                            },
-                                            onDragEnd = { dragging = null; dragOffset = 0f },
-                                            onDragCancel = { dragging = null; dragOffset = 0f },
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) { Icon(SonivellTheme.icons.dragHandle, null, tint = c.textSecondary) }
-                        }
-                    },
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Botao(
+                    stringResource(R.string.cd_play), { actions.onPlay(0) }, Modifier.weight(1f), TipoBotao.SobreBloco, icons.play,
+                    altura = 58.dp, corDoTexto = c.destaque, margem = 10.dp, ativo = tracks.isNotEmpty(),
+                )
+                Botao(
+                    stringResource(R.string.shuffle), actions.onShuffle, Modifier.weight(1f), TipoBotao.DiscretoNoBloco, icons.shuffle,
+                    altura = 58.dp, margem = 10.dp, ativo = tracks.isNotEmpty(),
                 )
             }
         }
     }
 }
 
+/** "Lina Prado · 2021 · 7 músicas · 26 min", com o que cada tipo de coleção tem a dizer. */
 @Composable
-private fun PillButton(
-    label: String,
-    icon: ImageVector,
-    filled: Boolean,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val c = SonivellTheme.colors
-    val shape = RoundedCornerShape(16.dp)
-    Row(
-        modifier
-            .height(48.dp)
-            .clip(shape)
-            .then(if (filled) Modifier.background(if (enabled) c.accent else c.surfaceHigh) else Modifier.background(c.surface))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        val tint = if (filled) c.onAccent else c.textPrimary
-        Icon(icon, null, Modifier.size(20.dp), tint = tint)
-        Text(label, style = MaterialTheme.typography.labelLarge, color = tint, modifier = Modifier.padding(start = 8.dp))
+private fun resumo(tipo: TipoColecao, tracks: List<Track>): String {
+    val musicas = pluralStringResource(R.plurals.songs_count, tracks.size, tracks.size)
+    val tempo = tempoLongo(tracks.sumOf { it.durationMs })
+    val partes = when (tipo) {
+        TipoColecao.Album -> listOf(tracks.firstOrNull()?.let { it.albumArtist ?: it.artist }, tracks.firstNotNullOfOrNull { it.year }?.toString(), musicas, tempo)
+        TipoColecao.Artista -> {
+            val albuns = tracks.distinctBy { it.albumId }.size
+            listOf(pluralStringResource(R.plurals.albums_count, albuns, albuns), musicas)
+        }
+        is TipoColecao.Capas -> listOf(tipo.rotulo, musicas, tempo)
+        is TipoColecao.Simbolo -> listOf(tipo.rotulo, musicas, tempo)
+    }
+    return partes.filterNot { it.isNullOrBlank() }.joinToString(" · ")
+}
+
+@Composable
+private fun TresCapas(tracks: List<Track>) {
+    val capas = remember(tracks) { tracks.distinctBy { it.albumId }.take(3) }
+    Row(Modifier.widthIn(max = 308.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        capas.forEachIndexed { i, t -> AlbumArt(t, Modifier.weight(1f, fill = false).size(96.dp), corner = Medidas.cantoCartao, sobreBloco = i == 0) }
+        if (capas.isEmpty()) AlbumArt(null, Modifier.size(96.dp), corner = Medidas.cantoCartao, sobreBloco = true)
+    }
+}
+
+@Composable
+private fun AlbunsDoArtista(tracks: List<Track>, onAbrir: (Long) -> Unit, modifier: Modifier) {
+    val albuns = remember(tracks) { tracks.groupBy { it.albumId }.values.sortedByDescending { a -> a.firstNotNullOfOrNull { it.year } ?: 0 } }
+    LazyRow(modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = Medidas.margem), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(albuns, key = { it.first().albumId }) { a ->
+            val musicas = pluralStringResource(R.plurals.songs_count, a.size, a.size)
+            val ano = a.firstNotNullOfOrNull { it.year }
+            CapaComNome(a.first(), a.first().album, if (ano != null) "$ano · $musicas" else musicas, lado = 144.dp) { onAbrir(a.first().albumId) }
+        }
     }
 }

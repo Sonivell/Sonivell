@@ -27,6 +27,12 @@ object Bloco {
     val Menta = Color(0xFFA8ECD0)
     val Gelo = Color(0xFFEEF0F4)
 
+    /** Botão que apaga alguma coisa, com texto em Tinta. */
+    val Vermelho = Color(0xFFFF9C9C)
+
+    /** Escurece a tela atrás das folhas. */
+    val Veu = Color(0xFF06080C).copy(alpha = 0.62f)
+
     /** Texto de apoio em cima da Tinta (bloco do Smart no player). */
     val TintaApoio = Color(0xFFC3C8D2)
 
@@ -53,7 +59,10 @@ data class BlocosColors(
     /** Cor de destaque escolhida em Aparência; a padrão é a Lima. */
     val destaque: Color = Bloco.Lima,
     val escuro: Boolean = true,
-)
+) {
+    /** Barra de gráfico: no claro a Lima não aparece, então vale a Tinta. */
+    val barra: Color get() = if (escuro) destaque else Bloco.Tinta
+}
 
 fun blocosEscuro(destaque: Color = Bloco.Lima) = BlocosColors(
     fundo = Color(0xFF0E1116), cartao = Color(0xFF1A1E25), alto = Color(0xFF2A303A),
@@ -166,6 +175,8 @@ object Medidas {
     val cantoCabecalho = 36.dp
     val cantoFaixa = 22.dp
     val cantoCapa = 36.dp
+    val cantoCampo = 18.dp
+    val cantoSegmento = 14.dp
 
     /** Player: a capa encolhe até aqui antes de a tela começar a rolar. */
     val capaMinima = 240.dp
@@ -190,16 +201,21 @@ object Titulos {
 
     val cartaz = t(190, 0.79f)
     val numeroGigante = t(104)
+    val unidade = t(60)
     val capa = t(54)
+    val abertura = t(46)
     val colecao = t(44)
+    val destaque = t(52)
     val aviso = t(42)
     val tela = t(40)
+    val resultado = t(38)
     val verso = t(36)
     val versoApagado = t(29)
     val saudacao = t(36)
     val telaInterna = t(34)
     val bloco = t(32)
     val folha = t(30)
+    val premio = t(26)
     val cartao = t(24)
     val secao = t(21)
     val grupo = t(18)
@@ -215,6 +231,8 @@ object Textos {
         lineHeight = linha.sp,
     )
 
+    val contagem = m(22.0, 800, 31)
+    val artistaGrande = m(20.0, 700, 28)
     val destaque = m(17.0, 700, 24)
     val nomeDaFila = m(18.0, 800, 26)
     val aviso = m(16.5, 600, 23)
@@ -227,6 +245,7 @@ object Textos {
     val saudacao = m(15.0, 700, 21)
     val explicacao = m(14.5, 600, 21)
     val nome = m(15.0, 700, 20)
+    val nomeMaior = m(16.0, 800, 21)
     val botao = m(15.5, 800, 20)
     val apoio = m(13.0, 600, 18)
     val duracao = m(13.0, 700, 18)
@@ -235,4 +254,11 @@ object Textos {
     val filtro = m(14.0, 700, 20)
     val aba = m(12.0, 700, 16)
     val etiqueta = m(12.0, 800, 16)
+    val resumo = m(15.0, 700, 21)
+    val rotulo = m(14.0, 800, 20)
+    val apoioMaior = m(14.0, 600, 20)
+    val apoioForte = m(13.0, 700, 18)
+    val botaoMenor = m(14.0, 800, 20)
+    val numero = m(15.0, 800, 20)
+    val campo = m(15.5, 700, 22)
 }

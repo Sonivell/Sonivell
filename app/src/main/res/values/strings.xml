@@ -44,7 +44,7 @@
     <string name="shuffle_all">Shuffle all</string>
     <string name="recently_added">Recently added</string>
     <string name="liked_count">Liked · %1$,d</string>
-    <string name="search_hint">Songs, artists, albums</string>
+    <string name="search_hint">What do you want to hear?</string>
     <string name="cd_search">Search library</string>
     <string name="cd_clear_search">Clear search</string>
     <plurals name="songs_count">
@@ -225,7 +225,7 @@
     <string name="eq_headphones">Headphones</string>
     <string name="eq_speaker">Speaker</string>
     <string name="settings_artist_variety">Artist variety</string>
-    <string name="settings_artist_variety_hint">How much Smart avoids several songs in a row by the same artist.</string>
+    <string name="settings_artist_variety_hint">How much Smart avoids several songs in a row by the same artist</string>
     <string name="variety_0">Off</string>
     <string name="variety_1">Low</string>
     <string name="variety_2">Medium</string>
@@ -244,7 +244,7 @@
     <string name="settings_refresh_hint">Look for new or removed songs</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Sonivell %1$s</string>
-    <string name="settings_privacy">Everything happens on this phone: no account, no internet, nothing is sent anywhere.</string>
+    <string name="settings_privacy">Everything happens on this phone: no account, nothing is sent anywhere. The internet is only used to update the app, when you ask.</string>
     <string name="settings_credits_smart">Smart uses the LatentJam engine (Apache License 2.0).</string>
     <string name="settings_credits_icons">Icons by Phosphor (MIT License), Copyright (c) 2023 Phosphor Icons.</string>
     <string name="settings_reset">Restore default settings</string>
@@ -260,8 +260,8 @@
     <string name="stats_empty">Nothing recorded in this period yet. Listen for a while and come back.</string>
     <string name="stats_listened">Listening time</string>
     <string name="stats_plays">Plays</string>
-    <string name="stats_distinct">Different songs</string>
-    <string name="stats_first">First listens</string>
+    <string name="stats_distinct">different songs</string>
+    <string name="stats_first">first listens</string>
     <string name="stats_more">%1$,d%% more than the previous period</string>
     <string name="stats_less">%1$,d%% less than the previous period</string>
     <string name="stats_top_tracks">Most played songs</string>
@@ -296,16 +296,16 @@
     <string name="lyrics_earlier">Show lyrics earlier</string>
     <string name="lyrics_later">Show lyrics later</string>
     <string name="settings_normalize">Normalize volume</string>
-    <string name="settings_normalize_hint">Uses the ReplayGain in your files so songs play at a similar volume</string>
+    <string name="settings_normalize_hint">Songs play at a similar volume</string>
     <string name="settings_crossfade">Crossfade</string>
-    <string name="settings_crossfade_hint">The end of a song fades out while the next one fades in, briefly overlapping. Only when a song ends on its own; skipping cuts right away.</string>
+    <string name="settings_crossfade_hint">Only when a song ends on its own; skipping cuts right away</string>
     <string name="settings_crossfade_length">Transition length</string>
     <string name="settings_crossfade_length_smart">Transition length (in Smart queues, the middle of the range)</string>
     <string name="seconds_short">%,d s</string>
     <string name="settings_crossfade_smart">Let Smart adapt the length</string>
-    <string name="settings_crossfade_smart_hint">In Smart queues, songs that sound alike get a longer blend and big changes a shorter one.</string>
+    <string name="settings_crossfade_smart_hint">Similar songs get a longer blend</string>
     <string name="settings_crossfade_albums">Keep albums intact</string>
-    <string name="settings_crossfade_albums_hint">No crossfade between songs from the same album, so live and gapless albums play as recorded.</string>
+    <string name="settings_crossfade_albums_hint">No crossfade between songs of the same album</string>
     <!-- Fase 3: inteligência -->
     <string name="search_none">Nothing found. Try fewer words or another spelling.</string>
     <string name="search_semantic">Matching the style</string>
@@ -367,8 +367,8 @@
     <string name="organize_hint">Duplicates and songs missing information</string>
     <string name="duplicates">Duplicates</string>
     <string name="missing_tags">Missing info</string>
-    <string name="duplicates_hint">Same artist and title with nearly the same length. Live, remix and acoustic versions are kept apart. The highlighted copy is the one to keep (lossless format, larger file).</string>
-    <string name="duplicates_none">No duplicates found.</string>
+    <string name="duplicates_hint">Same artist and title, with almost the same length. Live, remix and acoustic versions stay separate.</string>
+    <string name="duplicates_none">We found no repeated songs in your library.</string>
     <string name="duplicates_reset">Show again the ones marked as “not duplicates”</string>
     <string name="keep">Keep</string>
     <string name="delete_others">Delete the others</string>
@@ -433,17 +433,17 @@
     <string name="mode_repeat_one">Repeat 1</string>
     <string name="settings_layout">Style</string>
     <string name="layout_ondas">Ondas</string>
-    <string name="layout_ondas_hint">Explanatory: the wave in every progress bar and why Smart picked each song</string>
+    <string name="layout_ondas_hint">The same screens on a sea-green base</string>
     <string name="layout_contrast">Contrast</string>
-    <string name="layout_contrast_hint">Intense: the player takes the cover color and white marks the actions</string>
+    <string name="layout_contrast_hint">The same screens on a wine base</string>
     <string name="layout_classic">Classic</string>
-    <string name="layout_classic_hint">Sober: real covers, a progress line and uppercase labels</string>
+    <string name="layout_classic_hint">The same screens in a sober graphite</string>
     <string name="icon_style_line">Regular</string>
     <string name="cd_expand_panel">Expand panel</string>
     <string name="cd_collapse_panel">Collapse panel</string>
     <string name="taste_section">What Smart learned</string>
     <string name="taste_learn">Learn my taste</string>
-    <string name="taste_learn_hint">Trains a small model on this phone with what you finish and what you skip. Smart queues lean towards your taste. Nothing leaves the device.</string>
+    <string name="taste_learn_hint">From what you play to the end and what you skip. Nothing leaves the device.</string>
     <string name="taste_not_yet">Still learning: listen to a few songs (finish some, skip others) and the first training runs by itself.</string>
     <string name="taste_trained">Trained on %1$,d listens %2$s</string>
     <string name="taste_accuracy">gets %1$,d%% of recent skips right</string>
@@ -478,7 +478,7 @@
     <string name="browse_loading_sub">Genres and decades show up once the scan finishes.</string>
     <string name="browse_no_genres">No genres found in your music\'s tags.</string>
     <string name="layout_essencial">Essential</string>
-    <string name="layout_essencial_hint">Clean: large covers and no ornaments</string>
+    <string name="layout_essencial_hint">The same screens in neutral gray, with no tint</string>
     <string name="ess_continue">Continue</string>
     <string name="ess_remaining">%1$s left</string>
     <string name="ess_mixes">Your mixes</string>
@@ -489,15 +489,15 @@
     <string name="ess_recent">Recent</string>
     <string name="ess_recent_sub">Added</string>
     <string name="thanks_title">Acknowledgements</string>
-    <string name="thanks_message">The Smart engine was only possible in this project thanks to the work of Nikita-sud and the LatentJam project.\nMy sincere thanks.</string>
+    <string name="thanks_message">The Smart engine was only possible thanks to the work of Nikita-sud. My sincere thanks.</string>
     <string name="thanks_link">See LatentJam on GitHub</string>
     <string name="thanks_url" translatable="false">https://github.com/Nikita-sud/latentjam</string>
-    <string name="settings_art_backdrop">Album art background</string>
-    <string name="settings_art_backdrop_hint">Screens take the colors of the playing cover, blurred under the theme tone</string>
+    <string name="settings_art_backdrop">Background from the cover</string>
+    <string name="settings_art_backdrop_hint">Screens take on the colors of the cover that is playing</string>
     <string name="settings_reduce_transparency">Reduce transparency</string>
     <string name="settings_reduce_transparency_hint">Solid bars and cards, no blur. Blur also pauses in battery saver</string>
     <string name="settings_system_colors">Android colors</string>
-    <string name="settings_system_colors_hint">Use the color from your wallpaper (Material You) instead of the accent color</string>
+    <string name="settings_system_colors_hint">Uses the wallpaper color instead of the accent color</string>
     <plurals name="lib_tags_banner">
         <item quantity="one">%,d song with tags to tidy up</item>
         <item quantity="other">%,d songs with tags to tidy up</item>
@@ -539,13 +539,13 @@
     <string name="widget_idle_title">Sonivell</string>
     <string name="widget_idle_sub">Tap to open</string>
     <string name="settings_resume_connect">Resume when connecting</string>
-    <string name="settings_resume_connect_hint">Plays again when headphones or Bluetooth connect, if Sonivell was playing recently</string>
+    <string name="settings_resume_connect_hint">Starts playing again when headphones or Bluetooth connect</string>
     <string name="settings_speed">Speed</string>
     <string name="settings_skip_silence">Skip silence</string>
     <string name="settings_skip_silence_hint">Cuts pauses in podcasts, lectures and audiobooks</string>
     <string name="group_spatial">Spatial sound</string>
     <string name="settings_spatial">Sonivell spatial sound</string>
-    <string name="settings_spatial_hint">With headphones, stereo music sounds like speakers around you instead of inside your head</string>
+    <string name="settings_spatial_hint">On headphones, music sounds like speakers around you</string>
     <string name="settings_system_spatial">Device spatial audio</string>
     <string name="settings_system_spatial_unsupported">Needs Android 12L or newer. Multichannel and Dolby Atmos still play when the device can decode them</string>
     <string name="settings_system_spatial_none">This device has no spatial audio. Multichannel and Dolby Atmos still play when it can decode them</string>
@@ -557,11 +557,11 @@
     <string name="spatial_badge_channels">Multichannel %1$s</string>
     <string name="spatial_badge_sonivell">Spatial sound</string>
     <string name="settings_eq_per_output">Equalizer per output</string>
-    <string name="settings_eq_per_output_hint">Remembers one setting for headphones, Bluetooth and speaker, and switches by itself</string>
+    <string name="settings_eq_per_output_hint">Keeps one setting for headphones, Bluetooth and the speaker</string>
     <string name="settings_auto_refresh">Update by itself</string>
     <string name="settings_auto_refresh_hint">New songs show up as soon as they arrive on the device</string>
     <string name="settings_min_duration">Ignore short audio</string>
-    <string name="settings_min_duration_hint">Keeps voice messages, recordings and notification sounds out of the library</string>
+    <string name="settings_min_duration_hint">Leaves out voice messages, recordings and notification sounds</string>
     <string name="settings_min_duration_off">Off</string>
     <string name="settings_ignored_folders">Folders in the library</string>
     <string name="settings_ignored_folders_none">All folders are included</string>
@@ -576,7 +576,7 @@
     <string name="ringtone_failed">Couldn\'t change the ringtone</string>
     <string name="ringtone_permission">Allow Sonivell to change system settings, then try again</string>
     <string name="settings_publish_playlists">Playlists for other apps</string>
-    <string name="settings_publish_playlists_hint">Saves your playlists in Music/Playlists so the car, watch and other players can see them</string>
+    <string name="settings_publish_playlists_hint">Saves to Music/Playlists, so the car and other players can see them</string>
     <string name="car_mode">Car mode</string>
     <string name="car_mode_hint">Big buttons and the cover, to use at a glance (car, gym)</string>
     <string name="car_mode_exit">Exit</string>
@@ -609,7 +609,7 @@
     <string name="cover_failed">Couldn\'t use this image</string>
     <!-- Retrospectiva -->
     <string name="retro_title">Your month in music</string>
-    <string name="retro_hint">The last 30 days: hours, top song, artist and genre</string>
+    <string name="retro_hint">Hours, song, artist and genre of the month</string>
     <string name="retro_hours">%1$s hours</string>
     <string name="retro_tracks">%1$,d different songs · %2$,d heard for the first time</string>
     <string name="retro_top_track">Song of the month</string>
@@ -619,10 +619,10 @@
     <string name="retro_share">Share as image</string>
     <!-- Backup -->
     <string name="backup_section">Your data</string>
-    <string name="backup_hint">Playlists, likes, history, ratings, tag corrections, custom covers and settings in a single file. Your music is not included.</string>
+    <string name="backup_hint">Playlists, likes, history, ratings, tag corrections, chosen covers and settings. The songs are not included.</string>
     <string name="backup_export">Create backup</string>
     <string name="backup_restore">Restore backup</string>
-    <string name="backup_restore_hint">Replaces the current data and restarts the app</string>
+    <string name="backup_restore_hint">Restoring replaces the current data and restarts the app.</string>
     <string name="backup_restore_confirm">Your current playlists, history and settings will be replaced by the backup. The app will restart.</string>
     <string name="backup_done">Backup saved</string>
     <string name="backup_failed">Couldn\'t create the backup</string>
@@ -630,7 +630,7 @@
 
     <!-- Visualizador -->
     <string name="settings_visualizer">Visualizer</string>
-    <string name="settings_visualizer_hint">Animated bars over the cover in the player. Android asks for microphone access to read the sound; Sonivell only reads what it is playing and records nothing.</string>
+    <string name="settings_visualizer_hint">Animated bars over the cover in the player. Asks for the microphone and records nothing.</string>
     <!-- Para o momento -->
     <string name="mood_title">For the moment</string>
     <string name="mood_calm">Calm</string>
@@ -673,7 +673,7 @@
 
     <!-- Tema Sonivell -->
     <string name="layout_sonivell">Sonivell</string>
-    <string name="layout_sonivell_hint">Expressive: cover collages, Flow up front and generous corners</string>
+    <string name="layout_sonivell_hint">Blocks of color, big type and the wave</string>
     <string name="nav_explore">Explore</string>
     <string name="nav_profile">Profile</string>
     <string name="sv_home_title">What shall we play now?</string>
@@ -739,4 +739,101 @@
     <string name="settings_group_sound">Sound</string>
     <string name="settings_group_smart_library">Smart and library</string>
     <string name="settings_group_data">Data</string>
+    <string name="sv_new_days">Last 30 days</string>
+    <string name="lib_your_playlists">Your playlists</string>
+    <string name="tempo_h_min">%1$,d h %2$d min</string>
+    <string name="playlist_drag_hint">Drag to change the order</string>
+    <string name="kind_genre_label">Genre</string>
+    <string name="kind_playlist_label">Playlist</string>
+    <string name="kind_smart_label">Smart</string>
+    <string name="timer_desc">Sonivell stops playing on its own.</string>
+    <string name="timer_unit">minutes</string>
+    <string name="timer_left">%1$s left until the music stops.</string>
+    <string name="create_title">What do you want to create?</string>
+    <string name="playlists_none">No playlists yet</string>
+    <string name="playlists_none_hint">Create one, or save the queue as a playlist.</string>
+    <string name="order_and_limit">Order and limit</string>
+    <string name="limit_none">No limit</string>
+    <string name="done">Done</string>
+    <string name="change">Change</string>
+    <string name="close">Close</string>
+    <string name="rule_value">Value</string>
+    <string name="rule_value_to">To</string>
+    <string name="smart_match_all">match the rules right now.</string>
+    <plurals name="smart_match_limited">
+        <item quantity="one">match the rules right now. The playlist keeps %,d.</item>
+        <item quantity="other">match the rules right now. The playlist keeps %,d.</item>
+    </plurals>
+    <string name="backup_title">Everything in one file</string>
+    <string name="thanks_icons">The app icons, under the MIT license</string>
+    <string name="about_author">Made by bezkyn</string>
+    <string name="about_version">Version %1$s · %2$s</string>
+    <string name="stats_listened_time">Time listening</string>
+    <string name="stats_empty_title">No numbers yet</string>
+    <string name="profile_month">This month</string>
+    <string name="analysis_works">Smart already works</string>
+    <string name="analysis_works_hint">And it gets better as the analysis goes on.</string>
+    <string name="analysis_private">Nothing leaves your device</string>
+    <string name="analysis_private_hint">The sound is analyzed right here.</string>
+    <string name="duplicates_confirm">Android asks you to confirm before deleting.</string>
+    <string name="duplicates_none_title">No duplicates</string>
+    <string name="missing_none_title">All complete</string>
+    <string name="missing_none">Every song has a title, artist, album, genre and year.</string>
+    <string name="edit">Edit</string>
+    <string name="folder_out">Out of the library</string>
+    <string name="history_last_30">Last 30 days</string>
+    <string name="history_private">It stays on this phone.</string>
+    <string name="lyrics_folder_short">With the same name as the songs</string>
+    <string name="permission_title">Your music, your way.</string>
+    <string name="car_liked">Liked</string>
+    <string name="taste_knows">Already knows your taste</string>
+    <string name="taste_learning">Still learning</string>
+    <string name="transition_none">No blend</string>
+    <string name="transition_on_hint">The end of one song fades out while the next comes in.</string>
+    <string name="transition_off_hint">One song ends and the next one starts, with no gap.</string>
+    <string name="transitions_drawing">One song fades out while the next comes in</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_hint">Downloads and installs the new version from the app</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_current">You already have the latest version.</string>
+    <string name="update_offline">Couldn\'t connect. Check your internet and try again.</string>
+    <string name="update_failed">Something went wrong with the update. Try again in a while.</string>
+    <string name="update_download">Update to %1$s (%2$s)</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_install">Install version %1$s</string>
+    <string name="update_install_hint">Android asks you to confirm the install. Your songs, playlists and settings stay.</string>
+    <string name="welcome_smart_background">Continues in the background, faster while charging.</string>
+    <string name="welcome_smart_progress">%1$,d of %2$,d</string>
+    <plurals name="history_plays">
+        <item quantity="one">%,d play</item>
+        <item quantity="other">%,d plays</item>
+    </plurals>
+    <plurals name="profile_hours">
+        <item quantity="one">%,d hour of music</item>
+        <item quantity="other">%,d hours of music</item>
+    </plurals>
+    <plurals name="profile_minutes">
+        <item quantity="one">%,d minute of music</item>
+        <item quantity="other">%,d minutes of music</item>
+    </plurals>
+    <plurals name="retro_unit_hours">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="retro_unit_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="stats_plays_name">
+        <item quantity="one">play</item>
+        <item quantity="other">plays</item>
+    </plurals>
+    <plurals name="times_count">
+        <item quantity="one">%,d time</item>
+        <item quantity="other">%,d times</item>
+    </plurals>
+    <plurals name="transition_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 </resources>

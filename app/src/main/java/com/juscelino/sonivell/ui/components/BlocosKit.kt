@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -121,7 +124,7 @@ enum class TipoBotao { Principal, SobreBloco, DiscretoNoBloco, Neutro, Perigo }
 
 /** Um só Principal por tela. Em cima de bloco, use SobreBloco (preto) ou DiscretoNoBloco. */
 @Composable
-fun Botao(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier, tipo: TipoBotao = TipoBotao.Principal, icone: ImageVector? = null, altura: Dp = 54.dp, corDoTexto: Color? = null) {
+fun Botao(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier, tipo: TipoBotao = TipoBotao.Principal, icone: ImageVector? = null, altura: Dp = 54.dp, corDoTexto: Color? = null, estilo: TextStyle = Textos.botao, margem: Dp = 20.dp, fundoProprio: Color? = null, ativo: Boolean = true) {
     val c = LocalBlocos.current
     val (fundo, corTipo) = when (tipo) {
         TipoBotao.Principal -> c.destaque to Bloco.Tinta
@@ -135,14 +138,14 @@ fun Botao(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier, tip
         modifier
             .heightIn(min = altura)
             .clip(RoundedCornerShape(Medidas.cantoBotao))
-            .background(fundo)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .background((fundoProprio ?: fundo).let { if (ativo) it else it.copy(alpha = it.alpha * 0.45f) })
+            .clickable(enabled = ativo, role = Role.Button, onClick = onClick)
+            .padding(horizontal = margem, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icone != null) Icon(icone, null, Modifier.size(20.dp), tint = tinta)
-        Text(texto, color = tinta, style = Textos.botao, maxLines = 1)
+        Text(texto, color = tinta, style = estilo, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -192,6 +195,7 @@ fun Linha(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     arte: (@Composable () -> Unit)? = null,
+    linhasApoio: Int = 3,
     fim: @Composable RowScope.() -> Unit = {},
 ) {
     val c = LocalBlocos.current
@@ -208,7 +212,7 @@ fun Linha(
             arte?.invoke()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(titulo, color = c.texto, style = Textos.nome, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!apoio.isNullOrEmpty()) Text(apoio, color = c.apoio, style = Textos.apoio, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!apoio.isNullOrEmpty()) Text(apoio, color = c.apoio, style = Textos.apoio, maxLines = linhasApoio, overflow = TextOverflow.Ellipsis)
             }
         }
         fim()
@@ -229,33 +233,37 @@ fun Etiqueta(texto: String, cor: Color = Bloco.Lilas) {
 
 /** Filtro da Biblioteca e das predefinições. O ligado fica na cor de destaque. */
 @Composable
-fun Filtro(texto: String, ligado: Boolean, onClick: () -> Unit) {
+fun Filtro(texto: String, ligado: Boolean, modifier: Modifier = Modifier, fundo: Color = LocalBlocos.current.cartao, onClick: () -> Unit) {
     val c = LocalBlocos.current
     Box(
-        Modifier
+        modifier
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(Medidas.cantoChip))
-            .background(if (ligado) c.destaque else c.cartao)
+            .background(if (ligado) c.destaque else fundo)
             .selectable(selected = ligado, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) { Text(texto, color = if (ligado) Bloco.Tinta else c.texto, style = Textos.filtro, maxLines = 1) }
 }
 
-/** Interruptor de 56 por 32, dentro de uma área de toque de 48. */
+/** Interruptor de 56 por 32, dentro de uma área de toque de 48. Sem [onMudar], quem liga é a linha em volta. */
 @Composable
-fun Interruptor(ligado: Boolean, onMudar: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun Interruptor(ligado: Boolean, onMudar: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) {
     val c = LocalBlocos.current
+    // A bolinha desliza em 150 ms; quem desligou as animações no Android vê a troca na hora.
+    val lugar by androidx.compose.animation.core.animateDpAsState(if (ligado) 24.dp else 0.dp, androidx.compose.animation.core.tween(150), label = "interruptor")
     Box(
-        modifier.size(56.dp, Medidas.toque).toggleable(ligado, role = Role.Switch, onValueChange = onMudar),
+        modifier.size(56.dp, Medidas.toque).then(if (onMudar != null) Modifier.toggleavel(ligado, onMudar) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(56.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (ligado) c.destaque else c.alto).padding(4.dp),
-            contentAlignment = if (ligado) Alignment.CenterEnd else Alignment.CenterStart,
-        ) { Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).background(if (ligado) Bloco.Tinta else c.apoio)) }
+        Box(Modifier.size(56.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (ligado) c.destaque else c.alto).padding(4.dp)) {
+            Box(Modifier.offset(x = lugar).size(24.dp).clip(RoundedCornerShape(12.dp)).background(if (ligado) Bloco.Tinta else c.apoio))
+        }
     }
 }
+
+internal fun Modifier.toggleavel(ligado: Boolean, onMudar: (Boolean) -> Unit): Modifier =
+    toggleable(ligado, role = Role.Switch, onValueChange = onMudar)
 
 data class AbaBloco(val rota: String, val rotulo: String, val icone: ImageVector, val iconeAtivo: ImageVector)
 
@@ -308,3 +316,40 @@ fun Barras(valores: List<Float>, forte: (Int) -> Boolean, corForte: Color, corFr
         }
     }
 }
+
+/** Gráfico num cartão: a maior barra se destaca, e cada uma diz o valor ao leitor de tela. */
+@Composable
+fun Grafico(valores: List<Long>, nomes: List<String>, unidade: String, modifier: Modifier = Modifier, altura: Dp = 100.dp) {
+    val c = LocalBlocos.current
+    val maior = (valores.maxOrNull() ?: 0L).coerceAtLeast(1L)
+    val destacada = valores.indexOf(maior)
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(Medidas.cantoBloco)).background(c.cartao).padding(Medidas.dentroBloco),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        valores.forEachIndexed { i, v ->
+            val nome = nomes.getOrElse(i) { "" }
+            Column(
+                Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "$nome, $v $unidade" },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height((altura * (v.toFloat() / maior)).coerceAtLeast(8.dp))
+                        .clip(RoundedCornerShape(8.dp)).background(if (i == destacada) c.barra else c.alto),
+                )
+                Text(nome, color = c.texto, style = Textos.aba, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+/** Barras de uma análise que anda: as cheias mostram quanto já foi. */
+@Composable
+fun BarrasDaAnalise(fracao: Float, modifier: Modifier = Modifier, altura: Dp = 130.dp) {
+    val cheias = kotlin.math.round(fracao.coerceIn(0f, 1f) * FormaDaAnalise.size).toInt()
+    Barras(FormaDaAnalise, { it < cheias }, Bloco.Tinta, Bloco.Tinta.copy(alpha = 0.16f), modifier, altura)
+}
+
+private val FormaDaAnalise = listOf(.33f, .6f, .87f, .47f, .8f, 1f, .67f, .93f, .53f, .73f, .4f)

@@ -1,5 +1,8 @@
 package com.juscelino.sonivell.ui.sonivell
 
+import com.juscelino.sonivell.ui.components.TipoBotao
+import com.juscelino.sonivell.ui.components.Botao
+import com.juscelino.sonivell.data.Mood
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +47,7 @@ import com.juscelino.sonivell.smart.SmartProgress
 import com.juscelino.sonivell.ui.components.AlbumArt
 import com.juscelino.sonivell.ui.components.BlocoFlow
 import com.juscelino.sonivell.ui.components.BotaoIcone
+import com.juscelino.sonivell.ui.components.CapaComNome
 import com.juscelino.sonivell.ui.components.Cartao
 import com.juscelino.sonivell.ui.components.Etiqueta
 import com.juscelino.sonivell.ui.components.LadrilhoIcone
@@ -84,6 +88,8 @@ fun SvHomeScreen(
     /** Faixa tocando agora: o "Continuar ouvindo" some quando seria ela mesma. */
     currentId: Long? = null,
     onOpenAlbum: (Long) -> Unit = {},
+    /** "Para o momento": mixes por clima do Smart; null esconde a parte. */
+    onPlayMood: ((Mood) -> Unit)? = null,
 ) {
     val c = LocalBlocos.current
     val icons = SonivellTheme.icons
@@ -148,7 +154,19 @@ fun SvHomeScreen(
                 TituloSecao(stringResource(R.string.fy_mixes), lado) { Etiqueta(stringResource(R.string.np_smart)) }
                 LazyRow(contentPadding = PaddingValues(horizontal = Medidas.margem), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(mixSeeds, key = { "mix-" + it.id }) { seed ->
-                        CapaComNome(seed, seed.artist, stringResource(R.string.fy_sounds_like, seed.title), 144.dp, stringResource(R.string.fy_mix_of, seed.artist)) { onPlayMix(seed) }
+                        CapaComNome(seed, seed.artist, stringResource(R.string.fy_sounds_like, seed.title), lado = 144.dp, descricao = stringResource(R.string.fy_mix_of, seed.artist)) { onPlayMix(seed) }
+                    }
+                }
+            }
+
+            if (smartAvailable && onPlayMood != null) {
+                TituloSecao(stringResource(R.string.mood_title), lado) { Etiqueta(stringResource(R.string.np_smart)) }
+                LazyRow(contentPadding = PaddingValues(horizontal = Medidas.margem), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(Mood.entries) { clima ->
+                        Botao(
+                            stringResource(clima.label), { onPlayMood(clima) }, tipo = TipoBotao.Neutro,
+                            fundoProprio = CoresDoClima[clima.ordinal % CoresDoClima.size] ?: c.destaque, corDoTexto = Bloco.Tinta,
+                        )
                     }
                 }
             }
@@ -157,7 +175,7 @@ fun SvHomeScreen(
                 TituloSecao(stringResource(R.string.sv_recent_albums), lado)
                 LazyRow(contentPadding = PaddingValues(horizontal = Medidas.margem), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(state.recentAlbums, key = { "album-" + it.id }) { album ->
-                        CapaComNome(album.tracks.firstOrNull(), album.title, album.artist, 112.dp, null) { onOpenAlbum(album.id) }
+                        CapaComNome(album.tracks.firstOrNull(), album.title, album.artist, lado = 112.dp) { onOpenAlbum(album.id) }
                     }
                 }
             }
@@ -176,9 +194,12 @@ fun SvHomeScreen(
     }
 }
 
+/** As cores dos climas; null é a cor de destaque. */
+private val CoresDoClima = listOf(Bloco.Ceu, null, Bloco.Menta, Bloco.Pessego, Bloco.Lilas)
+
 /** Três ladrilhos lado a lado. Em tela estreita ou com letra muito grande, dois por linha. */
 @Composable
-private fun Ladrilhos(itens: List<@Composable (Modifier) -> Unit>, modifier: Modifier = Modifier) {
+internal fun Ladrilhos(itens: List<@Composable (Modifier) -> Unit>, modifier: Modifier = Modifier) {
     val letra = LocalDensity.current.fontScale
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val porLinha = if (maxWidth < 300.dp || letra > 1.4f) 2 else 3
@@ -189,22 +210,6 @@ private fun Ladrilhos(itens: List<@Composable (Modifier) -> Unit>, modifier: Mod
                     repeat(porLinha - linha.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-        }
-    }
-}
-
-/** Capa quadrada com nome e uma linha de apoio, para as faixas que rolam de lado. */
-@Composable
-private fun CapaComNome(track: Track?, nome: String, apoio: String, lado: Dp, descricao: String?, onClick: () -> Unit) {
-    val c = LocalBlocos.current
-    Column(
-        Modifier.width(lado).clip(RoundedCornerShape(topStart = Medidas.cantoCartao, topEnd = Medidas.cantoCartao)).clickable(role = Role.Button, onClickLabel = descricao, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(9.dp),
-    ) {
-        AlbumArt(track, Modifier.size(lado), corner = Medidas.cantoCartao)
-        Column {
-            Text(nome, color = c.texto, style = Textos.item, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(apoio, color = c.apoio, style = Textos.apoio, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

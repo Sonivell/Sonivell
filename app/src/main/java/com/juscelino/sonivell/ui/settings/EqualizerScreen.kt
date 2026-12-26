@@ -1,48 +1,55 @@
 package com.juscelino.sonivell.ui.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.EqualizerState
 import com.juscelino.sonivell.R
-import com.juscelino.sonivell.ui.components.Chip
-import com.juscelino.sonivell.ui.components.IconBtn
-import com.juscelino.sonivell.ui.components.SectionLabel
-import com.juscelino.sonivell.ui.theme.screenBackground
-import com.juscelino.sonivell.ui.theme.SonivellTheme
+import com.juscelino.sonivell.ui.components.Cabecalho
+import com.juscelino.sonivell.ui.components.Cartao
+import com.juscelino.sonivell.ui.components.Filtro
+import com.juscelino.sonivell.ui.components.LinhaLiga
+import com.juscelino.sonivell.ui.components.TelaColuna
+import com.juscelino.sonivell.ui.components.TituloSecao
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
+import com.juscelino.sonivell.ui.theme.Textos
 import kotlin.math.roundToInt
-import com.juscelino.sonivell.ui.theme.cardSurface
 
 data class EqualizerActions(
     val onBack: () -> Unit,
@@ -57,136 +64,103 @@ private enum class OutputPreset { Fone, AltoFalante }
 
 @Composable
 fun EqualizerScreen(state: EqualizerState, contentPadding: PaddingValues, actions: EqualizerActions) {
-    val c = SonivellTheme.colors
+    val c = LocalBlocos.current
     val info = state.info
-    Column(
-        Modifier
-            .fillMaxSize()
-            .screenBackground()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, top = contentPadding.calculateTopPadding() + 8.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBtn(SonivellTheme.icons.back, stringResource(R.string.cd_back), actions.onBack, background = c.surface)
-            Text(stringResource(R.string.equalizer), style = MaterialTheme.typography.displaySmall, color = c.textPrimary, modifier = Modifier.weight(1f))
-        }
-
+    TelaColuna(contentPadding, espaco = 14.dp) {
+        Cabecalho(stringResource(R.string.equalizer), actions.onBack)
         if (info == null || info.bandFrequencies.isEmpty()) {
-            Text(stringResource(R.string.equalizer_unavailable), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
-            return@Column
+            Text(stringResource(R.string.equalizer_unavailable), color = c.apoio, style = Textos.corpo)
+            return@TelaColuna
         }
-
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .cardSurface(RoundedCornerShape(18.dp))
-                .clickable(role = Role.Switch) { actions.onEnabled(!state.enabled) }
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.equalizer_on), style = MaterialTheme.typography.titleMedium, color = c.textPrimary, modifier = Modifier.weight(1f))
-            Switch(
-                checked = state.enabled,
-                onCheckedChange = null,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = c.onAccent,
-                    checkedTrackColor = c.accent,
-                    uncheckedThumbColor = c.textSecondary,
-                    uncheckedTrackColor = c.surfaceHigh,
-                    uncheckedBorderColor = c.outline,
-                ),
-            )
-        }
+        Cartao { LinhaLiga(stringResource(R.string.equalizer_on), null, state.enabled, actions.onEnabled) }
 
         val levels = info.bandFrequencies.indices.map { state.levels.getOrNull(it) ?: 0 }
-        val flatName = stringResource(R.string.eq_flat)
-        val headphonesName = stringResource(R.string.eq_headphones)
-        val speakerName = stringResource(R.string.eq_speaker)
-
-        SectionLabel(stringResource(R.string.eq_presets))
+        val plano = stringResource(R.string.eq_flat)
+        val fone = stringResource(R.string.eq_headphones)
+        val caixa = stringResource(R.string.eq_speaker)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(flatName, selected = state.preset == flatName) {
-                actions.onLevels(List(levels.size) { 0 }, flatName)
-            }
-            Chip(headphonesName, selected = state.preset == headphonesName) {
-                actions.onLevels(outputCurve(OutputPreset.Fone, info.bandFrequencies, info.minLevel, info.maxLevel), headphonesName)
-            }
-            Chip(speakerName, selected = state.preset == speakerName) {
-                actions.onLevels(outputCurve(OutputPreset.AltoFalante, info.bandFrequencies, info.minLevel, info.maxLevel), speakerName)
-            }
-            info.presets.forEach { p ->
-                Chip(p.name, selected = state.preset == p.name) { actions.onLevels(p.levels, p.name) }
-            }
+            Filtro(fone, state.preset == fone) { actions.onLevels(outputCurve(OutputPreset.Fone, info.bandFrequencies, info.minLevel, info.maxLevel), fone) }
+            Filtro(caixa, state.preset == caixa) { actions.onLevels(outputCurve(OutputPreset.AltoFalante, info.bandFrequencies, info.minLevel, info.maxLevel), caixa) }
+            Filtro(plano, state.preset == plano) { actions.onLevels(List(levels.size) { 0 }, plano) }
+            info.presets.forEach { p -> Filtro(p.name, state.preset == p.name) { actions.onLevels(p.levels, p.name) } }
         }
 
-        SectionLabel(stringResource(R.string.eq_bands))
-        Column(
-            Modifier.fillMaxWidth().cardSurface(RoundedCornerShape(18.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        TituloSecao(stringResource(R.string.eq_bands))
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Medidas.cantoBloco)).background(c.cartao).padding(horizontal = 14.dp, vertical = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (info.bandFrequencies.size > 6) 5.dp else 9.dp),
         ) {
             info.bandFrequencies.forEachIndexed { band, hz ->
-                BandSlider(
-                    label = formatHz(hz),
-                    valueMb = levels[band],
-                    min = info.minLevel,
-                    max = info.maxLevel,
-                ) { newLevel ->
-                    actions.onLevels(levels.toMutableList().also { it[band] = newLevel }, null)
+                Banda(formatHz(hz), levels[band], info.minLevel, info.maxLevel, Modifier.weight(1f)) { novo ->
+                    actions.onLevels(levels.toMutableList().also { it[band] = novo }, null)
                 }
             }
         }
 
         if (info.bassSupported) {
-            SectionLabel(stringResource(R.string.eq_bass))
-            Column(Modifier.fillMaxWidth().cardSurface(RoundedCornerShape(18.dp)).padding(16.dp)) {
-                var bass by remember(state.bass) { mutableStateOf(state.bass.toFloat()) }
-                Text("${(bass / 10).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
-                val bassLabel = stringResource(R.string.eq_bass)
-                Slider(
-                    value = bass,
-                    onValueChange = { bass = it },
-                    onValueChangeFinished = { actions.onBass(bass.roundToInt()) },
-                    valueRange = 0f..1000f,
-                    modifier = Modifier.semantics { contentDescription = bassLabel },
-                    colors = sliderColors(),
-                )
+            var bass by remember(state.bass) { mutableFloatStateOf(state.bass.toFloat()) }
+            val nome = stringResource(R.string.eq_bass)
+            TituloSecao(nome) { Text("${(bass / 10).roundToInt()}%", color = c.texto, style = Textos.ladrilho) }
+            Slider(
+                value = bass,
+                onValueChange = { bass = it },
+                onValueChangeFinished = { actions.onBass(bass.roundToInt()) },
+                valueRange = 0f..1000f,
+                modifier = Modifier.semantics { contentDescription = nome },
+                colors = SliderDefaults.colors(thumbColor = c.barra, activeTrackColor = c.barra, inactiveTrackColor = c.alto),
+            )
+        }
+        Text(stringResource(R.string.equalizer_note), color = c.apoio, style = Textos.apoioMaior)
+    }
+}
+
+/**
+ * Uma banda: barra larga que enche de baixo para cima, com a tampa na altura do valor. Arrastar muda
+ * aos poucos e tocar pula para o ponto; o som só muda ao soltar.
+ */
+@Composable
+private fun Banda(nome: String, valorMb: Int, min: Int, max: Int, modifier: Modifier, onMudar: (Int) -> Unit) {
+    val c = LocalBlocos.current
+    var valor by remember(valorMb) { mutableFloatStateOf(valorMb.toFloat()) }
+    val soltar by rememberUpdatedState(onMudar)
+    val faixa = (max - min).toFloat().coerceAtLeast(1f)
+    val db = (valor / 100f).roundToInt()
+    val texto = if (db > 0) "+$db" else "$db"
+    fun naAltura(y: Float, altura: Int) = (max - y / altura * faixa).coerceIn(min.toFloat(), max.toFloat())
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(texto, color = c.texto, style = Textos.apoioForte, maxLines = 1)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(230.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(c.alto)
+                .semantics {
+                    contentDescription = nome
+                    stateDescription = "$texto dB"
+                    progressBarRangeInfo = ProgressBarRangeInfo(valor, min.toFloat()..max.toFloat())
+                    setProgress { v -> soltar(v.coerceIn(min.toFloat(), max.toFloat()).roundToInt()); true }
+                }
+                .pointerInput(min, max) { detectTapGestures { valor = naAltura(it.y, size.height); soltar(valor.roundToInt()) } }
+                .pointerInput(min, max) {
+                    detectVerticalDragGestures(
+                        onVerticalDrag = { m, _ -> m.consume(); valor = naAltura(m.position.y, size.height) },
+                        onDragEnd = { soltar(valor.roundToInt()) },
+                    )
+                },
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            // No mínimo ainda sobra a tampa, para dar para pegar.
+            val fracao = ((valor - min) / faixa).coerceIn(0.12f, 1f)
+            Box(Modifier.fillMaxWidth().fillMaxHeight(fracao).clip(RoundedCornerShape(20.dp)).background(if (c.escuro) Color.White else Bloco.Tinta)) {
+                Box(Modifier.fillMaxWidth().padding(top = 10.dp).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(c.destaque))
             }
         }
-        Text(stringResource(R.string.equalizer_note), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+        Text(nome, color = c.apoio, style = Textos.aba, maxLines = 1, softWrap = false)
     }
 }
 
-@Composable
-private fun BandSlider(label: String, valueMb: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
-    val c = SonivellTheme.colors
-    var value by remember(valueMb) { mutableStateOf(valueMb.toFloat()) }
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = c.textTertiary, modifier = Modifier.width(56.dp))
-        Slider(
-            value = value,
-            onValueChange = { value = it },
-            onValueChangeFinished = { onChange(value.roundToInt()) },
-            valueRange = min.toFloat()..max.toFloat(),
-            modifier = Modifier.weight(1f).semantics { contentDescription = label },
-            colors = sliderColors(),
-        )
-        val db = value / 100f
-        Text(
-            (if (db > 0) "+" else "") + "%.1f dB".format(db),
-            style = MaterialTheme.typography.labelMedium,
-            color = c.textSecondary,
-            modifier = Modifier.width(64.dp),
-        )
-    }
-}
-
-@Composable
-private fun sliderColors() = SonivellTheme.colors.let { c ->
-    SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.track)
-}
-
-private fun formatHz(hz: Int) = if (hz >= 1000) "%.1f kHz".format(hz / 1000f).replace(".0 ", " ") else "$hz Hz"
+private fun formatHz(hz: Int) = if (hz >= 1000) String.format(java.util.Locale.getDefault(), "%.1f kHz", hz / 1000f).replace(Regex("[.,]0 "), " ") else "$hz Hz"
 
 /**
  * Curvas simples por tipo de saída, a partir da frequência de cada banda:

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.juscelino.sonivell.update.Atualizador
 import com.juscelino.sonivell.data.Album
 import com.juscelino.sonivell.data.albumArtistOf
 import com.juscelino.sonivell.data.Artist
@@ -202,6 +203,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repository = MusicRepository(app)
     val player = PlayerConnection(app, viewModelScope)
+
+    /** Busca e baixa versões novas do próprio app, só quando a pessoa pede. */
+    val atualizador = Atualizador(app, viewModelScope)
     val playerState: StateFlow<PlayerState> = player.state
 
     private val _smartSeeds = MutableStateFlow<Map<Long, Long>>(emptyMap())
