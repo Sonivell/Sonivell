@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.*
@@ -25,13 +25,16 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "pt-rBR-w412dp-h1470dp-xhdpi", application = android.app.Application::class)
 class ShotTest {
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
     private fun t(i: Long, a: String, b: String, al: String, d: Long) = Track(i, android.net.Uri.EMPTY, a, b, al, i, d, "audio/flac", "Music", 0L, rawAlbum = al, albumArtist = b)
     private val ts = listOf(t(1,"Última balsa","Dois Faróis","Travessia",312_000), t(2,"Neon no asfalto","Nave Baixa","Turno da noite",198_000), t(3,"Pé de vento","Marola","Sal e sol",227_000), t(4,"Carta pra domingo","Tereza Lume","Cartas",176_000), t(5,"Rua de trás","Quintal 7","Quintal 7",210_000), t(6,"Varanda acesa","Lina Prado","Casa de esquina",222_000))
     private fun shot(nome: String, escuro: Boolean, ui: @Composable () -> Unit) {
+        coil.Coil.setImageLoader(coil.ImageLoader.Builder(rule.activity).components { add(coil.intercept.Interceptor { ch -> coil.request.ErrorResult(null, ch.request, RuntimeException()) }) }.build())
         rule.setContent { SonivellTheme(darkTheme = escuro) { Box(Modifier.background(LocalBlocos.current.fundo).fillMaxSize()) { ui() } } }
         rule.waitForIdle(); Thread.sleep(1200); rule.waitForIdle()
-        val b = rule.onRoot().captureToImage().asAndroidBitmap()
+        val v = rule.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
         File("/tmp/shots").mkdirs(); File("/tmp/shots/$nome.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     @Composable private fun Home() {
