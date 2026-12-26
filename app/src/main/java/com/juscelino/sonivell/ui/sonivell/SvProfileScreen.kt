@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -37,8 +36,8 @@ import com.juscelino.sonivell.ui.theme.SonivellTheme
 import com.juscelino.sonivell.ui.theme.glassSurface
 
 /**
- * Aba Perfil, a mesma em todos os estilos: três números neutros, "Descobrir" (mapa musical, Momentos,
- * Respira, Seu perfil sonoro e a Análise do som com progresso) e Ajustes por último, mostrando o estilo atual.
+ * Aba Perfil, a mesma em todos os estilos: músicas e artistas da biblioteca, a Análise do som, Seu perfil
+ * sonoro e o botão dos Ajustes no topo, com o estilo atual.
  */
 @Composable
 fun SvProfileScreen(
@@ -54,9 +53,6 @@ fun SvProfileScreen(
     contentPadding: PaddingValues,
     onStats: () -> Unit,
     onSettings: () -> Unit,
-    onMap: () -> Unit,
-    onMoments: () -> Unit,
-    onBreathe: () -> Unit,
     onAnalysis: () -> Unit,
 ) {
     val nc = SonivellTheme.colors
@@ -120,12 +116,6 @@ fun SvProfileScreen(
                 Text(stringResource(R.string.sv_row_profile_hint), style = MaterialTheme.typography.bodyMedium, color = nc.textSecondary)
             }
         }
-
-        SvSection(stringResource(R.string.sv_discover), Modifier.padding(top = 4.dp))
-        // Lista mais leve: linhas sem sombra, cada uma com o ícone na sua cor.
-        Item(icons.genre, stringResource(R.string.sv_map_title), stringResource(R.string.sv_map_sub), onMap)
-        Item(icons.album, stringResource(R.string.sv_moments_title), stringResource(R.string.sv_moments_sub), onMoments)
-        Item(icons.sleep, stringResource(R.string.sv_breathe_title), stringResource(R.string.sv_breathe_sub), onBreathe)
     }
 }
 
@@ -148,17 +138,6 @@ private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
         Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = if (highlight) nc.accent else nc.textPrimary, textAlign = TextAlign.Center, maxLines = 1)
         Text(label, style = MaterialTheme.typography.labelMedium, color = nc.textSecondary, maxLines = 1)
     }
-}
-
-@Composable
-private fun Item(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val nc = SonivellTheme.colors
-    SvRow(
-        title, subtitle, onClick, modifier,
-        art = { SvIconTile(icon) },
-        trailing = { Icon(SonivellTheme.icons.chevron, null, Modifier.size(20.dp), tint = nc.textSecondary) },
-        elevation = 0.dp,
-    )
 }
 
 /** Análise do som com barra de progresso e contagem ("[N] de 1.990 músicas analisadas"). */

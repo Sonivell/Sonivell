@@ -121,20 +121,6 @@ fun SvMiniWave(seedText: String, color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** Centro do mapa e da tela Respira: anéis no tom do contorno e um núcleo na cor de destaque. */
-@Composable
-fun SvPlanet(modifier: Modifier = Modifier) {
-    val nc = SonivellTheme.colors
-    Canvas(modifier) {
-        val r = size.minDimension / 2f
-        drawCircle(nc.accent.copy(alpha = 0.10f), radius = r, center = center)
-        drawCircle(nc.outline, radius = r * 0.98f, center = center, style = Stroke(1.dp.toPx()))
-        drawCircle(nc.outline, radius = r * 0.70f, center = center, style = Stroke(1.dp.toPx()))
-        drawCircle(nc.surfaceHigh, radius = r * 0.46f, center = center)
-        drawCircle(nc.accent, radius = r * 0.24f, center = center)
-    }
-}
-
 /**
  * Cartão do Ondas: superfície, cantos de 20 dp, sem contorno. No vidro vira
  * ([glassSurface]), com o brilho em [tone] quando dado; [elevation] 0 tira a sombra (listas longas).

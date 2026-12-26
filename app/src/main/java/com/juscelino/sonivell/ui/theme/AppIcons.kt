@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
+import com.juscelino.sonivell.smart.SMART_EDITION
 
 /**
  * Estilo dos ícones: o peso do traço do Phosphor (phosphoricons.com), que cada layout escolhe,
@@ -169,7 +170,8 @@ private fun phosphorIcons(w: Weight): SonivellIcons {
         skipPrevious = solid("skipPrevious", P.SkipBack),
         skipNext = solid("skipNext", P.SkipForward),
         shuffle = line("shuffle", P.Shuffle),
-        smart = line("smart", P.Sparkle),
+        // Na edição lite o brilho do SMART não aparece: as playlists por regras usam os controles.
+        smart = line("smart", if (SMART_EDITION) P.Sparkle else P.SlidersHorizontal),
         repeat = line("repeat", P.Repeat),
         repeatOne = line("repeatOne", P.RepeatOnce),
         like = line("like", P.Heart),
@@ -270,7 +272,8 @@ private fun fluentIcons(): SonivellIcons {
         skipPrevious = solid("skipPrevious", F.Previous),
         skipNext = solid("skipNext", F.Next),
         shuffle = line("shuffle", F.ArrowShuffle),
-        smart = line("smart", F.Sparkle),
+        // Na edição lite o brilho do SMART não aparece: as playlists por regras usam os controles.
+        smart = line("smart", if (SMART_EDITION) F.Sparkle else F.Options),
         repeat = line("repeat", F.ArrowRepeatAll),
         repeatOne = line("repeatOne", F.ArrowRepeat1),
         like = line("like", F.Heart),

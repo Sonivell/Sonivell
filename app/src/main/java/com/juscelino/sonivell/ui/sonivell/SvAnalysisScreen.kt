@@ -37,7 +37,6 @@ import com.juscelino.sonivell.ui.theme.SonivellTheme
 @Composable
 fun SvAnalysisScreen(
     progress: SmartProgress,
-    smartAvailable: Boolean,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
@@ -74,7 +73,7 @@ fun SvAnalysisScreen(
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.sv_analysis_tracks), style = MaterialTheme.typography.bodyMedium, color = nc.textSecondary)
                 Text(
-                    if (smartAvailable) stringResource(R.string.sv_analysis_count, progress.analysed, progress.total) else stringResource(R.string.sv_analysis_lite),
+                    stringResource(R.string.sv_analysis_count, progress.analysed, progress.total),
                     style = MaterialTheme.typography.titleLarge,
                     color = nc.textPrimary,
                 )

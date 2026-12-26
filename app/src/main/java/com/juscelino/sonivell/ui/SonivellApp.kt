@@ -111,13 +111,9 @@ import com.juscelino.sonivell.data.usesSonivellScreens
 import com.juscelino.sonivell.ui.sonivell.BottomNavSonivell
 import com.juscelino.sonivell.ui.sonivell.MiniPlayerSonivell
 import com.juscelino.sonivell.ui.sonivell.SvAnalysisScreen
-import com.juscelino.sonivell.ui.sonivell.SvBreatheScreen
 import com.juscelino.sonivell.ui.sonivell.SvFlowScreen
 import com.juscelino.sonivell.ui.sonivell.SvHomeScreen
 import com.juscelino.sonivell.ui.sonivell.SvLibraryScreen
-import com.juscelino.sonivell.ui.sonivell.SvMapScreen
-import com.juscelino.sonivell.ui.sonivell.SvMomentsScreen
-import com.juscelino.sonivell.ui.sonivell.SvMood
 import com.juscelino.sonivell.ui.sonivell.SvProfileScreen
 import com.juscelino.sonivell.ui.sonivell.SvTab
 import com.juscelino.sonivell.ui.components.MiniPlayer
@@ -127,6 +123,7 @@ import com.juscelino.sonivell.ui.library.LibraryActions
 import com.juscelino.sonivell.ui.library.LibraryMode
 import com.juscelino.sonivell.ui.library.LibraryScreenClassica
 import com.juscelino.sonivell.ui.library.LibraryScreenContraste
+import com.juscelino.sonivell.smart.SMART_EDITION
 import com.juscelino.sonivell.system.AppShortcuts
 import com.juscelino.sonivell.ui.extras.CarModeScreen
 import com.juscelino.sonivell.ui.extras.RetroScreen
@@ -187,10 +184,7 @@ private object Routes {
     // Tema Sonivell
     const val PROFILE = "perfil"
     const val SV_FLOW = "sv-flow"
-    const val SV_MAP = "sv-mapa"
     const val SV_ANALYSIS = "sv-analise"
-    const val SV_MOMENTS = "sv-momentos"
-    const val SV_BREATHE = "sv-respira"
     fun tags(id: Long) = "tags/$id"
     fun auto(key: String) = "auto/$key"
     fun smartlist(id: Long) = "inteligente/$id"
@@ -260,7 +254,7 @@ fun SonivellApp(vm: MainViewModel) {
                 WelcomeScreen(
                     trackCount = library.allTracks.size,
                     loading = library.loading,
-                    smartAvailable = vm.smart.isAvailable,
+                    smartAvailable = SMART_EDITION,
                     progress = smartProgress,
                     onDone = vm::dismissWelcome,
                 )
@@ -534,7 +528,7 @@ private fun MainContent(vm: MainViewModel) {
 
     val chromeRoutes = remember {
         tabs.map { it.route }.toSet() + Routes.COLLECTIONS +
-            setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_MAP, Routes.SV_MOMENTS, Routes.SV_ANALYSIS)
+            setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_ANALYSIS)
     }
     val showChrome = route in chromeRoutes
     val tabRoutes = remember { tabs.map { it.route }.toSet() }
@@ -729,7 +723,7 @@ private fun MainContent(vm: MainViewModel) {
                                         favoritesCount = favorites.size,
                                         playlistCount = playlists.size,
                                         mixSeeds = forYou.mixSeeds,
-                                        smartAvailable = vm.smart.isAvailable,
+                                        smartAvailable = SMART_EDITION,
                                         smartProgress = smartProgress,
                                         onOpenAuto = libraryActions.onOpenAuto,
                                         // A Biblioteca é uma aba: o cartão escolhe o filtro e troca de aba.
@@ -739,7 +733,6 @@ private fun MainContent(vm: MainViewModel) {
                                         },
                                         onPlayMix = libraryActions.onPlayMix,
                                         onOpenFlow = { nav.navigate(Routes.SV_FLOW) },
-                                        onOpenMap = { nav.navigate(Routes.SV_MAP) },
                                         onOpenAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
                                         continueTrack = forYou.unfinished.firstOrNull(),
                                         continueAtMs = forYou.unfinished.firstOrNull()?.let { forYou.resumeAtMs[it.id] } ?: 0L,
@@ -778,7 +771,7 @@ private fun MainContent(vm: MainViewModel) {
                         trackCount = library.allTracks.size,
                         artistCount = browse.artists.size,
                         monthListenedMs = monthStats.listenedMs,
-                        smartAvailable = vm.smart.isAvailable,
+                        smartAvailable = SMART_EDITION,
                         analysed = smartProgress.analysed,
                         analysisTotal = smartProgress.total,
                         styleName = stringResource(
@@ -793,9 +786,6 @@ private fun MainContent(vm: MainViewModel) {
                         contentPadding = listPadding,
                         onStats = { nav.navigate(Routes.STATS) },
                         onSettings = { nav.navigate(Routes.SETTINGS) },
-                        onMap = { nav.navigate(Routes.SV_MAP) },
-                        onMoments = { nav.navigate(Routes.SV_MOMENTS) },
-                        onBreathe = { nav.navigate(Routes.SV_BREATHE) },
                         onAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
                     )
                 }
@@ -810,47 +800,11 @@ private fun MainContent(vm: MainViewModel) {
                         onCustomize = { nav.navigate(Routes.SETTINGS) },
                     )
                 }
-                composable(Routes.SV_MAP) {
-                    SvMapScreen(
-                        genres = browse.genres,
-                        contentPadding = listPadding,
-                        onBack = { nav.popBackStack() },
-                        onOpenGenre = { nav.navigate(Routes.genre(it)) },
-                    )
-                }
-                composable(Routes.SV_ANALYSIS) {
+                if (SMART_EDITION) composable(Routes.SV_ANALYSIS) {
                     SvAnalysisScreen(
                         progress = smartProgress,
-                        smartAvailable = vm.smart.isAvailable,
                         contentPadding = listPadding,
                         onBack = { nav.popBackStack() },
-                    )
-                }
-                composable(Routes.SV_MOMENTS) {
-                    SvMomentsScreen(
-                        tracks = library.allTracks,
-                        contentPadding = listPadding,
-                        onBack = { nav.popBackStack() },
-                        onOpenAuto = { nav.navigate(Routes.auto(it)) },
-                    )
-                }
-                composable(Routes.SV_BREATHE) {
-                    SvBreatheScreen(
-                        isPlaying = player.isPlaying,
-                        contentPadding = listPadding,
-                        onBack = { nav.popBackStack() },
-                        onStart = {
-                            scope.launch {
-                                val found = vm.queryTracks(SvMood.Calmo.query)
-                                if (found.isEmpty()) toast(res.getString(R.string.mood_empty))
-                                else {
-                                    source = res.getString(R.string.sv_breathe_title)
-                                    vm.playMood(found)
-                                }
-                            }
-                        },
-                        onTogglePlay = vm.player::togglePlay,
-                        onTimer = { timerSheet = true },
                     )
                 }
 
@@ -1020,7 +974,7 @@ private fun MainContent(vm: MainViewModel) {
                 composable(Routes.SETTINGS) {
                     SettingsScreen(
                         settings = settings,
-                        smartAvailable = vm.smart.isAvailable,
+                        smartAvailable = SMART_EDITION,
                         versionName = versionName,
                         contentPadding = listPadding,
                         actions = SettingsActions(
@@ -1106,7 +1060,7 @@ private fun MainContent(vm: MainViewModel) {
                         val spatialLabel = rememberSpatialLabel(player.audio, settings.spatial, settings.systemSpatial)
                         // Player Vidro: o mesmo em todos os estilos e temas.
                         NowPlayingScreenVidro(
-                            track = t, state = player, shuffleMode = shuffleMode, smartAvailable = vm.smart.isAvailable,
+                            track = t, state = player, shuffleMode = shuffleMode, smartAvailable = SMART_EDITION,
                             isFavorite = t.id in favorites, sourceLabel = source, actions = npActions,
                             reason = playReason, visualizer = settings.visualizer, spatialLabel = spatialLabel,
                         )
@@ -1286,8 +1240,9 @@ private fun MainContent(vm: MainViewModel) {
                 sleepTimer.endsAtMs != null -> formatDuration((sleepTimer.endsAtMs!! - System.currentTimeMillis()).coerceAtLeast(0L))
                 else -> stringResource(R.string.timer_state_off)
             }
-            val options = listOf(
-                MenuOption(SonivellTheme.icons.smart, stringResource(R.string.tab_why), value = stringResource(R.string.why_details)) { whySheet = true },
+            val options = listOfNotNull(
+                // "Por que tocou" explica as escolhas do SMART: só na edição que tem o motor.
+                if (SMART_EDITION) MenuOption(SonivellTheme.icons.smart, stringResource(R.string.tab_why), value = stringResource(R.string.why_details)) { whySheet = true } else null,
                 MenuOption(SonivellTheme.icons.sleep, stringResource(R.string.sleep_timer), value = timerState) { timerSheet = true },
                 MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist)) { addToPlaylist = listOf(track) },
                 MenuOption(SonivellTheme.icons.album, stringResource(R.string.go_to_album)) { openAlbum(track.albumId) },
@@ -1307,7 +1262,7 @@ private fun MainContent(vm: MainViewModel) {
         }
     }
 
-    if (whySheet) {
+    if (SMART_EDITION && whySheet) {
         OptionsSheet(emptyList(), onDismiss = { whySheet = false }, header = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(R.string.tab_why), style = MaterialTheme.typography.titleLarge, color = SonivellTheme.colors.textPrimary)

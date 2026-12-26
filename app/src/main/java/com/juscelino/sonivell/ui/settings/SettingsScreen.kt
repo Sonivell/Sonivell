@@ -76,7 +76,6 @@ import com.juscelino.sonivell.ui.components.IconBtn
 import com.juscelino.sonivell.ui.components.SectionLabel
 import com.juscelino.sonivell.ui.theme.screenBackground
 import com.juscelino.sonivell.ui.theme.AccentChoice
-import com.juscelino.sonivell.ui.theme.DarkBackground
 import com.juscelino.sonivell.ui.theme.IconStyle
 import com.juscelino.sonivell.ui.theme.icons
 import com.juscelino.sonivell.ui.theme.SonivellTheme
@@ -273,7 +272,7 @@ private fun IndexPage(
     Group(stringResource(R.string.settings_group_smart_library)) {
         Card {
             NavRow(
-                SonivellTheme.icons.smart,
+                if (smartAvailable) SonivellTheme.icons.smart else SonivellTheme.icons.block,
                 stringResource(R.string.settings_smart_page),
                 if (smartAvailable) stringResource(
                     R.string.sum_smart,
@@ -308,8 +307,6 @@ private fun searchEntries(smartAvailable: Boolean): List<SearchEntry> {
         add(e(R.string.settings_layout, null, SettingsPage.Aparencia))
         add(e(R.string.settings_theme, null, SettingsPage.Aparencia))
         add(e(R.string.settings_accent, null, SettingsPage.Aparencia))
-        add(e(R.string.settings_tinted_background, R.string.settings_tinted_background_hint, SettingsPage.Aparencia))
-        add(e(R.string.settings_black_background, null, SettingsPage.Aparencia))
         add(e(R.string.settings_icon_style, null, SettingsPage.Aparencia))
         add(e(R.string.settings_pause_unplug, R.string.settings_pause_unplug_hint, SettingsPage.Reproducao))
         add(e(R.string.settings_resume_connect, R.string.settings_resume_connect_hint, SettingsPage.Reproducao))
@@ -339,7 +336,7 @@ private fun searchEntries(smartAvailable: Boolean): List<SearchEntry> {
         add(e(R.string.settings_history_clear, null, SettingsPage.Historico))
         add(e(R.string.backup_export, R.string.backup_hint, SettingsPage.Dados))
         add(e(R.string.backup_restore, R.string.backup_restore_hint, SettingsPage.Dados))
-        add(e(R.string.thanks_title, null, SettingsPage.Sobre))
+        if (smartAvailable) add(e(R.string.thanks_title, null, SettingsPage.Sobre))
         add(e(R.string.settings_reset, null, SettingsPage.Sobre))
         add(SearchEntry(stringResource(R.string.equalizer), stringResource(R.string.equalizer_hint), SettingsPage.Index) { it.onOpenEqualizer() })
         add(SearchEntry(stringResource(R.string.car_mode), stringResource(R.string.car_mode_hint), SettingsPage.Index) { it.onOpenCarMode() })
@@ -381,8 +378,8 @@ private fun AppearancePage(settings: AppSettings, actions: SettingsActions) {
     val c = SonivellTheme.colors
     // Prévia ao vivo: já usa o tema aplicado, então mostra o resultado de cada escolha.
     AppearancePreview()
-    // Os cinco estilos lado a lado, descritos pela assinatura visual (nunca por recursos: Flow, mapa
-    // musical, Momentos, Respira e Perfil existem em qualquer estilo).
+    // Os cinco estilos lado a lado, descritos pela assinatura visual (nunca por recursos: Flow e Perfil
+    // existem em qualquer estilo).
     Group(stringResource(R.string.settings_layout)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
@@ -461,16 +458,6 @@ private fun AppearancePage(settings: AppSettings, actions: SettingsActions) {
             themes.map { stringResource(it.second) },
             themes.indexOfFirst { it.first == settings.theme },
         ) { i -> actions.onUpdate { it.copy(theme = themes[i].first) } }
-        SwitchRow(stringResource(R.string.settings_tinted_background), stringResource(R.string.settings_tinted_background_hint), settings.tintedBackground) { on ->
-            actions.onUpdate { it.copy(tintedBackground = on) }
-        }
-        if (!settings.tintedBackground) {
-            SwitchRow(
-                stringResource(R.string.settings_black_background),
-                stringResource(if (c.isDark) R.string.settings_black_background_hint else R.string.settings_dark_background_hint),
-                settings.darkBackground == DarkBackground.Preto,
-            ) { on -> actions.onUpdate { it.copy(darkBackground = if (on) DarkBackground.Preto else DarkBackground.Grafite) } }
-        }
         // Vidro: o fundo com a capa só faz sentido com a transparência ligada.
         if (!settings.reduceTransparency) {
             SwitchRow(stringResource(R.string.settings_art_backdrop), stringResource(R.string.settings_art_backdrop_hint), settings.artBackdrop) { on ->
@@ -675,12 +662,15 @@ private fun AboutPage(versionName: String, smartAvailable: Boolean, actions: Set
         if (smartAvailable) InfoRow(stringResource(R.string.settings_credits_smart))
         InfoRow(stringResource(R.string.settings_credits_icons))
     }
-    Group(stringResource(R.string.thanks_title)) {
-        Card {
-            val uriHandler = LocalUriHandler.current
-            val url = stringResource(R.string.thanks_url)
-            InfoRow(stringResource(R.string.thanks_message), primary = true)
-            NavRow(null, stringResource(R.string.thanks_link), url) { runCatching { uriHandler.openUri(url) } }
+    // O agradecimento é ao motor do SMART: na edição lite não aparece.
+    if (smartAvailable) {
+        Group(stringResource(R.string.thanks_title)) {
+            Card {
+                val uriHandler = LocalUriHandler.current
+                val url = stringResource(R.string.thanks_url)
+                InfoRow(stringResource(R.string.thanks_message), primary = true)
+                NavRow(null, stringResource(R.string.thanks_link), url) { runCatching { uriHandler.openUri(url) } }
+            }
         }
     }
     Card { DangerRow(stringResource(R.string.settings_reset), null, actions.onReset) }

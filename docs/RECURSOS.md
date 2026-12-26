@@ -31,7 +31,7 @@ As duas edições podem ficar instaladas ao mesmo tempo.
 - Playlists (com importação e exportação M3U), menu de cada música, telas de álbum, artista, gênero e pasta.
 - Sessão salva: a fila e a posição voltam como estavam.
 - Temporizador, controle de volume, equalizador com predefinições e reforço de graves.
-- Tema claro, escuro ou automático; fundo escuro grafite ou preto (#121212); oito cores de destaque, incluindo verde #1DB954.
+- Tema claro, escuro ou automático; oito cores de destaque, incluindo verde #1DB954.
 - Cinco estilos com a mesma estrutura (abas Para você · Explorar · Biblioteca · Perfil, mesmo player e mesmos nomes) e assinatura visual própria: Sonivell (expressivo), Ondas (a onda em todo progresso e o porquê de cada escolha do Smart), Essencial (limpo, capas grandes), Contraste (player tingido pela capa) e Clássico (sóbrio). O peso dos ícones vem de cada estilo.
 - Player igual em todos os estilos: embaralhar · anterior · play · próxima · repetir, Smart como interruptor ("Fila pelo som"), tempo restante e rodapé Este telefone · Letra · Fila; "Por que tocou" e o temporizador ficam no menu de opções.
 - Estatísticas de audição por período, com exportação do histórico em CSV.

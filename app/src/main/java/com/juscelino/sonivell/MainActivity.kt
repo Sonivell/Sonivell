@@ -47,8 +47,6 @@ class MainActivity : ComponentActivity() {
                 accent = settings.accent,
                 darkTheme = dark,
                 iconStyle = settings.appliedIconStyle,
-                darkBackground = settings.darkBackground,
-                tintedBackground = settings.tintedBackground,
                 systemColors = settings.systemColors,
                 style = settings.uiStyle,
                 artBackdrop = settings.artBackdrop,
