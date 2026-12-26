@@ -50,7 +50,6 @@ import com.juscelino.sonivell.ShuffleMode
 import com.juscelino.sonivell.data.Track
 import com.juscelino.sonivell.data.formatDuration
 import com.juscelino.sonivell.ui.components.AlbumArt
-import com.juscelino.sonivell.ui.components.AudioBars
 import com.juscelino.sonivell.ui.components.BotaoIcone
 import com.juscelino.sonivell.ui.components.BotaoPlay
 import com.juscelino.sonivell.ui.components.IconesDoSistemaEscuros
