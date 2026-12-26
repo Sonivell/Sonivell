@@ -34,7 +34,7 @@ enum class UiStyle {
  * no Essencial, o estilo limpo.
  */
 val UiStyle.iconStyle: IconStyle
-    get() = if (this == UiStyle.ESSENCIAL) IconStyle.FINO else IconStyle.TRACO
+    get() = IconStyle.TRACO
 
 /** Ícones em uso: o Fluent, quando ligado em Aparência, ou o peso do Phosphor do layout. */
 val AppSettings.appliedIconStyle: IconStyle

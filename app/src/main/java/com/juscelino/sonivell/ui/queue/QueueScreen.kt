@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -180,9 +181,21 @@ fun QueueScreen(
                     }
                 }
             }
-            Row(Modifier.padding(top = 12.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
-                Botao(stringResource(R.string.shuffle), actions.onShuffle, Modifier.weight(1f), if (shuffle) TipoBotao.Principal else TipoBotao.Neutro, icons.shuffle)
-                Botao(stringResource(R.string.save_playlist), actions.onSavePlaylist, Modifier.weight(1f), TipoBotao.Neutro, icons.add)
+            val embaralhar = @Composable { m: Modifier ->
+                Botao(stringResource(R.string.shuffle), actions.onShuffle, m, if (shuffle) TipoBotao.Principal else TipoBotao.Neutro, icons.shuffle)
+            }
+            val salvar = @Composable { m: Modifier -> Botao(stringResource(R.string.save_playlist), actions.onSavePlaylist, m, TipoBotao.Neutro, icons.add) }
+            // Com a letra do Android grande, os dois não cabem lado a lado.
+            if (LocalDensity.current.fontScale > 1.15f) {
+                Column(Modifier.padding(top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+                    embaralhar(Modifier.fillMaxWidth())
+                    salvar(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(Modifier.padding(top = 12.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+                    embaralhar(Modifier.weight(1f))
+                    salvar(Modifier.weight(1f))
+                }
             }
         }
     }
@@ -194,7 +207,8 @@ private fun TocandoAgora(track: Track, isPlaying: Boolean, onTogglePlay: () -> U
     BlocoCor(corDaCapa(track)) {
         Text(stringResource(R.string.now_playing), color = Bloco.Tinta, style = Textos.tempo)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            AlbumArt(track, Modifier.size(64.dp), corner = 18.dp, sobreBloco = true)
+            // Com letra grande, o nome da música precisa mais do espaço do que a capa.
+            if (LocalDensity.current.fontScale <= 1.3f) AlbumArt(track, Modifier.size(64.dp), corner = 18.dp, sobreBloco = true)
             Column(Modifier.weight(1f)) {
                 Text(track.title, color = Bloco.Tinta, style = Textos.nomeDaFila, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(track.artist, color = Bloco.Tinta, style = Textos.sobreBloco, maxLines = 1, overflow = TextOverflow.Ellipsis)

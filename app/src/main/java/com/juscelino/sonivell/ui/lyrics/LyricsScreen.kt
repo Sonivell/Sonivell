@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -98,27 +99,47 @@ fun LyricsScreen(
     }
     IconesDoSistemaEscuros()
     val fundo = corDaCapa(track)
-    Box(Modifier.fillMaxSize().background(fundo).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-        Column(
-            Modifier.widthIn(max = Medidas.larguraMaxima).fillMaxSize().padding(start = Medidas.margem, end = Medidas.margem, top = 6.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            Topo(track, Bloco.Tinta, Bloco.Tinta, Bloco.VeuTinta, actions.onClose) {
-                BotaoIcone(SonivellTheme.icons.folderOpen, stringResource(R.string.lyrics_pick_folder), actions.onPickFolder, fundo = Bloco.VeuTinta, tinta = Bloco.Tinta)
+    val apagado = remember(fundo) { tomApagado(fundo) }
+    val letra = (state as? LyricsState.Loaded)?.lyrics
+    val topo = @Composable {
+        Topo(track, Bloco.Tinta, Bloco.Tinta, Bloco.VeuTinta, actions.onClose) {
+            BotaoIcone(SonivellTheme.icons.folderOpen, stringResource(R.string.lyrics_pick_folder), actions.onPickFolder, fundo = Bloco.VeuTinta, tinta = Bloco.Tinta)
+        }
+    }
+    val versos = @Composable { m: Modifier ->
+        when {
+            letra == null -> Box(m.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Bloco.Tinta) }
+            letra.synced -> SyncedLyrics(letra, positionMs - offsetMs, apagado, m) { lineTime ->
+                actions.onSeek((lineTime + offsetMs).coerceAtLeast(0))
             }
-            val letra = (state as? LyricsState.Loaded)?.lyrics
-            when {
-                letra == null -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Bloco.Tinta) }
-                letra.synced -> {
-                    SyncedLyrics(letra, positionMs - offsetMs, remember(fundo) { tomApagado(fundo) }, Modifier.weight(1f)) { lineTime ->
-                        actions.onSeek((lineTime + offsetMs).coerceAtLeast(0))
-                    }
-                    OffsetBar(offsetMs, actions.onOffset)
+            else -> PlainLyrics(letra, m)
+        }
+    }
+    val controles = @Composable {
+        if (letra?.synced == true) OffsetBar(offsetMs, actions.onOffset)
+        OndaProgresso(positionMs, durationMs, actions.onSeek, stringResource(R.string.cd_seek), altura = 44.dp, traco = 9.dp)
+        Controles(isPlaying, actions)
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().background(fundo).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        val folga = Modifier.fillMaxSize().padding(start = Medidas.margem, end = Medidas.margem, top = 6.dp, bottom = 16.dp)
+        if (maxWidth > maxHeight) {
+            // Deitado: a letra fica com a altura toda, e o resto vai para o lado.
+            Row(folga, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                versos(Modifier.weight(1.2f).fillMaxHeight())
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                ) {
+                    topo()
+                    controles()
                 }
-                else -> PlainLyrics(letra, Modifier.weight(1f))
             }
-            OndaProgresso(positionMs, durationMs, actions.onSeek, stringResource(R.string.cd_seek), altura = 44.dp, traco = 9.dp)
-            Controles(isPlaying, actions)
+        } else {
+            Column(Modifier.widthIn(max = Medidas.larguraMaxima).then(folga), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                topo()
+                versos(Modifier.weight(1f))
+                controles()
+            }
         }
     }
 }
@@ -166,7 +187,7 @@ private fun SyncedLyrics(lyrics: Lyrics, positionMs: Long, apagado: Color, modif
             Modifier.fillMaxSize(),
             state = list,
             contentPadding = PaddingValues(top = meio, bottom = maxHeight - meio),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             itemsIndexed(lyrics.lines) { index, line ->
                 val active = index == current

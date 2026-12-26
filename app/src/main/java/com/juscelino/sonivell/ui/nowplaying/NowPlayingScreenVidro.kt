@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -106,7 +105,7 @@ fun NowPlayingScreenVidro(
                     verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
                 ) {
                     topo()
-                    controles(resto)
+                    controles(minOf(resto, 299.dp)) // deitado, o play menor deixa mais controles à vista
                 }
             }
         } else {
@@ -249,8 +248,7 @@ private fun Controles(
             BlocoSmart(shuffleMode == ShuffleMode.SMART) { on -> actions.onSetShuffle(if (on) ShuffleMode.SMART else ShuffleMode.OFF) }
         }
 
-        Spacer(Modifier.weight(1f))
-        Rodape(actions)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) { Rodape(actions) }
     }
 }
 
