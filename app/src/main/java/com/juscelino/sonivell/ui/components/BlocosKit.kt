@@ -20,17 +20,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.ui.theme.Bloco
@@ -275,12 +278,15 @@ fun BarraAbas(atual: String?, abas: List<AbaBloco>, onAbrir: (String) -> Unit, m
                     Modifier.size(60.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (ligada) c.destaque else Color.Transparent),
                     contentAlignment = Alignment.Center,
                 ) { Icon(if (ligada) aba.iconeAtivo else aba.icone, null, Modifier.size(22.dp), tint = if (ligada) Bloco.Tinta else c.apoio) }
-                Text(
+                // São quatro nomes lado a lado: a letra cresce com a do Android até onde ainda cabe inteira.
+                val densidade = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(densidade.density, densidade.fontScale.coerceAtMost(1.25f))) { Text(
                     aba.rotulo,
                     color = if (ligada) c.texto else c.apoio,
                     style = Textos.aba.copy(fontWeight = if (ligada) FontWeight.ExtraBold else FontWeight.Bold),
                     maxLines = 1,
-                )
+                    softWrap = false,
+                ) }
             }
         }
     }

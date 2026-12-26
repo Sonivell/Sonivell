@@ -198,7 +198,7 @@ private fun Ladrilhos(itens: List<@Composable (Modifier) -> Unit>, modifier: Mod
 private fun CapaComNome(track: Track?, nome: String, apoio: String, lado: Dp, descricao: String?, onClick: () -> Unit) {
     val c = LocalBlocos.current
     Column(
-        Modifier.width(lado).clip(RoundedCornerShape(Medidas.cantoCartao)).clickable(role = Role.Button, onClickLabel = descricao, onClick = onClick),
+        Modifier.width(lado).clip(RoundedCornerShape(topStart = Medidas.cantoCartao, topEnd = Medidas.cantoCartao)).clickable(role = Role.Button, onClickLabel = descricao, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         AlbumArt(track, Modifier.size(lado), corner = Medidas.cantoCartao)

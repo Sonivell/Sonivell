@@ -9,6 +9,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -128,6 +129,8 @@ object Titulos {
         fontSize = tamanho.sp,
         lineHeight = (tamanho * linha).sp,
         letterSpacing = (-0.03).em,
+        // Quebra equilibrada: "Seu Flow / de hoje", nunca uma palavra sozinha embaixo.
+        lineBreak = LineBreak.Heading,
     )
 
     val cartaz = t(190, 0.79f)
