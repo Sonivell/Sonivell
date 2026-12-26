@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tmpshot.ShotTest" tests="49" skipped="0" failures="0" errors="0" timestamp="2026-12-26T16:32:51.410Z" hostname="runnervmee2he" time="73.623">
+  <properties/>
+  <testcase name="a1" classname="tmpshot.ShotTest" time="5.91"/>
+  <testcase name="a2" classname="tmpshot.ShotTest" time="1.504"/>
+  <testcase name="a3" classname="tmpshot.ShotTest" time="1.513"/>
+  <testcase name="a4" classname="tmpshot.ShotTest" time="1.387"/>
+  <testcase name="a5" classname="tmpshot.ShotTest" time="1.38"/>
+  <testcase name="a6" classname="tmpshot.ShotTest" time="1.354"/>
+  <testcase name="a7" classname="tmpshot.ShotTest" time="1.34"/>
+  <testcase name="a8" classname="tmpshot.ShotTest" time="1.349"/>
+  <testcase name="b1" classname="tmpshot.ShotTest" time="1.335"/>
+  <testcase name="b2" classname="tmpshot.ShotTest" time="1.33"/>
+  <testcase name="b3" classname="tmpshot.ShotTest" time="1.356"/>
+  <testcase name="b4" classname="tmpshot.ShotTest" time="1.332"/>
+  <testcase name="b5" classname="tmpshot.ShotTest" time="1.336"/>
+  <testcase name="c1" classname="tmpshot.ShotTest" time="1.313"/>
+  <testcase name="c2" classname="tmpshot.ShotTest" time="1.405"/>
+  <testcase name="c3" classname="tmpshot.ShotTest" time="1.305"/>
+  <testcase name="c4" classname="tmpshot.ShotTest" time="1.308"/>
+  <testcase name="d1" classname="tmpshot.ShotTest" time="1.353"/>
+  <testcase name="d2" classname="tmpshot.ShotTest" time="1.334"/>
+  <testcase name="d3" classname="tmpshot.ShotTest" time="1.436"/>
+  <testcase name="d4" classname="tmpshot.ShotTest" time="1.306"/>
+  <testcase name="d5" classname="tmpshot.ShotTest" time="1.49"/>
+  <testcase name="d6" classname="tmpshot.ShotTest" time="1.334"/>
+  <testcase name="d7" classname="tmpshot.ShotTest" time="1.302"/>
+  <testcase name="d8" classname="tmpshot.ShotTest" time="1.294"/>
+  <testcase name="d9" classname="tmpshot.ShotTest" time="1.331"/>
+  <testcase name="f1" classname="tmpshot.ShotTest" time="1.306"/>
+  <testcase name="f2" classname="tmpshot.ShotTest" time="1.295"/>
+  <testcase name="f3" classname="tmpshot.ShotTest" time="1.291"/>
+  <testcase name="g1" classname="tmpshot.ShotTest" time="1.31"/>
+  <testcase name="g2" classname="tmpshot.ShotTest" time="1.508"/>
+  <testcase name="g3" classname="tmpshot.ShotTest" time="1.44"/>
+  <testcase name="g4" classname="tmpshot.ShotTest" time="1.376"/>
+  <testcase name="g5" classname="tmpshot.ShotTest" time="1.43"/>
+  <testcase name="g6" classname="tmpshot.ShotTest" time="1.4"/>
+  <testcase name="h1" classname="tmpshot.ShotTest" time="1.322"/>
+  <testcase name="h2" classname="tmpshot.ShotTest" time="1.293"/>
+  <testcase name="h3" classname="tmpshot.ShotTest" time="1.357"/>
+  <testcase name="h4" classname="tmpshot.ShotTest" time="1.306"/>
+  <testcase name="w1" classname="tmpshot.ShotTest" time="1.56"/>
+  <testcase name="d2c" classname="tmpshot.ShotTest" time="1.338"/>
+  <testcase name="e10" classname="tmpshot.ShotTest" time="1.303"/>
+  <testcase name="e11" classname="tmpshot.ShotTest" time="1.304"/>
+  <testcase name="e12" classname="tmpshot.ShotTest" time="1.297"/>
+  <testcase name="e13" classname="tmpshot.ShotTest" time="1.298"/>
+  <testcase name="e14" classname="tmpshot.ShotTest" time="1.282"/>
+  <testcase name="e15" classname="tmpshot.ShotTest" time="1.324"/>
+  <testcase name="e16" classname="tmpshot.ShotTest" time="1.306"/>
+  <testcase name="e17" classname="tmpshot.ShotTest" time="1.325"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

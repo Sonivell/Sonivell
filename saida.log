@@ -1,0 +1,133 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :core:map-native
+Checking the license for package NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 28.2.13676358 accepted.
+Preparing "Install NDK (Side by side) 28.2.13676358 v.28.2.13676358".
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" ready.
+Installing NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/ndk/28.2.13676358
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" complete.
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" finished.
+
+> Configure project :core:smart
+w: file:///home/runner/work/Sonivell/Sonivell/core/smart/build.gradle.kts:18:5: 'fun KotlinMultiplatformExtension.androidLibrary(configure: Action<DeprecatedKotlinMultiplatformAndroidLibraryTarget>): Unit' is deprecated. The 'androidLibrary' block is deprecated. Please use 'android' instead.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preSmartDebugBuild UP-TO-DATE
+> Task :app:generateSmartDebugResources
+> Task :app:packageSmartDebugResources
+> Task :core:map-native:preBuild UP-TO-DATE
+> Task :core:map-native:preDebugBuild UP-TO-DATE
+> Task :core:map-native:processDebugNavigationResources
+> Task :core:ort-ops:preBuild UP-TO-DATE
+> Task :core:ort-ops:preDebugBuild UP-TO-DATE
+> Task :core:ort-ops:processDebugNavigationResources
+> Task :core:smart:androidPreBuild UP-TO-DATE
+> Task :core:smart:preAndroidMainBuild UP-TO-DATE
+> Task :core:smart:generateAndroidMainEmptyResourceFiles
+> Task :app:processSmartDebugNavigationResources
+> Task :core:map-native:preReleaseBuild UP-TO-DATE
+> Task :core:map-native:generateReleaseResources
+> Task :core:map-native:packageReleaseResources
+> Task :core:map-native:processReleaseNavigationResources
+> Task :core:ort-ops:preReleaseBuild UP-TO-DATE
+> Task :core:map-native:javaPreCompileRelease
+> Task :core:ort-ops:generateReleaseResources
+> Task :core:map-native:parseReleaseLocalResources
+> Task :core:ort-ops:packageReleaseResources
+> Task :core:ort-ops:processReleaseNavigationResources
+> Task :core:ort-ops:javaPreCompileRelease
+> Task :core:ort-ops:parseReleaseLocalResources
+> Task :core:smart:kmpPartiallyResolvedDependenciesChecker
+> Task :app:parseSmartDebugLocalResources
+> Task :core:smart:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:smart:generateMapBuildFlags
+> Task :app:javaPreCompileSmartDebug
+> Task :core:map-native:generateReleaseRFile
+> Task :core:ort-ops:generateReleaseRFile
+> Task :app:generateSmartDebugRFile
+> Task :core:map-native:writeDebugAarMetadata
+> Task :core:map-native:compileReleaseKotlin NO-SOURCE
+> Task :core:map-native:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:map-native:bundleLibCompileToJarRelease
+> Task :core:ort-ops:compileReleaseKotlin NO-SOURCE
+> Task :core:ort-ops:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:ort-ops:bundleLibCompileToJarRelease
+> Task :core:ort-ops:writeDebugAarMetadata
+> Task :core:smart:writeAndroidMainAarMetadata
+> Task :app:mapSmartDebugSourceSetPaths
+> Task :app:checkSmartDebugAarMetadata
+> Task :core:map-native:generateDebugResources
+> Task :app:compileSmartDebugNavigationResources
+> Task :core:map-native:packageDebugResources
+> Task :core:ort-ops:generateDebugResources
+> Task :core:ort-ops:packageDebugResources
+> Task :app:createSmartDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksSmartDebug
+> Task :core:map-native:extractDeepLinksDebug
+> Task :core:ort-ops:extractDeepLinksDebug
+> Task :core:map-native:processDebugManifest
+> Task :core:smart:processAndroidMainManifest
+> Task :core:ort-ops:processDebugManifest
+> Task :core:map-native:mapDebugSourceSetPaths
+> Task :app:mergeSmartDebugResources
+> Task :app:processSmartDebugMainManifest
+> Task :app:processSmartDebugManifest
+> Task :app:processSmartDebugManifestForPackage
+> Task :core:map-native:compileDebugLibraryResources
+> Task :core:map-native:parseDebugLocalResources
+> Task :core:ort-ops:mapDebugSourceSetPaths
+> Task :core:ort-ops:compileDebugLibraryResources
+> Task :core:map-native:generateDebugRFile
+> Task :app:preSmartDebugUnitTestBuild UP-TO-DATE
+> Task :core:ort-ops:parseDebugLocalResources
+> Task :app:generateSmartDebugAssets UP-TO-DATE
+> Task :core:map-native:generateDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileSmartDebugUnitTest
+> Task :core:ort-ops:generateDebugRFile
+> Task :core:map-native:mergeDebugAssets
+> Task :core:ort-ops:generateDebugAssets UP-TO-DATE
+> Task :core:ort-ops:mergeDebugAssets
+> Task :app:mergeSmartDebugAssets
+> Task :app:processSmartDebugResources
+> Task :app:mergeSmartDebugUnitTestManifest
+> Task :app:packageSmartDebugUnitTestForUnitTest
+> Task :app:processSmartDebugUnitTestManifest
+> Task :core:map-native:compileDebugKotlin NO-SOURCE
+> Task :app:generateSmartDebugUnitTestConfig
+> Task :core:map-native:javaPreCompileDebug
+> Task :core:map-native:processDebugJavaRes NO-SOURCE
+> Task :core:map-native:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:map-native:bundleLibRuntimeToJarDebug
+> Task :core:ort-ops:compileDebugKotlin NO-SOURCE
+> Task :core:ort-ops:javaPreCompileDebug
+> Task :core:ort-ops:processDebugJavaRes NO-SOURCE
+> Task :core:ort-ops:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:ort-ops:bundleLibRuntimeToJarDebug
+
+> Task :core:smart:compileAndroidMain
+w: file:///home/runner/work/Sonivell/Sonivell/core/smart/src/androidMain/kotlin/io/github/nikitasud/latentjam/smart/AndroidAudioDecoder.kt:201:34 Unnecessary safe call on a non-null receiver of type 'DecodeStageTimes'.
+w: file:///home/runner/work/Sonivell/Sonivell/core/smart/src/commonMain/kotlin/io/github/nikitasud/latentjam/smart/chain/JourneySequencer.kt:82:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :core:smart:processAndroidMainJavaRes
+> Task :core:smart:bundleAndroidMainClassesToCompileJar
+> Task :core:smart:bundleAndroidMainClassesToRuntimeJar
+
+> Task :app:compileSmartDebugKotlin
+w: file:///home/runner/work/Sonivell/Sonivell/app/src/main/java/com/juscelino/sonivell/MainViewModel.kt:371:21 Condition is always 'true'.
+
+> Task :app:compileSmartDebugJavaWithJavac NO-SOURCE
+> Task :app:processSmartDebugJavaRes
+> Task :app:bundleSmartDebugClassesToRuntimeJar
+> Task :app:bundleSmartDebugClassesToCompileJar
+> Task :app:compileSmartDebugUnitTestKotlin
+> Task :app:compileSmartDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processSmartDebugUnitTestJavaRes
+> Task :app:testSmartDebugUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798302670525.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Sonivell/Sonivell/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 57s
+78 actionable tasks: 78 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html
