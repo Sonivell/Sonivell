@@ -115,11 +115,8 @@
     <string name="permission_point_audio">Só a sua música</string>
     <string name="permission_point_audio_text">O Sonivell lê apenas arquivos de áudio. Fotos, vídeos e documentos ficam de fora.</string>
     <!-- Smart (edição smart) -->
-    <string name="cd_shuffle_smart">Ativar aleatório Smart</string>
-    <string name="cd_smart_off">Desativar aleatório Smart</string>
     <string name="smart_analysing">Analisando o som das suas músicas</string>
     <string name="smart_progress">%1$,d de %2$,d</string>
-    <string name="smart_on_hint">Smart ligado: escolha uma música e a fila segue o som dela.</string>
     <string name="smart_channel">Análise das músicas</string>
     <!-- Para você -->
     <string name="fy_pick">Redescubra</string>
@@ -708,7 +705,6 @@
     <string name="sv_analysis_count">%1$,d de %2$,d músicas analisadas</string>
     <string name="sv_analysis_note">O Smart já funciona e melhora conforme a análise avança.</string>
     <string name="sv_analysis_private">Nada sai do seu aparelho.</string>
-    <string name="sv_analysis_lite">Disponível na edição Smart.</string>
     <string name="sv_profile_title">Sua jornada</string>
     <string name="sv_profile_sub">Sua jornada musical é única.</string>
     <string name="sv_stat_songs">músicas</string>
@@ -716,16 +712,12 @@
     <string name="sv_stat_hours">este mês</string>
     <string name="sv_row_profile">Seu perfil sonoro</string>
     <string name="sv_row_profile_hint">Estatísticas, histórico e seu mês em música</string>
-    <string name="sv_row_prefs">Preferências</string>
-    <string name="sv_row_prefs_hint">O que o Smart aprende e evita</string>
     <string name="sv_row_visual">Visual</string>
     <string name="sv_row_visual_hint">Estilo, modo e cores</string>
     <string name="sv_row_settings">Ajustes</string>
-    <string name="sv_row_settings_hint">Aparência, som, Smart e biblioteca</string>
     <string name="sv_tagline">Sua história, em som.</string>
     <string name="sv_tagline_sub">O que te move, o que te acalma, o que te faz voltar.</string>
     <string name="sv_why_title">Por que tocou</string>
-    <string name="np_smart_on">Smart · fila pelo som</string>
     <string name="label_collection">Coleção</string>
     <string name="np_queue_by_sound">Fila pelo som</string>
     <string name="np_smart">Smart</string>

@@ -122,11 +122,8 @@
     <string name="permission_point_audio_text">Sonivell reads audio files only. Photos, videos and documents stay out.</string>
     <!-- Smart (edição smart) -->
     <string name="source_smart" translatable="false">SMART</string>
-    <string name="cd_shuffle_smart">Switch to Smart shuffle</string>
-    <string name="cd_smart_off">Turn off Smart shuffle</string>
     <string name="smart_analysing">Analyzing how your music sounds</string>
     <string name="smart_progress">%1$,d of %2$,d</string>
-    <string name="smart_on_hint">Smart is on: pick a song and the queue follows its sound.</string>
     <string name="smart_channel">Music analysis</string>
     <!-- For You -->
     <string name="fy_pick">Rediscover</string>
@@ -713,7 +710,6 @@
     <string name="sv_analysis_count">%1$,d of %2$,d songs analyzed</string>
     <string name="sv_analysis_note">Smart already works and gets better as the analysis advances.</string>
     <string name="sv_analysis_private">Nothing leaves your device.</string>
-    <string name="sv_analysis_lite">Available in the Smart edition.</string>
     <string name="sv_profile_title">Your journey</string>
     <string name="sv_profile_sub">Your musical journey is unique.</string>
     <string name="sv_stat_songs">songs</string>
@@ -721,16 +717,12 @@
     <string name="sv_stat_hours">this month</string>
     <string name="sv_row_profile">Your sound profile</string>
     <string name="sv_row_profile_hint">Statistics, history and your month in music</string>
-    <string name="sv_row_prefs">Preferences</string>
-    <string name="sv_row_prefs_hint">What Smart learns and avoids</string>
     <string name="sv_row_visual">Appearance</string>
     <string name="sv_row_visual_hint">Style, mode and colors</string>
     <string name="sv_row_settings">Settings</string>
-    <string name="sv_row_settings_hint">Appearance, sound, Smart and library</string>
     <string name="sv_tagline">Your story, in sound.</string>
     <string name="sv_tagline_sub">What moves you, what calms you, what makes you come back.</string>
     <string name="sv_why_title">Why it played</string>
-    <string name="np_smart_on">Smart · queue by sound</string>
     <string name="label_collection">Collection</string>
     <string name="np_queue_by_sound">Queue by sound</string>
     <string name="np_smart">Smart</string>

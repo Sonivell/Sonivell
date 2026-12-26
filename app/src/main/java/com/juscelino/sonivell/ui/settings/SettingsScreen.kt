@@ -272,7 +272,7 @@ private fun IndexPage(
     Group(stringResource(R.string.settings_group_smart_library)) {
         Card {
             NavRow(
-                SonivellTheme.icons.smart,
+                if (smartAvailable) SonivellTheme.icons.smart else SonivellTheme.icons.block,
                 stringResource(R.string.settings_smart_page),
                 if (smartAvailable) stringResource(
                     R.string.sum_smart,
@@ -336,7 +336,7 @@ private fun searchEntries(smartAvailable: Boolean): List<SearchEntry> {
         add(e(R.string.settings_history_clear, null, SettingsPage.Historico))
         add(e(R.string.backup_export, R.string.backup_hint, SettingsPage.Dados))
         add(e(R.string.backup_restore, R.string.backup_restore_hint, SettingsPage.Dados))
-        add(e(R.string.thanks_title, null, SettingsPage.Sobre))
+        if (smartAvailable) add(e(R.string.thanks_title, null, SettingsPage.Sobre))
         add(e(R.string.settings_reset, null, SettingsPage.Sobre))
         add(SearchEntry(stringResource(R.string.equalizer), stringResource(R.string.equalizer_hint), SettingsPage.Index) { it.onOpenEqualizer() })
         add(SearchEntry(stringResource(R.string.car_mode), stringResource(R.string.car_mode_hint), SettingsPage.Index) { it.onOpenCarMode() })
@@ -662,12 +662,15 @@ private fun AboutPage(versionName: String, smartAvailable: Boolean, actions: Set
         if (smartAvailable) InfoRow(stringResource(R.string.settings_credits_smart))
         InfoRow(stringResource(R.string.settings_credits_icons))
     }
-    Group(stringResource(R.string.thanks_title)) {
-        Card {
-            val uriHandler = LocalUriHandler.current
-            val url = stringResource(R.string.thanks_url)
-            InfoRow(stringResource(R.string.thanks_message), primary = true)
-            NavRow(null, stringResource(R.string.thanks_link), url) { runCatching { uriHandler.openUri(url) } }
+    // O agradecimento é ao motor do SMART: na edição lite não aparece.
+    if (smartAvailable) {
+        Group(stringResource(R.string.thanks_title)) {
+            Card {
+                val uriHandler = LocalUriHandler.current
+                val url = stringResource(R.string.thanks_url)
+                InfoRow(stringResource(R.string.thanks_message), primary = true)
+                NavRow(null, stringResource(R.string.thanks_link), url) { runCatching { uriHandler.openUri(url) } }
+            }
         }
     }
     Card { DangerRow(stringResource(R.string.settings_reset), null, actions.onReset) }

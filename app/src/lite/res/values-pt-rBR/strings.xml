@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos que citam o Smart na edição completa. -->
+    <string name="settings_history_pause_hint">Novas escutas não são registradas; o Para você para de aprender.</string>
+    <string name="clear_history_message">Estatísticas e Para você recomeçam do zero. Suas músicas e playlists continuam.</string>
+    <string name="not_recommended_hint">O Para você deixa estes de fora. Você ainda pode tocá-los.</string>
+    <string name="layout_ondas_hint">Marcante: a onda em todo progresso</string>
+    <string name="tags_note">As correções ficam salvas no Sonivell e valem no app todo. O arquivo da música não é alterado.</string>
+    <string name="settings_group_smart_library">Biblioteca</string>
+    <string name="settings_smart_page">Recomendações</string>
+</resources>

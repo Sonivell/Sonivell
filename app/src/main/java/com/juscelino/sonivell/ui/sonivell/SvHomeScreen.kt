@@ -138,9 +138,6 @@ fun SvHomeScreen(
                 }
             }
         }
-        if (!smartAvailable) {
-            Text(stringResource(R.string.sv_analysis_lite), style = MaterialTheme.typography.bodyMedium, color = nc.textSecondary)
-        }
 
         // Seu Flow de hoje: o destaque da tela. Mosaico das capas, o texto e um play redondo, o único
         // elemento cheio na cor de destaque da tela.
