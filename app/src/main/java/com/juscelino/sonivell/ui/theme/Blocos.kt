@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.juscelino.sonivell.R
+import com.juscelino.sonivell.data.UiStyle
 
 /** Cores fixas dos blocos: iguais no escuro e no claro, sempre com [Tinta] por cima. */
 object Bloco {
@@ -25,6 +26,14 @@ object Bloco {
     val Ceu = Color(0xFFA9D8FF)
     val Menta = Color(0xFFA8ECD0)
     val Gelo = Color(0xFFEEF0F4)
+
+    /** Texto de apoio em cima da Tinta (bloco do Smart no player). */
+    val TintaApoio = Color(0xFFC3C8D2)
+
+    /** Tela sem letra: escura nos dois modos, com o botão um tom acima. */
+    val Grafite = Color(0xFF20262F)
+    val GrafiteAlto = Color(0xFF39424F)
+    val GrafiteApoio = Color(0xFFD4D8E0)
 
     /** Botão discreto em cima de um bloco: tinta a 12%. */
     val VeuTinta = Tinta.copy(alpha = 0.12f)
@@ -58,6 +67,29 @@ fun blocosClaro(destaque: Color = Bloco.Lima) = BlocosColors(
     neutro = Color(0xFFFFFFFF), perigo = Color(0xFFB3261E), destaque = destaque, escuro = false,
 )
 
+/**
+ * A paleta de cada estilo. As telas são as mesmas nos cinco; muda a cor de base, tirada da miniatura
+ * de cada um em Aparência: verde no Ondas, cinza no Essencial, vinho no Contraste e grafite no Clássico.
+ */
+fun blocosDoEstilo(estilo: UiStyle, escuro: Boolean, destaque: Color = Bloco.Lima): BlocosColors {
+    val base = if (escuro) blocosEscuro(destaque) else blocosClaro(destaque)
+    return when (estilo) {
+        UiStyle.SONIVELL -> base
+        UiStyle.ONDAS ->
+            if (escuro) base.copy(fundo = Color(0xFF0A1614), cartao = Color(0xFF122521), alto = Color(0xFF1D3833), apoio = Color(0xFFA5B8B3), linha = Color(0xFF1C322D))
+            else base.copy(fundo = Color(0xFFE4F2EE), alto = Color(0xFFCFE5DF), apoio = Color(0xFF46605A), linha = Color(0xFFDDECE8))
+        UiStyle.ESSENCIAL ->
+            if (escuro) base.copy(fundo = Color(0xFF111111), cartao = Color(0xFF1C1C1D), alto = Color(0xFF2D2D2F), apoio = Color(0xFFB0B0B3), linha = Color(0xFF2A2A2C))
+            else base.copy(fundo = Color(0xFFFFFFFF), cartao = Color(0xFFF2F3F5), alto = Color(0xFFE1E3E7), linha = Color(0xFFE3E5E9), neutro = Color(0xFFF2F3F5))
+        UiStyle.CONTRASTE ->
+            if (escuro) base.copy(fundo = Color(0xFF190A11), cartao = Color(0xFF2A131E), alto = Color(0xFF431F30), apoio = Color(0xFFC9B0BA), linha = Color(0xFF3A1B2A))
+            else base.copy(fundo = Color(0xFFF7E9EE), alto = Color(0xFFEBD3DC), apoio = Color(0xFF6B4A57), linha = Color(0xFFF1E0E6))
+        UiStyle.CLASSICA ->
+            if (escuro) base.copy(fundo = Color(0xFF1B1D22), cartao = Color(0xFF282B32), alto = Color(0xFF3A3E47), apoio = Color(0xFFB6BAC3), linha = Color(0xFF363A43))
+            else base.copy(fundo = Color(0xFFE6E7EA), alto = Color(0xFFD5D7DC), apoio = Color(0xFF4B505B), linha = Color(0xFFE0E2E6))
+    }
+}
+
 val LocalBlocos = staticCompositionLocalOf { blocosEscuro() }
 
 /**
@@ -70,12 +102,6 @@ fun BlocosColors.paraSonivell() = SonivellColors(
     accent = if (escuro) destaque else Bloco.Tinta,
     onAccent = if (escuro) Bloco.Tinta else Color.White,
     miniPlayer = cartao, isDark = escuro,
-)
-
-/** Ponte contrária: as peças novas, usadas nos outros estilos, com o fundo de cada um. */
-fun SonivellColors.paraBlocos(destaque: Color) = (if (isDark) blocosEscuro(destaque) else blocosClaro(destaque)).copy(
-    fundo = background, cartao = surface, alto = surfaceHigh,
-    texto = textPrimary, apoio = textSecondary, linha = outline,
 )
 
 /** Contraste entre duas cores, pela conta das WCAG (1 a 21). */
@@ -98,6 +124,31 @@ fun corDeBloco(capa: Color): Color {
     return cor
 }
 
+/**
+ * Os versos que não estão na vez: o mesmo tom do bloco, escurecido até dar para ler (4,8:1).
+ * No lilás do mockup dá o roxo dele.
+ */
+fun tomApagado(bloco: Color): Color {
+    val maior = maxOf(bloco.red, bloco.green, bloco.blue)
+    val menor = minOf(bloco.red, bloco.green, bloco.blue)
+    val d = maior - menor
+    val matiz = when {
+        d < 0.001f -> 0f
+        maior == bloco.red -> 60f * (((bloco.green - bloco.blue) / d + 6f) % 6f)
+        maior == bloco.green -> 60f * ((bloco.blue - bloco.red) / d + 2f)
+        else -> 60f * ((bloco.red - bloco.green) / d + 4f)
+    }
+    val luz = (maior + menor) / 2f
+    val saturacao = if (d < 0.001f) 0f else (d / (1f - kotlin.math.abs(2f * luz - 1f)).coerceAtLeast(0.001f)).coerceIn(0f, 0.3f)
+    var l = 0.5f
+    while (l > 0.1f) {
+        val cor = Color.hsl(matiz.coerceIn(0f, 360f), saturacao, l)
+        if (contraste(cor, bloco) >= 4.8f) return cor
+        l -= 0.01f
+    }
+    return Bloco.Tinta
+}
+
 /** Medidas do guia. Nada de número solto nas telas: se faltar um, ele entra aqui. */
 object Medidas {
     val margem = 20.dp
@@ -114,6 +165,10 @@ object Medidas {
     val cantoChip = 16.dp
     val cantoCabecalho = 36.dp
     val cantoFaixa = 22.dp
+    val cantoCapa = 36.dp
+
+    /** Player: a capa encolhe até aqui antes de a tela começar a rolar. */
+    val capaMinima = 240.dp
 
     /** Tablet e celular deitado: o conteúdo para aqui e fica no centro. */
     val larguraMaxima = 600.dp
@@ -137,7 +192,10 @@ object Titulos {
     val numeroGigante = t(104)
     val capa = t(54)
     val colecao = t(44)
+    val aviso = t(42)
     val tela = t(40)
+    val verso = t(36)
+    val versoApagado = t(29)
     val saudacao = t(36)
     val telaInterna = t(34)
     val bloco = t(32)
@@ -158,6 +216,13 @@ object Textos {
     )
 
     val destaque = m(17.0, 700, 24)
+    val nomeDaFila = m(18.0, 800, 26)
+    val aviso = m(16.5, 600, 23)
+    val origem = m(15.0, 800, 21)
+    val sobreBloco = m(14.5, 700, 21)
+    val sincronia = m(14.5, 800, 21)
+    val tempo = m(13.5, 800, 19)
+    val artista = m(13.5, 700, 19)
     val corpo = m(15.0, 600, 21)
     val saudacao = m(15.0, 700, 21)
     val explicacao = m(14.5, 600, 21)

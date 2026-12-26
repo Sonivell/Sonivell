@@ -40,10 +40,6 @@ val UiStyle.iconStyle: IconStyle
 val AppSettings.appliedIconStyle: IconStyle
     get() = if (fluentIcons) IconStyle.FLUENT else uiStyle.iconStyle
 
-/** Temas que usam as telas do Sonivell (Para você, Biblioteca pelos cartões, Perfil, Flow…). */
-val UiStyle.usesSonivellScreens: Boolean
-    get() = this == UiStyle.SONIVELL
-
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.AUTO,
     val accent: AccentChoice = AccentChoice.Lima,

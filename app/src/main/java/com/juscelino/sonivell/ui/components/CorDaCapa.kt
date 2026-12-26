@@ -35,14 +35,22 @@ fun corDaCapa(track: Track): Color {
     return animada
 }
 
-/** Tela com bloco de cor até o topo: os ícones do sistema ficam escuros enquanto ela está aberta. */
+/** Pedidos das telas abertas. Na troca de tela as duas existem por um instante, e vale a última. */
+private val pedidosDeIcones = mutableListOf<Pair<Any, Boolean>>()
+
+/** Tela com cor própria até o topo: diz se os ícones do sistema ficam escuros enquanto ela está aberta. */
 @Composable
-fun IconesDoSistemaEscuros() {
+fun IconesDoSistemaEscuros(escuros: Boolean = true) {
     val view = LocalView.current
-    val escuro = LocalBlocos.current.escuro
-    DisposableEffect(view, escuro) {
+    val temaEscuro = LocalBlocos.current.escuro
+    DisposableEffect(view, temaEscuro, escuros) {
         val barras = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
-        barras?.isAppearanceLightStatusBars = true
-        onDispose { barras?.isAppearanceLightStatusBars = !escuro }
+        val pedido = Any() to escuros
+        pedidosDeIcones += pedido
+        barras?.isAppearanceLightStatusBars = escuros
+        onDispose {
+            pedidosDeIcones.removeAll { it.first === pedido.first }
+            barras?.isAppearanceLightStatusBars = pedidosDeIcones.lastOrNull()?.second ?: !temaEscuro
+        }
     }
 }

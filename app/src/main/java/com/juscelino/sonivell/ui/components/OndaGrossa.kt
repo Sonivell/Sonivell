@@ -70,6 +70,8 @@ fun OndaProgresso(
     descricao: String,
     modifier: Modifier = Modifier,
     cor: Color = Bloco.Tinta,
+    altura: Dp = 56.dp,
+    traco: Dp = 11.dp,
 ) {
     var arraste by remember { mutableStateOf<Float?>(null) }
     val duracao by rememberUpdatedState(duracaoMs)
@@ -81,7 +83,7 @@ fun OndaProgresso(
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(altura)
             .semantics {
                 contentDescription = descricao
                 stateDescription = formatDuration(posicaoMs) + " / " + formatDuration(duracaoMs)
@@ -98,7 +100,7 @@ fun OndaProgresso(
                 )
             },
     ) {
-        val w = 11.dp.toPx()
+        val w = traco.toPx()
         val estilo = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
         drawPath(caminhoOnda(size, 5, w), cor.copy(alpha = 0.22f), style = estilo)
         drawPath(caminhoOnda(size, 5, w, fracao), cor, style = estilo)

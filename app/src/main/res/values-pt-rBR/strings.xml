@@ -279,7 +279,7 @@
     <string name="lyrics_pick_folder">Pasta de letras (.lrc)</string>
     <string name="lyrics_folder_hint">Escolha a pasta com seus arquivos .lrc, com o mesmo nome das músicas</string>
     <string name="lyrics_none">Sem letra para esta música</string>
-    <string name="lyrics_none_hint">O Sonivell lê a letra salva dentro do arquivo. Para arquivos .lrc, escolha a pasta deles no botão acima.</string>
+    <string name="lyrics_none_hint">O Sonivell lê a letra salva dentro do arquivo. Para arquivos .lrc, escolha a pasta deles.</string>
     <string name="lyrics_none_hint_folder">Não há letra dentro do arquivo nem um .lrc com o mesmo nome na sua pasta de letras.</string>
     <string name="lyrics_unsynced_note">Esta letra não tem marcação de tempo, então não acompanha a música.</string>
     <string name="lyrics_sync">Sincronia</string>
