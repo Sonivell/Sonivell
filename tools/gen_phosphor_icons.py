@@ -19,7 +19,7 @@ play pause skip-back skip-forward shuffle sparkle repeat repeat-once heart queue
 dots-six-vertical vinyl-record user guitar folder folder-open share-network pencil-simple trash export moon timer x-circle
 music-note microphone-stage equalizer device-mobile speaker-high speaker-low arrows-down-up house music-notes squares-four
 list user-circle trend-up trend-down star-four clock star image image-broken bell-ringing prohibit user-minus
-books sliders-horizontal floppy-disk palette car play-circle arrows-left-right chart-line-up cloud-arrow-up info
+books sliders-horizontal floppy-disk palette car play-circle arrows-left-right chart-line-up cloud-arrow-up info quotes
 """.split()
 
 WEIGHTS = ["light", "regular", "bold", "fill"]

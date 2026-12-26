@@ -195,8 +195,7 @@ fun InitialsArt(name: String, toneKey: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Capa real do álbum; sem ela, a capa vazia do estilo: a onda no Ondas (sem texto por cima, que
- * repetiria o título) e as iniciais nos outros ([InitialsArt]).
+ * Capa real do álbum; sem ela, a capa gerada ([CapaGerada]), igual em todos os estilos.
  */
 @Composable
 fun AlbumArt(
@@ -208,13 +207,9 @@ fun AlbumArt(
     sobreBloco: Boolean = false,
 ) {
     val shape = RoundedCornerShape(corner)
-    val ondas = SonivellTheme.style == UiStyle.ONDAS
-    val blocos = SonivellTheme.style == UiStyle.SONIVELL
     Box(modifier.clip(shape)) {
         if (track == null) {
-            if (blocos) CapaGerada("", "", Modifier.fillMaxSize()) else
-            if (ondas) OndaArt("", "", title = null, subtitle = null, modifier = Modifier.fillMaxSize(), corner = corner)
-            else InitialsArt("", "", Modifier.fillMaxSize())
+            CapaGerada("", "", Modifier.fillMaxSize())
         } else {
             val context = LocalContext.current
             val album = track.rawAlbum?.takeIf { it.isNotBlank() } ?: track.title
@@ -229,13 +224,10 @@ fun AlbumArt(
                 modifier = Modifier.fillMaxSize(),
                 // Só o fundo enquanto carrega, para não piscar a capa vazia antes da capa real.
                 loading = {
-                    if (ondas) OndaArt(album, artista, title = null, subtitle = null, modifier = Modifier.fillMaxSize(), corner = corner, placeholder = true)
-                    else Box(Modifier.fillMaxSize().background(SonivellTheme.colors.surfaceHigh))
+                    Box(Modifier.fillMaxSize().background(SonivellTheme.colors.surfaceHigh))
                 },
                 error = {
-                    if (blocos) CapaGerada(album, artista, Modifier.fillMaxSize(), sobreBloco) else
-                    if (ondas) OndaArt(album, artista, title = null, subtitle = null, modifier = Modifier.fillMaxSize(), corner = corner)
-                    else InitialsArt(album, artista, Modifier.fillMaxSize())
+                    CapaGerada(album, artista, Modifier.fillMaxSize(), sobreBloco)
                 },
             )
         }

@@ -41,26 +41,6 @@ data class SonivellColors(
     val isDark: Boolean = true,
 )
 
-/**
- * Paleta clara no padrão iOS: fundo branco, superfícies em cinza-claro frio (#F2F2F7), contornos
- * quase invisíveis e texto preto. Textos passam 4,5:1 sobre o fundo e sobre as superfícies.
- */
-fun lightColors(accent: Color) = SonivellColors(
-    background = Color(0xFFFFFFFF),
-    surface = Color(0xFFF2F2F7),
-    surfaceLow = Color(0xFFF7F7FA),
-    surfaceHigh = Color(0xFFE5E5EA),
-    outline = Color(0xFFE5E5EA),
-    track = Color(0xFFE5E5EA),
-    textPrimary = Color(0xFF000000),
-    textSecondary = Color(0xFF6C6C70),
-    textTertiary = Color(0xFF3C3C43),
-    accent = accent,
-    onAccent = Color(0xFFFFFFFF),
-    miniPlayer = Color(0xFFF2F2F7),
-    isDark = false,
-)
-
 enum class ThemeMode { AUTO, LIGHT, DARK }
 
 /**
@@ -78,44 +58,6 @@ enum class AccentChoice(val dark: Color, val light: Color) {
     Verde(Color(0xFF1DB954), Color(0xFF117A37)),
     /** Creme; no claro, um dourado escuro para o texto passar 4,5:1. */
     Creme(Color(0xFFEFE3CC), Color(0xFF7A5A1E)),
-}
-
-/**
- * Paletas escuras de cada estilo (tokens da proposta visual). A estrutura é a mesma; mudam o fundo,
- * as superfícies, as linhas e os textos de apoio. O modo claro segue a paleta própria.
- */
-fun styleDarkColors(style: UiStyle, accent: Color): SonivellColors = when (style) {
-    UiStyle.SONIVELL -> SonivellColors(
-        background = Color(0xFF0E0F12), surface = Color(0xFF16181D), surfaceLow = Color(0xFF131519),
-        surfaceHigh = Color(0xFF1D2026), outline = Color(0xFF272A31), track = Color(0xFF343843),
-        textPrimary = Color(0xFFF3F4F6), textSecondary = Color(0xFF9EA3AE), textTertiary = Color(0xFFC9CDD3),
-        accent = accent, onAccent = Color(0xFF12150A), miniPlayer = Color(0xFF1D2026),
-    )
-    UiStyle.CLASSICA -> SonivellColors(
-        background = Color(0xFF0F1013), surface = Color(0xFF17181C), surfaceLow = Color(0xFF141518),
-        surfaceHigh = Color(0xFF24262C), outline = Color(0xFF2A2C32), track = Color(0xFF383B43),
-        textPrimary = Color(0xFFF2F3F5), textSecondary = Color(0xFFA0A4AD), textTertiary = Color(0xFFC9CDD3),
-        accent = accent, onAccent = Color(0xFF12150A), miniPlayer = Color(0xFF1E2025),
-    )
-    UiStyle.CONTRASTE -> SonivellColors(
-        background = Color(0xFF0C0C0E), surface = Color(0xFF18191C), surfaceLow = Color(0xFF131416),
-        surfaceHigh = Color(0xFF222327), outline = Color(0xFF2A2B30), track = Color(0xFF34353B),
-        // Texto de apoio mais claro que nos outros estilos.
-        textPrimary = Color(0xFFFFFFFF), textSecondary = Color(0xFFB9BDC6), textTertiary = Color(0xFFDADDE3),
-        accent = accent, onAccent = Color(0xFF0C0C0E), miniPlayer = Color(0xFF222327),
-    )
-    UiStyle.ESSENCIAL -> SonivellColors(
-        background = Color(0xFF101113), surface = Color(0xFF191A1E), surfaceLow = Color(0xFF151619),
-        surfaceHigh = Color(0xFF212328), outline = Color(0xFF26282D), track = Color(0xFF30333A),
-        textPrimary = Color(0xFFF4F5F7), textSecondary = Color(0xFF9FA4AE), textTertiary = Color(0xFFC9CDD3),
-        accent = accent, onAccent = Color(0xFF101113), miniPlayer = Color(0xFF191A1E),
-    )
-    UiStyle.ONDAS -> SonivellColors(
-        background = Color(0xFF0D0F12), surface = Color(0xFF15181D), surfaceLow = Color(0xFF121418),
-        surfaceHigh = Color(0xFF1D2026), outline = Color(0xFF252830), track = Color(0xFF3A3E47),
-        textPrimary = Color(0xFFF2F3F5), textSecondary = Color(0xFF9BA1A9), textTertiary = Color(0xFFC9CCD3),
-        accent = accent, onAccent = Color(0xFF0D0F12), miniPlayer = Color(0xFF1A1D22),
-    )
 }
 
 /** Estilo visual atual, para os componentes comuns ajustarem a assinatura (capa vazia, progresso…). */
@@ -203,25 +145,10 @@ fun SonivellTheme(
 ) {
     val context = LocalContext.current
     val dynamic = systemColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val accentColor = when {
-        dynamic && darkTheme -> dynamicDarkColorScheme(context).primary
-        dynamic -> dynamicLightColorScheme(context).primary
-        darkTheme -> accent.dark
-        else -> accent.light
-    }
-    val novo = style == UiStyle.SONIVELL
     // Nas peças novas o destaque é sempre fundo, então vale o tom claro nos dois modos.
     val destaque = if (dynamic) dynamicLightColorScheme(context).primaryContainer else accent.dark
-    val base = when {
-        novo -> (if (darkTheme) blocosEscuro(destaque) else blocosClaro(destaque)).paraSonivell()
-        !darkTheme -> lightColors(accentColor)
-        else -> styleDarkColors(style, accentColor)
-    }
-    // A cor do sistema pode ser clara ou escura: o texto sobre ela segue a escolha do sistema.
-    val blocos = if (novo) (if (darkTheme) blocosEscuro(destaque) else blocosClaro(destaque)) else base.paraBlocos(destaque)
-    val colors = if (dynamic && !novo) {
-        base.copy(onAccent = if (darkTheme) dynamicDarkColorScheme(context).onPrimary else dynamicLightColorScheme(context).onPrimary)
-    } else base
+    val blocos = blocosDoEstilo(style, darkTheme, destaque)
+    val colors = blocos.paraSonivell()
     val scheme = (if (darkTheme) darkColorScheme() else lightColorScheme()).copy(
         primary = colors.accent,
         onPrimary = colors.onAccent,
@@ -233,19 +160,13 @@ fun SonivellTheme(
         onSurfaceVariant = colors.textSecondary,
         outline = colors.outline,
     )
-    // Um material só para todos os temas: o véu sobre a capa é o próprio fundo do tema, então
-    // cada paleta (as escuras dos estilos e a clara) tinge o vidro com a própria cor.
-    val material = GlassMaterial(
-        backdrop = artBackdrop && !reduceTransparency && !novo,
-        // O Haze desfoca com RenderEffect a partir do Android 12; antes disso, barra sólida.
-        blur = !novo && !reduceTransparency && !powerSave && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
-        scrim = if (darkTheme) SCRIM_DARK else SCRIM_LIGHT,
-    )
+    // Blocos de cor cheia em todos os estilos: sem fundo da capa e sem desfoque.
+    val material = GlassMaterial(backdrop = false, blur = false, scrim = if (darkTheme) SCRIM_DARK else SCRIM_LIGHT)
     androidx.compose.runtime.CompositionLocalProvider(
         LocalSonivellColors provides colors,
         LocalBlocos provides blocos,
         LocalSonivellIcons provides iconStyle.icons(),
-        LocalGlass provides (glass && !reduceTransparency && !novo),
+        LocalGlass provides false,
         LocalGlassMaterial provides material,
         LocalUiStyle provides style,
     ) {

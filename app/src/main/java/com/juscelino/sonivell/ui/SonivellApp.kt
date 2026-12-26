@@ -108,7 +108,6 @@ import com.juscelino.sonivell.MainViewModel
 import com.juscelino.sonivell.ShuffleMode
 import com.juscelino.sonivell.playback.toTrack
 import com.juscelino.sonivell.data.UiStyle
-import com.juscelino.sonivell.data.usesSonivellScreens
 import com.juscelino.sonivell.ui.sonivell.BottomNavSonivell
 import com.juscelino.sonivell.ui.sonivell.MiniPlayerSonivell
 import com.juscelino.sonivell.ui.sonivell.SvAnalysisScreen
@@ -363,7 +362,6 @@ private fun MainContent(vm: MainViewModel) {
     val svTabs = tabs.map { SvTab(it.route, it.label, it.icon(icons), it.activeIcon(icons)) }
     // Aba da biblioteca aberta por um cartão do Início (0 Todas, 1 Músicas, 2 Álbuns, 3 Artistas, 4 Gêneros, 5 Pastas).
     var svLibraryTab by rememberSaveable { mutableIntStateOf(0) }
-    val initialStyle = remember { settings.uiStyle }
     var startRouted by rememberSaveable { mutableStateOf(false) }
     val equalizer by vm.equalizer.collectAsStateWithLifecycle()
     val stats by vm.stats.collectAsStateWithLifecycle()
@@ -536,7 +534,7 @@ private fun MainContent(vm: MainViewModel) {
             setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_ANALYSIS)
     }
     // No visual novo o Flow ocupa a tela toda, sem a barra de baixo.
-    val showChrome = route in chromeRoutes && !(uiStyle.usesSonivellScreens && route == Routes.SV_FLOW)
+    val showChrome = route in chromeRoutes && route != Routes.SV_FLOW
     val tabRoutes = remember { tabs.map { it.route }.toSet() }
     var lastTab by rememberSaveable { mutableStateOf(Routes.HOME) }
     LaunchedEffect(route) { if (route != null && route in tabRoutes) lastTab = route }
@@ -558,7 +556,7 @@ private fun MainContent(vm: MainViewModel) {
             if (showChrome) {
                 // Em telas internas (coleção, Ajustes…) a aba de origem continua acesa.
                 val abaAtual = if (route in tabRoutes) route else lastTab
-                if (uiStyle.usesSonivellScreens) BarraDeBaixo(
+                BarraDeBaixo(
                     faixa = current?.let { t ->
                         {
                             Box(Modifier.miniPlayerGestures(onNext = { vm.player.next() }, onPrevious = { vm.player.previous() }, onOpen = { nav.navigate(Routes.PLAYER) })) {
@@ -575,59 +573,7 @@ private fun MainContent(vm: MainViewModel) {
                     },
                     abaAtual = abaAtual,
                     onAbrir = goToTab,
-                ) else
-                Column(Modifier.glassBar(haze, BarFade.Top).windowInsetsPadding(WindowInsets.navigationBars)) {
-                // Dock: mini player e abas num bloco só (redesign), em todos os temas. Cada um desenha só
-                // o conteúdo; a superfície, a margem e a sombra são do dock.
-                Column(
-                    Modifier
-                        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)
-                        .cardSurface(RoundedCornerShape(24.dp), SonivellTheme.colors.miniPlayer, elevation = 12.dp),
-                ) {
-                CompositionLocalProvider(LocalInDock provides true) {
-                    current?.let { t ->
-                        val progress = if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f
-                        Box(Modifier.miniPlayerGestures(onNext = { vm.player.next() }, onPrevious = { vm.player.previous() }, onOpen = { nav.navigate(Routes.PLAYER) })) {
-                        when (uiStyle) {
-                            UiStyle.ONDAS, UiStyle.ESSENCIAL -> MiniPlayerOndas(
-                                track = t,
-                                isPlaying = player.isPlaying,
-                                progress = progress,
-                                onOpen = { nav.navigate(Routes.PLAYER) },
-                                onTogglePlay = vm.player::togglePlay,
-                                // A onda em todo progresso é do Ondas; o Essencial usa a linha fina.
-                                wave = uiStyle == UiStyle.ONDAS,
-                            )
-                            UiStyle.CONTRASTE -> MiniPlayer(
-                                track = t,
-                                isPlaying = player.isPlaying,
-                                progress = progress,
-                                onOpen = { nav.navigate(Routes.PLAYER) },
-                                onTogglePlay = vm.player::togglePlay,
-                                liked = t.id in favorites,
-                                onLike = { vm.toggleFavorite(t.id) },
-                                // Assinatura do Contraste: o mini player toma a cor da capa.
-                                tone = artTint(t),
-                            )
-                            UiStyle.CLASSICA -> MiniPlayerClassica(
-                                track = t,
-                                isPlaying = player.isPlaying,
-                                progress = progress,
-                                onOpen = { nav.navigate(Routes.PLAYER) },
-                                onTogglePlay = vm.player::togglePlay,
-                            )
-                            UiStyle.SONIVELL -> Unit // barra própria, acima
-                        }
-                        }
-                    }
-                    when (uiStyle) {
-                        UiStyle.CONTRASTE -> BottomNav(abaAtual, goToTab)
-                        UiStyle.CLASSICA -> BottomNavClassica(abaAtual, goToTab)
-                        UiStyle.ONDAS, UiStyle.ESSENCIAL, UiStyle.SONIVELL -> BottomNavSonivell(abaAtual, svTabs, goToTab)
-                    }
-                }
-                }
-                }
+                )
             }
         },
     ) { padding ->
@@ -698,7 +644,7 @@ private fun MainContent(vm: MainViewModel) {
                     composable(r) {
                         // Só o Explorar tem campo de busca; Início e Biblioteca mostram tudo.
                         val modeState = if (mode == LibraryMode.Buscar) library else browse
-                        if (r == Routes.LIBRARY && initialStyle.usesSonivellScreens && !startRouted) {
+                        if (r == Routes.LIBRARY && !startRouted) {
                             LaunchedEffect(Unit) {
                                 startRouted = true
                                 nav.navigate(Routes.HOME) {
@@ -708,70 +654,42 @@ private fun MainContent(vm: MainViewModel) {
                                 }
                             }
                         }
-                        when (uiStyle) {
-                            UiStyle.ONDAS -> LibraryScreenOndas(
+                        when (mode) {
+                            LibraryMode.Inicio -> {
+                                // Início é a raiz do tema: voltar daqui sai do app, não cai na biblioteca
+                                // (o destino inicial do grafo), que deixou de ser uma aba.
+                                val activity = androidx.activity.compose.LocalActivity.current
+                                BackHandler { activity?.finish() }
+                                SvHomeScreen(
+                                    contentPadding = listPadding,
+                                    state = modeState,
+                                    favoritesCount = favorites.size,
+                                    mixSeeds = forYou.mixSeeds,
+                                    smartAvailable = SMART_EDITION,
+                                    smartProgress = smartProgress,
+                                    onOpenAuto = libraryActions.onOpenAuto,
+                                    onPlayMix = libraryActions.onPlayMix,
+                                    onOpenFlow = { nav.navigate(Routes.SV_FLOW) },
+                                    onOpenAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
+                                    continueTrack = forYou.unfinished.firstOrNull(),
+                                    continueAtMs = forYou.unfinished.firstOrNull()?.let { forYou.resumeAtMs[it.id] } ?: 0L,
+                                    onResume = libraryActions.onResume,
+                                    currentId = current?.id,
+                                    onOpenAlbum = libraryActions.onOpenAlbum,
+                                )
+                            }
+                            LibraryMode.Buscar -> LibraryScreenOndas(
                                 mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
                                 contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
                                 forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
                                 genreOfMonth = genreOfMonth, recentSearches = recentSearches, tagBannerCount = tagBannerCount,
                                 lyricHits = lyricHits,
                             )
-                            UiStyle.CONTRASTE -> LibraryScreenContraste(
-                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
-                                contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
-                                forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
-                                tagBannerCount = tagBannerCount,
-                            )
-                            UiStyle.ESSENCIAL -> LibraryScreenEssencial(
-                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
+                            LibraryMode.Biblioteca -> SvLibraryScreen(
+                                state = modeState, favorites = favorites, playlists = playlists, smartPlaylists = smartPlaylists,
                                 contentPadding = listPadding, actions = libraryActions,
-                                forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
-                                recentSearches = recentSearches, tagBannerCount = tagBannerCount,
-                                lyricHits = lyricHits,
-                            )
-                            UiStyle.SONIVELL -> when (mode) {
-                                LibraryMode.Inicio -> {
-                                    // Início é a raiz do tema: voltar daqui sai do app, não cai na biblioteca
-                                    // (o destino inicial do grafo), que deixou de ser uma aba.
-                                    val activity = androidx.activity.compose.LocalActivity.current
-                                    BackHandler { activity?.finish() }
-                                    SvHomeScreen(
-                                        contentPadding = listPadding,
-                                        state = modeState,
-                                        favoritesCount = favorites.size,
-                                        mixSeeds = forYou.mixSeeds,
-                                        smartAvailable = SMART_EDITION,
-                                        smartProgress = smartProgress,
-                                        onOpenAuto = libraryActions.onOpenAuto,
-                                        onPlayMix = libraryActions.onPlayMix,
-                                        onOpenFlow = { nav.navigate(Routes.SV_FLOW) },
-                                        onOpenAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
-                                        continueTrack = forYou.unfinished.firstOrNull(),
-                                        continueAtMs = forYou.unfinished.firstOrNull()?.let { forYou.resumeAtMs[it.id] } ?: 0L,
-                                        onResume = libraryActions.onResume,
-                                        currentId = current?.id,
-                                        onOpenAlbum = libraryActions.onOpenAlbum,
-                                    )
-                                }
-                                LibraryMode.Buscar -> LibraryScreenOndas(
-                                    mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
-                                    contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
-                                    forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
-                                    genreOfMonth = genreOfMonth, recentSearches = recentSearches, tagBannerCount = tagBannerCount,
-                                    lyricHits = lyricHits,
-                                )
-                                LibraryMode.Biblioteca -> SvLibraryScreen(
-                                    state = modeState, favorites = favorites, playlists = playlists, smartPlaylists = smartPlaylists,
-                                    contentPadding = listPadding, actions = libraryActions,
-                                    tab = svLibraryTab, onTab = { svLibraryTab = it },
-                                    tagBannerCount = tagBannerCount,
-                                )
-                            }
-                            UiStyle.CLASSICA -> LibraryScreenClassica(
-                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
-                                contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
-                                forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
-                                recentSearches = recentSearches, genreOfMonth = genreOfMonth, tagBannerCount = tagBannerCount,
+                                tab = svLibraryTab, onTab = { svLibraryTab = it },
+                                tagBannerCount = tagBannerCount,
                             )
                         }
                     }
@@ -1071,11 +989,10 @@ private fun MainContent(vm: MainViewModel) {
                             onSetShuffle = vm::setShuffleMode,
                         )
                         val spatialLabel = rememberSpatialLabel(player.audio, settings.spatial, settings.systemSpatial)
-                        // Player Vidro: o mesmo em todos os estilos e temas.
                         NowPlayingScreenVidro(
                             track = t, state = player, shuffleMode = shuffleMode, smartAvailable = SMART_EDITION,
                             isFavorite = t.id in favorites, sourceLabel = source, actions = npActions,
-                            reason = playReason, visualizer = settings.visualizer, spatialLabel = spatialLabel,
+                            visualizer = settings.visualizer, spatialLabel = spatialLabel,
                         )
                     }
                 }
@@ -1095,7 +1012,12 @@ private fun MainContent(vm: MainViewModel) {
                             positionMs = player.positionMs,
                             offsetMs = lyricsOffset,
                             hasFolder = vm.hasLyricsFolder,
+                            durationMs = player.durationMs.takeIf { it > 0 } ?: t.durationMs,
+                            isPlaying = player.isPlaying,
                             actions = LyricsActions(
+                                onTogglePlay = vm.player::togglePlay,
+                                onNext = { vm.player.next() },
+                                onPrevious = { vm.player.previous() },
                                 onClose = { nav.popBackStack() },
                                 onSeek = vm.player::seekTo,
                                 onOffset = vm::shiftLyrics,
@@ -1117,9 +1039,12 @@ private fun MainContent(vm: MainViewModel) {
                     QueueScreen(
                         current = current,
                         upNext = upNext,
-                        shuffle = shuffleMode != ShuffleMode.OFF,
+                        shuffle = shuffleMode == ShuffleMode.ON,
+                        smart = SMART_EDITION && shuffleMode == ShuffleMode.SMART,
+                        isPlaying = player.isPlaying,
                         actions = QueueActions(
                             onClose = { nav.popBackStack() },
+                            onTogglePlay = vm.player::togglePlay,
                             onClear = vm.player::clearUpNext,
                             onPlayAt = vm.player::playAt,
                             onMove = vm.player::moveItem,
