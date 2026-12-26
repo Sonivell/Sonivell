@@ -34,7 +34,7 @@ class ShotTest {
     private val ts = listOf(t(1,"Última balsa","Dois Faróis","Travessia",312_000), t(2,"Neon no asfalto","Nave Baixa","Turno da noite",198_000), t(3,"Pé de vento","Marola","Sal e sol",227_000), t(4,"Carta pra domingo","Tereza Lume","Cartas",176_000), t(5,"Rua de trás","Quintal 7","Quintal 7",210_000), t(6,"Varanda acesa","Lina Prado","Casa de esquina",222_000))
     private fun shot(nome: String, escuro: Boolean, estilo: UiStyle = UiStyle.SONIVELL, ui: @Composable () -> Unit) {
         coil.Coil.setImageLoader(coil.ImageLoader.Builder(rule.activity).components { add(coil.intercept.Interceptor { ch -> coil.request.ErrorResult(null, ch.request, RuntimeException()) }) }.build())
-        rule.setContent { SonivellTheme(darkTheme = escuro, style = estilo) { Box(Modifier.background(LocalBlocos.current.fundo).fillMaxSize()) { ui() } } }
+        rule.setContent { SonivellTheme(darkTheme = escuro, style = estilo, iconStyle = estilo.iconStyle) { Box(Modifier.background(LocalBlocos.current.fundo).fillMaxSize()) { ui() } } }
         rule.waitForIdle(); Thread.sleep(1200); rule.waitForIdle()
         val v = rule.activity.window.decorView
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
