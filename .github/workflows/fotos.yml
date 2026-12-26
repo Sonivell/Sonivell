@@ -1,0 +1,23 @@
+name: Fotos das telas (temporário)
+on:
+  push:
+    branches: [ 'temp/fotos-1.6.0' ]
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - run: ./gradlew --dependency-verification off :app:testSmartDebugUnitTest --tests 'tmpshot.*' > saida.log 2>&1 || true
+      - run: |
+          mkdir -p out && cp /tmp/shots/*.png out/ 2>/dev/null || true; tail -c 60000 saida.log > out/saida.log
+          cp app/build/test-results/testSmartDebugUnitTest/*tmpshot*.xml out/ 2>/dev/null || true
+          cd out && git init -q -b temp/fotos-saida && git config user.name actions && git config user.email actions@users.noreply.github.com && git add -A && git commit -q -m fotos
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" temp/fotos-saida

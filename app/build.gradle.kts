@@ -87,6 +87,7 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions { unitTests { isIncludeAndroidResources = true } }
     androidResources {
         // Os modelos já são compactos; comprimir de novo só deixa a leitura mais lenta.
         noCompress += listOf("onnx", "bin")
@@ -140,4 +141,8 @@ dependencies {
 
     // Testes unitários no JVM (lógica sem Android: backup, gravações, busca…). ./gradlew testLiteDebugUnitTest
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
