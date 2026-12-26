@@ -680,7 +680,7 @@ private fun Telas(vm: MainViewModel) {
                                 SvHomeScreen(
                                     contentPadding = listPadding,
                                     state = modeState,
-                                    favoritesCount = favorites.size,
+                                    favoritesCount = remember(favorites, library.allTracks) { library.allTracks.count { it.id in favorites } },
                                     mixSeeds = forYou.mixSeeds,
                                     smartAvailable = SMART_EDITION,
                                     smartProgress = smartProgress,

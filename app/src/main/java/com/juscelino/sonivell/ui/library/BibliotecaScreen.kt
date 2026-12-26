@@ -215,7 +215,9 @@ private fun LazyListScope.tudo(
     parte("ladrilhos") {
         val icons = SonivellTheme.icons
         val neutro = LocalBlocos.current.neutro
-        val curtidas = pluralStringResource(R.plurals.songs_count, favorites.size, favorites.size)
+        // Só as que ainda estão na biblioteca, como a lista que abre: música apagada ou de pasta ignorada não conta.
+        val quantas = remember(favorites, state.allTracks) { state.allTracks.count { it.id in favorites } }
+        val curtidas = pluralStringResource(R.plurals.songs_count, quantas, quantas)
         Ladrilhos(
             listOf<@Composable (Modifier) -> Unit>(
                 { m -> Ladrilho(icons.liked, stringResource(R.string.source_liked), curtidas, Bloco.Pessego, { actions.onOpenAuto("curtidas") }, m) },

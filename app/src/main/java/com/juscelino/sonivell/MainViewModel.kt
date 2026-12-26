@@ -158,7 +158,8 @@ data class LibrarySorts(
     val albums: GroupSort = GroupSort.Nome,
     val artists: GroupSort = GroupSort.Nome,
     val folders: GroupSort = GroupSort.Nome,
-    val genres: GroupSort = GroupSort.Nome,
+    /** Do gênero com mais músicas para o com menos: os blocos coloridos e maiores ficam com os principais. */
+    val genres: GroupSort = GroupSort.Faixas,
     val playlists: PlaylistSort = PlaylistSort.Padrao,
     val reversed: Set<SortTarget> = emptySet(),
 )
@@ -326,7 +327,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             albums = GroupSort.entries.getOrElse(prefs.getInt("sort_albums", 0)) { GroupSort.Nome },
             artists = GroupSort.entries.getOrElse(prefs.getInt("sort_artists", 0)) { GroupSort.Nome },
             folders = GroupSort.entries.getOrElse(prefs.getInt("sort_folders", 0)) { GroupSort.Nome },
-            genres = GroupSort.entries.getOrElse(prefs.getInt("sort_genres", 0)) { GroupSort.Nome },
+            genres = GroupSort.entries.getOrElse(prefs.getInt("sort_genres", GroupSort.Faixas.ordinal)) { GroupSort.Faixas },
             playlists = PlaylistSort.entries.getOrElse(prefs.getInt("sort_playlists", 0)) { PlaylistSort.Padrao },
             reversed = prefs.getStringSet("sort_reversed", emptySet()).orEmpty()
                 .mapNotNull { n -> SortTarget.entries.firstOrNull { it.name == n } }.toSet(),
