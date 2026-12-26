@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -145,7 +146,9 @@ private fun Medio(icone: ImageVector, nome: String, altura: Dp, modifier: Modifi
         horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icone, null, Modifier.size(20.dp), tint = Bloco.Tinta)
-        Text(nome, color = Bloco.Tinta, style = Textos.nomeDaFila, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Com a letra grande o nome vale mais que o desenho.
+        val grande = LocalDensity.current.fontScale > 1.3f
+        if (!grande) Icon(icone, null, Modifier.size(20.dp), tint = Bloco.Tinta)
+        Text(nome, color = Bloco.Tinta, style = Textos.nomeDaFila, maxLines = if (grande) 2 else 1, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }

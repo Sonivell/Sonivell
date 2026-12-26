@@ -258,7 +258,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun publishWidget(player: Player) {
         val md = player.mediaMetadata
-        SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.artworkUri, player.isPlaying)
+        SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.albumTitle?.toString(), md.artworkUri, player.isPlaying)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -273,7 +273,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         session?.player?.let { p ->
             val md = p.mediaMetadata
-            SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.artworkUri, playing = false)
+            SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.albumTitle?.toString(), md.artworkUri, playing = false)
         }
         currentAudioSession = 0
         prefs.unregisterOnSharedPreferenceChangeListener(settingsListener)

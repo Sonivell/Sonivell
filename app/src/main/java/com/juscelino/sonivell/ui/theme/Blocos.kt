@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -197,6 +198,8 @@ object Titulos {
         letterSpacing = (-0.03).em,
         // Quebra equilibrada: "Seu Flow / de hoje", nunca uma palavra sozinha embaixo.
         lineBreak = LineBreak.Heading,
+        // A altura de linha vale também na primeira e na última, senão o número gigante empurra o resto.
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
     val cartaz = t(190, 0.79f)
@@ -221,15 +224,16 @@ object Titulos {
     val grupo = t(18)
 }
 
-/** Textos em Manrope, com números de largura igual. Os títulos ficam em [Titulos]. */
+/** Textos em Manrope. Números de largura igual ([n]) só onde eles mudam ou ficam em coluna. */
 object Textos {
     private fun m(tamanho: Double, peso: Int, linha: Int) = TextStyle(
         fontFamily = Manrope,
-        fontFeatureSettings = "tnum",
         fontWeight = FontWeight(peso),
         fontSize = tamanho.sp,
         lineHeight = linha.sp,
     )
+
+    private fun n(tamanho: Double, peso: Int, linha: Int) = m(tamanho, peso, linha).copy(fontFeatureSettings = "tnum")
 
     val contagem = m(22.0, 800, 31)
     val artistaGrande = m(20.0, 700, 28)
@@ -238,8 +242,8 @@ object Textos {
     val aviso = m(16.5, 600, 23)
     val origem = m(15.0, 800, 21)
     val sobreBloco = m(14.5, 700, 21)
-    val sincronia = m(14.5, 800, 21)
-    val tempo = m(13.5, 800, 19)
+    val sincronia = n(14.5, 800, 21)
+    val tempo = n(13.5, 800, 19)
     val artista = m(13.5, 700, 19)
     val corpo = m(15.0, 600, 21)
     val saudacao = m(15.0, 700, 21)
@@ -248,7 +252,7 @@ object Textos {
     val nomeMaior = m(16.0, 800, 21)
     val botao = m(15.5, 800, 20)
     val apoio = m(13.0, 600, 18)
-    val duracao = m(13.0, 700, 18)
+    val duracao = n(13.0, 700, 18)
     val ladrilho = m(15.0, 800, 19)
     val item = m(14.5, 800, 20)
     val filtro = m(14.0, 700, 20)
@@ -257,7 +261,7 @@ object Textos {
     val resumo = m(15.0, 700, 21)
     val rotulo = m(14.0, 800, 20)
     val apoioMaior = m(14.0, 600, 20)
-    val apoioForte = m(13.0, 700, 18)
+    val apoioForte = n(13.0, 700, 18)
     val botaoMenor = m(14.0, 800, 20)
     val numero = m(15.0, 800, 20)
     val campo = m(15.5, 700, 22)

@@ -80,7 +80,7 @@ internal suspend fun corPrincipal(context: android.content.Context, arte: Any?):
 }
 
 /** Média dos pixels com peso maior para os mais saturados e claros (evita um cinza lavado). */
-private fun dominant(bitmap: Bitmap): Color {
+internal fun dominant(bitmap: Bitmap): Color {
     val hsv = FloatArray(3)
     var r = 0.0
     var g = 0.0

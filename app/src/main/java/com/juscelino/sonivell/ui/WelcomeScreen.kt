@@ -77,7 +77,7 @@ internal fun PermissionScreen(onRequest: () -> Unit) {
         Titulo(stringResource(R.string.permission_title), Titulos.abertura, Modifier.padding(top = 12.dp), cor = Bloco.Tinta)
         Text(stringResource(R.string.permission_message), color = Bloco.Tinta, style = Textos.aviso)
         Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Ponto(icons.musicNoteFilled, stringResource(R.string.permission_point_audio), stringResource(R.string.permission_point_audio_text))
+            Ponto(icons.libraryActive, stringResource(R.string.permission_point_audio), stringResource(R.string.permission_point_audio_text))
             Ponto(icons.lockFilled, stringResource(R.string.welcome_point_private), stringResource(R.string.welcome_point_private_text))
         }
     }

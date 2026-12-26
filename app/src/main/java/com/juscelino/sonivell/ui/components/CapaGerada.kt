@@ -5,6 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -68,6 +75,20 @@ fun CapaGerada(album: String, artista: String, modifier: Modifier = Modifier, so
         }
     }
 }
+
+/** A capa gerada como imagem, para o widget da tela inicial. */
+internal fun capaGeradaEmImagem(album: String, artista: String, lado: Int): android.graphics.Bitmap {
+    val cor = Cores[CapaSeed.cor(artista)]
+    val imagem = ImageBitmap(lado, lado)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(imagem), Size(lado.toFloat(), lado.toFloat())) {
+        drawRect(cor.sobreBloco)
+        scale(lado / 100f, Offset.Zero) { desenhar(CapaSeed.forma(album), cor.desenho, cor.sobreBloco) }
+    }
+    return imagem.asAndroidBitmap()
+}
+
+/** Cor de fundo da capa gerada de um artista. */
+internal fun corDaCapaGerada(artista: String): Color = Cores[CapaSeed.cor(artista)].fundo
 
 private fun DrawScope.desenhar(forma: Forma, cor: Color, fundo: Color) {
     when (forma) {

@@ -75,6 +75,7 @@ import com.juscelino.sonivell.ui.components.TituloSecao
 import com.juscelino.sonivell.ui.components.TrackRow
 import com.juscelino.sonivell.ui.components.corDaCapa
 import com.juscelino.sonivell.ui.components.parte
+import com.juscelino.sonivell.ui.components.respiro
 import com.juscelino.sonivell.ui.theme.Bloco
 import com.juscelino.sonivell.ui.theme.LocalBlocos
 import com.juscelino.sonivell.ui.theme.Medidas
@@ -348,6 +349,7 @@ private fun LazyListScope.resultados(
 
     if (musicas.isNotEmpty()) {
         parte("musicas") { TituloSecao(stringResource(R.string.tab_songs)) }
+        respiro("musicas")
         val mostradas = if (todas) musicas else musicas.take(MUSICAS_NA_BUSCA)
         itemsIndexed(mostradas, key = { _, t -> "m-${t.id}" }) { i, t ->
             TrackRow(t, { actions.onPlay(musicas, i, origem) }, Lado, highlighted = t.id == currentId, onMore = { actions.onTrackMenu(t) })
@@ -376,6 +378,7 @@ private fun LazyListScope.resultados(
     val extra = parecidas.filter { r -> musicas.none { it.id == r.id } }.take(12)
     if (extra.isNotEmpty()) {
         parte("parecidas") { TituloSecao(stringResource(R.string.search_semantic)) { Etiqueta(stringResource(R.string.np_smart)) } }
+        respiro("parecidas")
         itemsIndexed(extra, key = { _, t -> "p-${t.id}" }) { i, t ->
             TrackRow(t, { actions.onPlay(extra, i, origem) }, Lado, highlighted = t.id == currentId, onMore = { actions.onTrackMenu(t) })
         }
@@ -383,6 +386,7 @@ private fun LazyListScope.resultados(
 
     if (naLetra.isNotEmpty()) {
         parte("letra") { TituloSecao(stringResource(R.string.search_in_lyrics)) }
+        respiro("letra")
         itemsIndexed(naLetra.take(6), key = { i, h -> "l-$i-${h.track.id}" }) { _, h ->
             TrackRow(h.track, { actions.onPlayLyric(h) }, Lado, highlighted = h.track.id == currentId, onMore = { actions.onTrackMenu(h.track) }, apoio = "“${h.line.trim()}”")
         }

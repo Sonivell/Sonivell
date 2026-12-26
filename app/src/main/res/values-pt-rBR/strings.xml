@@ -113,7 +113,7 @@
     <string name="permission_message">Para tocar suas músicas, o Sonivell precisa ver os arquivos de áudio do aparelho.</string>
     <string name="permission_allow">Permitir acesso</string>
     <string name="permission_point_audio">Só a sua música</string>
-    <string name="permission_point_audio_text">O Sonivell lê apenas arquivos de áudio. Fotos, vídeos e documentos ficam de fora.</string>
+    <string name="permission_point_audio_text">Fotos, vídeos e documentos ficam de fora.</string>
     <!-- Smart (edição smart) -->
     <string name="smart_analysing">Analisando o som das suas músicas</string>
     <string name="smart_progress">%1$,d de %2$,d</string>
@@ -291,7 +291,7 @@
     <string name="settings_crossfade">Crossfade</string>
     <string name="settings_crossfade_hint">Só quando a faixa acaba sozinha; pular corta na hora</string>
     <string name="settings_crossfade_length">Duração da transição</string>
-    <string name="settings_crossfade_length_smart">Duração da transição (nas filas Smart, o meio da faixa de ajuste)</string>
+    <string name="settings_crossfade_length_smart">Nas filas Smart, o meio da faixa de ajuste</string>
     <string name="seconds_short">%,d s</string>
     <string name="settings_crossfade_smart">Deixar o Smart adaptar a duração</string>
     <string name="settings_crossfade_smart_hint">Músicas parecidas ganham uma mistura mais longa</string>
@@ -436,11 +436,11 @@
     <string name="taste_learn">Aprender o meu gosto</string>
     <string name="taste_learn_hint">Com o que você ouve até o fim e o que você pula. Nada sai do aparelho.</string>
     <string name="taste_not_yet">Ainda aprendendo: ouça algumas músicas (umas até o fim, pule outras) e o primeiro treino acontece sozinho.</string>
-    <string name="taste_trained">Treinado com %1$,d escutas %2$s</string>
+    <string name="taste_trained">Treinado com %1$,d escutas, %2$s.</string>
     <string name="taste_accuracy">acerta %1$,d%% dos pulos recentes</string>
     <string name="taste_profile_only">só o perfil de gosto (precisa de mais pulos para prevê-los)</string>
     <string name="taste_train_now">Treinar agora</string>
-    <string name="taste_train_now_hint">Ele também retreina sozinho a cada 15 escutas novas.</string>
+    <string name="taste_train_now_hint">Ele também retreina sozinho a cada 15 escutas novas</string>
     <string name="taste_forget">Esquecer o que aprendeu</string>
     <string name="taste_forget_hint">Apaga o modelo; o seu histórico continua.</string>
     <string name="why_taste_0">E subiu na fila porque combina com o que você costuma ouvir de madrugada.</string>
@@ -517,7 +517,7 @@
     <string name="welcome_point_now_text">Tocar, buscar, playlists e a tela Para você, desde agora.</string>
     <string name="welcome_point_now_text_smart">Tocar, buscar e mixes por artista e gênero, desde agora.</string>
     <string name="welcome_point_better">Melhora com o tempo</string>
-    <string name="welcome_point_better_text">Filas pelo som e \"Soa parecido\" ficam mais certeiros a cada música analisada.</string>
+    <string name="welcome_point_better_text">Filas pelo som ficam mais certeiras a cada música analisada.</string>
     <string name="welcome_point_private">Tudo fica no seu aparelho</string>
     <string name="welcome_point_private_text">Nada é enviado para a internet.</string>
     <string name="welcome_start">Começar a ouvir</string>
@@ -529,7 +529,7 @@
     <string name="widget_large_name">Sonivell · player</string>
     <string name="widget_small_name">Sonivell · compacto</string>
     <string name="widget_large_desc">Capa, música e controles</string>
-    <string name="widget_small_desc">Capa e tocar/pausar</string>
+    <string name="widget_small_desc">Capa, música e tocar</string>
     <string name="widget_idle_title">Sonivell</string>
     <string name="widget_idle_sub">Toque para abrir</string>
     <string name="settings_resume_connect">Retomar ao conectar</string>
@@ -736,7 +736,7 @@
     <string name="settings_group_data">Dados</string>
     <string name="sv_new_days">Últimos 30 dias</string>
     <string name="lib_your_playlists">Suas playlists</string>
-    <string name="tempo_h_min">%1$,d h %2$d min</string>
+    <string name="tempo_h_min">%1$,d h %2$02d min</string>
     <string name="playlist_drag_hint">Arraste para mudar a ordem</string>
     <string name="kind_genre_label">Gênero</string>
     <string name="kind_playlist_label">Playlist</string>
