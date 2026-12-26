@@ -91,6 +91,9 @@ fun LazyListScope.parte(chave: String, topo: Dp = Medidas.entreBlocos, solta: Bo
     }
 }
 
+/** Espaço entre o título de uma parte e a primeira linha da lista dela. */
+fun LazyListScope.respiro(chave: String) = item(key = "respiro-$chave") { Box(Modifier.height(14.dp)) }
+
 /** Tela de formulário ou de ajustes, que rola inteira. */
 @Composable
 fun TelaColuna(contentPadding: PaddingValues, espaco: Dp = Medidas.entreBlocos, conteudo: @Composable ColumnScope.() -> Unit) {
@@ -152,7 +155,7 @@ fun CartaoDeLinhas(itens: List<@Composable () -> Unit>, modifier: Modifier = Mod
 @Composable
 fun LinhaQueAbre(titulo: String, apoio: String?, onClick: () -> Unit, arte: (@Composable () -> Unit)? = null) {
     val c = LocalBlocos.current
-    Linha(titulo, apoio, onClick, arte = arte) { Icon(SonivellTheme.icons.chevron, null, Modifier.size(18.dp), tint = c.apoio) }
+    Linha(titulo, apoio, onClick, Modifier.heightIn(min = 68.dp), arte = arte) { Icon(SonivellTheme.icons.chevron, null, Modifier.size(18.dp), tint = c.apoio) }
 }
 
 /** Linha com interruptor; a linha inteira liga e desliga. */
@@ -165,7 +168,7 @@ fun LinhaLiga(titulo: String, apoio: String?, ligado: Boolean, onMudar: (Boolean
             .toggleavel(ligado, onMudar)
             .heightIn(min = 64.dp)
             .padding(vertical = 9.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

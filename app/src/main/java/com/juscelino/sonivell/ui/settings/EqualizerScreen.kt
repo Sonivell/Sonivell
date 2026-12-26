@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +64,7 @@ data class EqualizerActions(
 /** Predefinições do Sonivell, além das do aparelho: pensadas para o tipo de saída. */
 private enum class OutputPreset { Fone, AltoFalante }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EqualizerScreen(state: EqualizerState, contentPadding: PaddingValues, actions: EqualizerActions) {
     val c = LocalBlocos.current
@@ -107,7 +110,12 @@ fun EqualizerScreen(state: EqualizerState, contentPadding: PaddingValues, action
                 onValueChangeFinished = { actions.onBass(bass.roundToInt()) },
                 valueRange = 0f..1000f,
                 modifier = Modifier.semantics { contentDescription = nome },
-                colors = SliderDefaults.colors(thumbColor = c.barra, activeTrackColor = c.barra, inactiveTrackColor = c.alto),
+                thumb = { Box(Modifier.size(18.dp).clip(CircleShape).background(c.barra)) },
+                track = { estado ->
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.alto)) {
+                        Box(Modifier.fillMaxWidth(estado.value / 1000f).fillMaxHeight().background(c.barra))
+                    }
+                },
             )
         }
         Text(stringResource(R.string.equalizer_note), color = c.apoio, style = Textos.apoioMaior)

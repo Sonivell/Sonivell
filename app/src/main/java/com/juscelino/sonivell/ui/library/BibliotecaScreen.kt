@@ -58,6 +58,7 @@ import com.juscelino.sonivell.ui.components.Titulo
 import com.juscelino.sonivell.ui.components.TituloSecao
 import com.juscelino.sonivell.ui.components.TrackRow
 import com.juscelino.sonivell.ui.components.parte
+import com.juscelino.sonivell.ui.components.respiro
 import com.juscelino.sonivell.ui.components.peca
 import com.juscelino.sonivell.ui.sonivell.Ladrilhos
 import com.juscelino.sonivell.ui.theme.Bloco
@@ -137,6 +138,7 @@ fun BibliotecaScreen(
                         Botao(stringResource(R.string.shuffle_all), actions.onShuffleAll, Modifier.fillMaxWidth(), icone = icons.shuffle)
                     }
                     contagem(state, aba, actions) { pluralStringResource(R.plurals.songs_count, state.tracks.size, state.tracks.size) }
+                    respiro("musicas")
                     itemsIndexed(state.tracks, key = { _, t -> t.id }) { i, t ->
                         TrackRow(t, { actions.onPlay(state.tracks, i, origem) }, Lado, highlighted = t.id == currentId, onMore = { actions.onTrackMenu(t) })
                     }
@@ -235,6 +237,7 @@ private fun LazyListScope.tudo(
         }
     }
     val porId = state.allTracks.associateBy { it.id }
+    respiro("playlists")
     items(sortPlaylists(playlists, state.sorts), key = { "pl-${it.id}" }) { p ->
         val faixas = remember(p, state.allTracks) { p.trackIds.mapNotNull(porId::get) }
         Linha(

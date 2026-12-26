@@ -39,11 +39,8 @@
     <!-- Library -->
     <string name="cd_refresh">Refresh library</string>
     <string name="library_empty">No music found on this device. Copy audio files to your phone and tap refresh.</string>
-    <string name="recent">Recent</string>
-    <string name="all_songs">All songs · %1$,d</string>
     <string name="shuffle_all">Shuffle all</string>
     <string name="recently_added">Recently added</string>
-    <string name="liked_count">Liked · %1$,d</string>
     <string name="search_hint">What do you want to hear?</string>
     <string name="cd_search">Search library</string>
     <string name="cd_clear_search">Clear search</string>
@@ -67,10 +64,6 @@
         <item quantity="one">%,d genre</item>
         <item quantity="other">%,d genres</item>
     </plurals>
-    <plurals name="results_count">
-        <item quantity="one">%,d result</item>
-        <item quantity="other">%,d results</item>
-    </plurals>
 
     <!-- Where playback started from (shown as "Playing from …") -->
     <string name="source_shuffle">Shuffle</string>
@@ -85,17 +78,10 @@
     <string name="cd_more_options">More options</string>
     <string name="cd_like">Like</string>
     <string name="cd_unlike">Remove from liked</string>
-    <string name="cd_shuffle_on">Turn on shuffle</string>
-    <string name="cd_shuffle_off">Turn off shuffle</string>
     <string name="cd_previous">Previous</string>
     <string name="cd_play">Play</string>
     <string name="cd_pause">Pause</string>
     <string name="cd_next">Next</string>
-    <string name="cd_repeat_off">Repeat: off</string>
-    <string name="cd_repeat_all">Repeat: all</string>
-    <string name="cd_repeat_one">Repeat: one</string>
-    <string name="cd_lyrics">Lyrics</string>
-    <string name="cd_open_queue">Open queue</string>
     <string name="cd_seek">Song position</string>
 
     <!-- Queue -->
@@ -115,27 +101,18 @@
     <string name="save_playlist">Save playlist</string>
 
     <!-- General -->
-    <string name="coming_soon">Coming in a future version of Sonivell</string>
     <string name="permission_message">To play your music, Sonivell needs to see the audio files on this device.</string>
     <string name="permission_allow">Allow access</string>
     <string name="permission_point_audio">Only your music</string>
-    <string name="permission_point_audio_text">Sonivell reads audio files only. Photos, videos and documents stay out.</string>
+    <string name="permission_point_audio_text">Photos, videos and documents stay out.</string>
     <!-- Smart (edição smart) -->
-    <string name="source_smart" translatable="false">SMART</string>
     <string name="smart_analysing">Analyzing how your music sounds</string>
     <string name="smart_progress">%1$,d of %2$,d</string>
     <string name="smart_channel">Music analysis</string>
     <!-- For You -->
-    <string name="fy_pick">Rediscover</string>
-    <string name="fy_pick_never">You have never played this one</string>
-    <string name="fy_pick_long">Not played in a while</string>
-    <string name="fy_unfinished">Left unfinished</string>
-    <string name="fy_this_hour">Usually at this hour</string>
     <string name="fy_forgotten">Favorites gone quiet</string>
     <string name="fy_mixes">Mixes by sound</string>
     <string name="fy_mix_of">%1$s mix</string>
-    <string name="fy_mix_from">Sounds like “%1$s”</string>
-    <string name="fy_empty_hint">Listen for a while and this page fills up with your own music.</string>
     <!-- Fase 1: playlists, menus, temporizador -->
     <string name="tab_playlists">Playlists</string>
     <string name="tab_genres">Genres</string>
@@ -144,7 +121,6 @@
     <string name="sort_year">Year</string>
     <string name="cd_track_options">Options for %1$s</string>
     <string name="cd_back">Back</string>
-    <string name="cd_volume">Volume</string>
     <string name="add_to_playlist">Add to playlist</string>
     <string name="new_playlist">New playlist</string>
     <string name="import_playlist">Import M3U</string>
@@ -155,7 +131,6 @@
     <string name="create">Create</string>
     <string name="cancel">Cancel</string>
     <string name="name">Name</string>
-    <string name="playlists_empty">No playlists yet. Create one, or save your queue as a playlist.</string>
     <string name="playlist_empty">This playlist is empty. Add songs from their menu (⋮).</string>
     <string name="genres_empty">Your files don\'t have genre tags.</string>
     <string name="delete_playlist_title">Delete playlist?</string>
@@ -191,7 +166,6 @@
     <string name="save_queue_title">Save queue as playlist</string>
     <!-- Fase 2: ajustes, temas, equalizador, estatísticas -->
     <string name="settings">Settings</string>
-    <string name="cd_settings">Settings</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Mode</string>
     <string name="theme_auto">System</string>
@@ -199,11 +173,8 @@
     <string name="theme_dark">Dark</string>
     <string name="settings_accent">Accent color</string>
     <string name="settings_icon_style">Icon style</string>
-    <string name="settings_icon_style_hint">Phosphor follows the layout\'s stroke weight; Fluent (Microsoft) replaces it in every layout.</string>
     <string name="icon_set_phosphor" translatable="false">Phosphor</string>
     <string name="icon_set_fluent" translatable="false">Fluent</string>
-    <string name="icon_style_fine">Light</string>
-    <string name="icon_style_rounded">Bold</string>
     <string name="accent_lime">Lime</string>
     <string name="accent_blue">Blue</string>
     <string name="accent_orange">Orange</string>
@@ -218,7 +189,6 @@
     <string name="equalizer_on">Equalizer on</string>
     <string name="equalizer_unavailable">Play a song once, then come back: the equalizer attaches to the player. If it still doesn\'t appear, this phone doesn\'t offer one.</string>
     <string name="equalizer_note">The equalizer changes only what Sonivell plays, never your files.</string>
-    <string name="eq_presets">Presets</string>
     <string name="eq_bands">Bands</string>
     <string name="eq_bass">Bass boost</string>
     <string name="eq_flat">Flat</string>
@@ -231,7 +201,6 @@
     <string name="variety_2">Medium</string>
     <string name="variety_3">High</string>
     <string name="variety_4">Maximum</string>
-    <string name="settings_history">Listening history</string>
     <string name="settings_history_pause">Pause history</string>
     <string name="settings_history_pause_hint">New listens aren\'t recorded; Smart and For you stop learning.</string>
     <string name="settings_history_export">Export history (CSV)</string>
@@ -243,23 +212,17 @@
     <string name="history_exported">History exported</string>
     <string name="settings_refresh_hint">Look for new or removed songs</string>
     <string name="settings_about">About</string>
-    <string name="settings_version">Sonivell %1$s</string>
     <string name="settings_privacy">Everything happens on this phone: no account, nothing is sent anywhere. The internet is only used to update the app, when you ask.</string>
-    <string name="settings_credits_smart">Smart uses the LatentJam engine (Apache License 2.0).</string>
-    <string name="settings_credits_icons">Icons by Phosphor (MIT License), Copyright (c) 2023 Phosphor Icons.</string>
     <string name="settings_reset">Restore default settings</string>
     <string name="reset_title">Restore default settings?</string>
     <string name="reset_message">Theme, color and behavior go back to how they were. History, playlists and likes stay.</string>
     <string name="restore">Restore</string>
     <string name="stats">Statistics</string>
-    <string name="stats_hint">What and when you listen the most</string>
     <string name="period_week">7 days</string>
     <string name="period_month">30 days</string>
     <string name="period_year">Year</string>
     <string name="period_all">All time</string>
     <string name="stats_empty">Nothing recorded in this period yet. Listen for a while and come back.</string>
-    <string name="stats_listened">Listening time</string>
-    <string name="stats_plays">Plays</string>
     <string name="stats_distinct">different songs</string>
     <string name="stats_first">first listens</string>
     <string name="stats_more">%1$,d%% more than the previous period</string>
@@ -271,18 +234,6 @@
     <string name="stats_by_hour">By time of day</string>
     <string name="stats_by_weekday">By day of the week</string>
     <string name="stats_minutes_label">minutes</string>
-    <plurals name="plays_count">
-        <item quantity="one">%,d play</item>
-        <item quantity="other">%,d plays</item>
-    </plurals>
-    <plurals name="hours_short">
-        <item quantity="one">%,d h</item>
-        <item quantity="other">%,d h</item>
-    </plurals>
-    <plurals name="minutes_short">
-        <item quantity="one">%,d min</item>
-        <item quantity="other">%,d min</item>
-    </plurals>
     <!-- Letras e normalização -->
     <string name="cd_close_lyrics">Close lyrics</string>
     <string name="lyrics_pick_folder">Lyrics folder (.lrc)</string>
@@ -299,8 +250,7 @@
     <string name="settings_normalize_hint">Songs play at a similar volume</string>
     <string name="settings_crossfade">Crossfade</string>
     <string name="settings_crossfade_hint">Only when a song ends on its own; skipping cuts right away</string>
-    <string name="settings_crossfade_length">Transition length</string>
-    <string name="settings_crossfade_length_smart">Transition length (in Smart queues, the middle of the range)</string>
+    <string name="settings_crossfade_length_smart">In Smart queues, the middle of the range</string>
     <string name="seconds_short">%,d s</string>
     <string name="settings_crossfade_smart">Let Smart adapt the length</string>
     <string name="settings_crossfade_smart_hint">Similar songs get a longer blend</string>
@@ -316,14 +266,8 @@
     <string name="auto_recent_added">Added in the last 30 days</string>
     <string name="auto_recent_played">Recently played</string>
     <string name="decade_label">The %1$ss</string>
-    <string name="smart_playlists">Smart playlists</string>
     <string name="new_smart_playlist">New smart playlist</string>
     <string name="edit_smart_playlist">Edit smart playlist</string>
-    <string name="your_playlists">Your playlists</string>
-    <plurals name="rules_count">
-        <item quantity="one">%,d rule</item>
-        <item quantity="other">%,d rules</item>
-    </plurals>
     <string name="rules">Rules</string>
     <string name="match_all">Match all</string>
     <string name="match_any">Match any</string>
@@ -374,7 +318,6 @@
     <string name="delete_others">Delete the others</string>
     <string name="not_duplicates">Not duplicates</string>
     <string name="copies_deleted">Copies deleted</string>
-    <string name="missing_hint">Songs whose files lack this information. A tag editor (on a computer, for example) fixes them; Sonivell already handles the gaps.</string>
     <string name="missing_title">No title</string>
     <string name="missing_artist">No artist</string>
     <string name="missing_album">No album</string>
@@ -389,45 +332,27 @@
     <string name="greeting_evening">Good evening</string>
     <string name="fy_continue">Continue listening</string>
     <string name="fy_time_left">%1$s · %2$s left</string>
-    <string name="cd_continue">Continue %1$s</string>
-    <string name="cd_shuffle_all">Shuffle all songs</string>
     <string name="cd_new_playlist">Create playlist</string>
     <string name="cd_search_library">Search the library</string>
-    <string name="cd_view_grid">Show as grid</string>
-    <string name="cd_view_list">Show as list</string>
     <string name="kind_playlist">Playlist · %1$s</string>
     <string name="kind_smart">Smart · updates by itself</string>
-    <string name="kind_auto">Automatic</string>
     <string name="kind_album">Album · %1$s</string>
     <string name="kind_artist">Artist</string>
-    <string name="kind_genre">Genre · %1$s</string>
-    <string name="kind_folder">Folder · %1$s</string>
     <string name="search_best">Top result</string>
     <string name="search_period">Period: %1$d–%2$d</string>
     <string name="search_genre">Genre: %1$s</string>
-    <string name="search_browse">Browse by genre</string>
     <string name="search_show_all">Show all %1$,d songs</string>
-    <string name="search_match_style">Match the style</string>
     <string name="cd_play_item">Play %1$s</string>
     <string name="lyrics_label">Lyrics</string>
-    <string name="cd_sleep_timer">Sleep timer</string>
-    <string name="kind_artist_albums">Artist · %1$s</string>
-    <string name="kind_album_short">Album</string>
     <string name="fy_sounds_like">Sounds like “%1$s”</string>
     <string name="search_understood">Understood:</string>
-    <string name="search_genre_token">genre %1$s</string>
-    <string name="search_sounds_like">Sounds alike</string>
     <string name="cd_remove_filter">Remove %1$s</string>
-    <string name="tab_up_next">Up next</string>
     <string name="tab_why">Why it played</string>
     <string name="why_smart">Smart picked it because it sounds like “%1$s” by %2$s.</string>
     <string name="why_smart_hint">Chosen by sound from your own library. Skip to teach Smart.</string>
     <string name="why_shuffle">Shuffled from %1$s.</string>
     <string name="why_source">You started playing %1$s.</string>
     <string name="why_seed">This is where the mix started: the next songs sound like it.</string>
-    <string name="up_next_empty">Nothing queued after this song.</string>
-    <string name="open_full_queue">Open the queue</string>
-    <string name="open_full_lyrics">Open lyrics</string>
     <string name="mode_shuffle">Shuffle</string>
     <string name="mode_repeat">Repeat</string>
     <string name="mode_repeat_one">Repeat 1</string>
@@ -438,20 +363,16 @@
     <string name="layout_contrast_hint">The same screens on a wine base</string>
     <string name="layout_classic">Classic</string>
     <string name="layout_classic_hint">The same screens in a sober graphite</string>
-    <string name="icon_style_line">Regular</string>
-    <string name="cd_expand_panel">Expand panel</string>
-    <string name="cd_collapse_panel">Collapse panel</string>
     <string name="taste_section">What Smart learned</string>
     <string name="taste_learn">Learn my taste</string>
     <string name="taste_learn_hint">From what you play to the end and what you skip. Nothing leaves the device.</string>
     <string name="taste_not_yet">Still learning: listen to a few songs (finish some, skip others) and the first training runs by itself.</string>
-    <string name="taste_trained">Trained on %1$,d listens %2$s</string>
+    <string name="taste_trained">Trained on %1$,d listens, %2$s.</string>
     <string name="taste_accuracy">gets %1$,d%% of recent skips right</string>
     <string name="taste_profile_only">taste profile only (it needs more skips to predict them)</string>
     <string name="taste_train_now">Train now</string>
-    <string name="taste_train_now_hint">It also retrains by itself every 15 new listens.</string>
+    <string name="taste_train_now_hint">It also retrains by itself every 15 new listens</string>
     <string name="taste_forget">Forget what it learned</string>
-    <string name="taste_forget_hint">Deletes the model; your history stays.</string>
     <string name="why_taste_0">And it moved up because it fits what you usually play late at night.</string>
     <string name="why_taste_1">And it moved up because it fits what you usually play in the morning.</string>
     <string name="why_taste_2">And it moved up because it fits what you usually play in the afternoon.</string>
@@ -467,43 +388,22 @@
     <string name="browse_minutes">%1$,d min</string>
     <string name="browse_play_genre">Shuffle %1$s</string>
     <string name="browse_show_all">See all genres (%1$,d)</string>
-    <string name="browse_show_less">Show fewer</string>
     <string name="browse_tags_title">Tags to tidy up</string>
     <plurals name="browse_tags_sub">
         <item quantity="one">%,d song with a generic genre</item>
         <item quantity="other">%,d songs with a generic genre</item>
     </plurals>
     <string name="browse_review">Review</string>
-    <string name="browse_loading_title">Reading your music…</string>
-    <string name="browse_loading_sub">Genres and decades show up once the scan finishes.</string>
     <string name="browse_no_genres">No genres found in your music\'s tags.</string>
     <string name="layout_essencial">Essential</string>
     <string name="layout_essencial_hint">The same screens in neutral gray, with no tint</string>
-    <string name="ess_continue">Continue</string>
-    <string name="ess_remaining">%1$s left</string>
-    <string name="ess_mixes">Your mixes</string>
-    <string name="ess_mix_now">Mix for now</string>
-    <string name="ess_mix_now_sub">What you play at this hour</string>
-    <string name="ess_listen_again">Listen again</string>
-    <string name="ess_search_hint">What do you want to hear?</string>
-    <string name="ess_recent">Recent</string>
-    <string name="ess_recent_sub">Added</string>
     <string name="thanks_title">Acknowledgements</string>
     <string name="thanks_message">The Smart engine was only possible thanks to the work of Nikita-sud. My sincere thanks.</string>
-    <string name="thanks_link">See LatentJam on GitHub</string>
     <string name="thanks_url" translatable="false">https://github.com/Nikita-sud/latentjam</string>
     <string name="settings_art_backdrop">Background from the cover</string>
     <string name="settings_art_backdrop_hint">Screens take on the colors of the cover that is playing</string>
-    <string name="settings_reduce_transparency">Reduce transparency</string>
-    <string name="settings_reduce_transparency_hint">Solid bars and cards, no blur. Blur also pauses in battery saver</string>
     <string name="settings_system_colors">Android colors</string>
     <string name="settings_system_colors_hint">Uses the wallpaper color instead of the accent color</string>
-    <plurals name="lib_tags_banner">
-        <item quantity="one">%,d song with tags to tidy up</item>
-        <item quantity="other">%,d songs with tags to tidy up</item>
-    </plurals>
-    <string name="lib_tags_banner_sub">Missing or generic genre, artist, album or year</string>
-    <string name="lib_tags_banner_hide">Hide notice</string>
     <string name="search_recent">Recent searches</string>
     <string name="cd_remove_recent">Remove %1$s from recent searches</string>
     <string name="welcome_title">Your music is ready</string>
@@ -518,24 +418,18 @@
         <item quantity="other">We found %,d songs. You can listen now while Smart learns how each one sounds.</item>
     </plurals>
     <string name="welcome_smart_listening">Smart is listening to your library</string>
-    <string name="welcome_smart_count">%1$,d of %2$,d · keeps going in the background, faster while charging</string>
     <string name="welcome_point_now">Works right away</string>
     <string name="welcome_point_now_text">Play, search, playlists and the For you screen, from now on.</string>
     <string name="welcome_point_now_text_smart">Play, search and mixes by artist and genre, from now on.</string>
     <string name="welcome_point_better">Gets better over time</string>
-    <string name="welcome_point_better_text">Queues by sound and \"Sounds alike\" get sharper with every song analysed.</string>
+    <string name="welcome_point_better_text">Queues by sound get sharper with every song analyzed.</string>
     <string name="welcome_point_private">Everything stays on your device</string>
     <string name="welcome_point_private_text">Nothing is sent to the internet.</string>
     <string name="welcome_start">Start listening</string>
-    <string name="settings_preview">Preview</string>
-    <string name="settings_preview_title">What\'s a Woman</string>
-    <string name="settings_preview_artist">Vaya Con Dios</string>
-    <string name="settings_legacy_show">Older styles (Contrast, Classic) ▸</string>
-    <string name="settings_legacy_hide">Hide older styles ▾</string>
     <string name="widget_large_name">Sonivell · player</string>
     <string name="widget_small_name">Sonivell · compacto</string>
     <string name="widget_large_desc">Cover, song and controls</string>
-    <string name="widget_small_desc">Cover and play/pause</string>
+    <string name="widget_small_desc">Cover, song and play</string>
     <string name="widget_idle_title">Sonivell</string>
     <string name="widget_idle_sub">Tap to open</string>
     <string name="settings_resume_connect">Resume when connecting</string>
@@ -610,12 +504,10 @@
     <!-- Retrospectiva -->
     <string name="retro_title">Your month in music</string>
     <string name="retro_hint">Hours, song, artist and genre of the month</string>
-    <string name="retro_hours">%1$s hours</string>
     <string name="retro_tracks">%1$,d different songs · %2$,d heard for the first time</string>
     <string name="retro_top_track">Song of the month</string>
     <string name="retro_top_artist">Artist of the month</string>
     <string name="retro_top_genre">Genre of the month</string>
-    <string name="retro_plays">%1$,d plays</string>
     <string name="retro_share">Share as image</string>
     <!-- Backup -->
     <string name="backup_section">Your data</string>
@@ -642,7 +534,6 @@
     <string name="mood_empty">Smart found nothing for this mood yet</string>
     <!-- Busca na letra -->
     <string name="search_in_lyrics">In lyrics</string>
-    <string name="search_lyrics_hint">Searches the lyrics saved on your device (lyrics folder and embedded lyrics you have opened).</string>
     <string name="lyrics_play_from_here">Play from this line</string>
 
     <!-- Ajustes em páginas -->
@@ -661,7 +552,6 @@
     <string name="sum_library_auto">Updates by itself · folders · lyrics</string>
     <string name="sum_library">Folders · lyrics · organize</string>
     <string name="sum_history">Pause · export · clear</string>
-    <string name="sum_off">Off</string>
     <string name="sum_car">Big buttons, to use at a glance</string>
     <string name="sum_data">Backup and restore</string>
     <string name="sum_about">Version %1$s · acknowledgements</string>
@@ -677,16 +567,6 @@
     <string name="nav_explore">Explore</string>
     <string name="nav_profile">Profile</string>
     <string name="sv_home_title">What shall we play now?</string>
-    <string name="sv_mood_sub">Pick a feeling and let the music take you further.</string>
-    <string name="sv_mood_calm">Calm</string>
-    <string name="sv_mood_focus">Focus</string>
-    <string name="sv_mood_energy">Energy</string>
-    <string name="sv_mood_creative">Creative</string>
-    <string name="sv_mood_nostalgia">Nostalgia</string>
-    <string name="sv_mood_dream">Dream</string>
-    <string name="sv_mood_balance">Balance</string>
-    <string name="sv_mood_freedom">Freedom</string>
-    <string name="sv_mood_other">Other</string>
     <string name="sv_most_sub">Top 100</string>
     <string name="sv_new">New</string>
     <string name="sv_new_sub">%1$,d in 30 days</string>
@@ -697,42 +577,23 @@
     <string name="sv_play_now">Play now</string>
     <string name="sv_customize">Customize</string>
     <string name="sv_library_title">Your library</string>
-    <string name="sv_collections">Collections</string>
-    <string name="sv_artists">Artists</string>
-    <string name="sv_albums">Albums</string>
-    <string name="sv_genres">Genres</string>
-    <string name="sv_all">All</string>
     <string name="sv_see_all">See all</string>
-    <string name="sv_songs_count">%1$,d songs</string>
     <string name="sv_analysis_title">Sound analysis</string>
     <string name="sv_analysis_sub">Sonivell is listening to your library.</string>
     <string name="sv_analysis_done">analyzed</string>
-    <string name="sv_analysis_tracks">Songs heard by the model</string>
     <string name="sv_analysis_count">%1$,d of %2$,d songs analyzed</string>
-    <string name="sv_analysis_note">Smart already works and gets better as the analysis advances.</string>
-    <string name="sv_analysis_private">Nothing leaves your device.</string>
-    <string name="sv_profile_title">Your journey</string>
     <string name="sv_profile_sub">Your musical journey is unique.</string>
     <string name="sv_stat_songs">songs</string>
     <string name="sv_stat_artists">artists</string>
-    <string name="sv_stat_hours">this month</string>
     <string name="sv_row_profile">Your sound profile</string>
     <string name="sv_row_profile_hint">Statistics, history and your month in music</string>
-    <string name="sv_row_visual">Appearance</string>
-    <string name="sv_row_visual_hint">Style, mode and colors</string>
     <string name="sv_row_settings">Settings</string>
-    <string name="sv_tagline">Your story, in sound.</string>
-    <string name="sv_tagline_sub">What moves you, what calms you, what makes you come back.</string>
-    <string name="sv_why_title">Why it played</string>
-    <string name="label_collection">Collection</string>
     <string name="np_queue_by_sound">Queue by sound</string>
     <string name="np_smart">Smart</string>
     <string name="np_queue">Queue</string>
-    <string name="np_output">Audio output</string>
     <string name="timer_state_off">Off</string>
     <string name="why_line_smart">Played because it sounds like “%1$s”</string>
     <string name="why_details">See details</string>
-    <string name="action_playlist">Playlist</string>
     <string name="sv_flow_play">Play Flow</string>
     <string name="various_artists">Various artists</string>
     <string name="settings_group_general">General</string>
@@ -741,7 +602,7 @@
     <string name="settings_group_data">Data</string>
     <string name="sv_new_days">Last 30 days</string>
     <string name="lib_your_playlists">Your playlists</string>
-    <string name="tempo_h_min">%1$,d h %2$d min</string>
+    <string name="tempo_h_min">%1$,d h %2$02d min</string>
     <string name="playlist_drag_hint">Drag to change the order</string>
     <string name="kind_genre_label">Genre</string>
     <string name="kind_playlist_label">Playlist</string>

@@ -161,7 +161,7 @@ fun CollectionScreen(
             if (tracks.isEmpty() && emptyText != null) {
                 item(key = "empty") { Text(emptyText, largura.then(Lado).padding(top = 24.dp).fillMaxWidth(), color = c.apoio, style = Textos.corpo) }
             }
-            item(key = "folga") { Box(Modifier.height(12.dp)) }
+            item(key = "folga") { Box(Modifier.height(if (ordem != null && tracks.size > 1) 16.dp else 12.dp)) }
             itemsIndexed(keyed, key = { _, k -> k.first }) { index, (itemKey, track) ->
                 val latestIndex by rememberUpdatedState(index)
                 val isDragging = dragging == index

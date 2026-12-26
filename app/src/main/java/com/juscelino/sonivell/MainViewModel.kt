@@ -27,7 +27,6 @@ import com.juscelino.sonivell.data.Genre
 import com.juscelino.sonivell.data.M3u
 import com.juscelino.sonivell.data.Playlist
 import com.juscelino.sonivell.data.PlaylistStore
-import com.juscelino.sonivell.data.SavedSession
 import com.juscelino.sonivell.data.SessionStore
 import android.net.Uri
 import kotlinx.coroutines.delay

@@ -1,89 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
-    android:orientation="vertical"
-    android:padding="14dp">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_fundo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="18dp">
 
         <ImageView
             android:id="@+id/widget_cover"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:background="@drawable/widget_cover_bg"
-            android:clipToOutline="true"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_w_note" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="#FFF2F3F5"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <!-- O nome vai como imagem: o Android não deixa usar a fonte do app num texto de widget. -->
+            <ImageView
+                android:id="@+id/widget_nome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/widget_artist"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="#FF9BA1A9"
-                android:textSize="13sp" />
+                android:textColor="#FF0E1116"
+                android:textSize="14.5sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/widget_prev"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@null"
+                    android:contentDescription="@string/cd_previous"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_w_prev" />
+
+                <ImageButton
+                    android:id="@+id/widget_play"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/widget_play_bg"
+                    android:contentDescription="@string/cd_play"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_w_play" />
+
+                <ImageButton
+                    android:id="@+id/widget_next"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@null"
+                    android:contentDescription="@string/cd_next"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_w_next" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <ImageButton
-            android:id="@+id/widget_prev"
-            android:layout_width="56dp"
-            android:layout_height="48dp"
-            android:background="@null"
-            android:contentDescription="@string/cd_previous"
-            android:src="@drawable/ic_w_prev" />
-
-        <ImageButton
-            android:id="@+id/widget_play"
-            android:layout_width="64dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="18dp"
-            android:layout_marginEnd="18dp"
-            android:background="@drawable/widget_play_bg"
-            android:contentDescription="@string/cd_play"
-            android:src="@drawable/ic_w_play" />
-
-        <ImageButton
-            android:id="@+id/widget_next"
-            android:layout_width="56dp"
-            android:layout_height="48dp"
-            android:background="@null"
-            android:contentDescription="@string/cd_next"
-            android:src="@drawable/ic_w_next" />
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>

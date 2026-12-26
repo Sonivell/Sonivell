@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -75,7 +78,6 @@ import com.juscelino.sonivell.ui.components.LadrilhoIcone
 import com.juscelino.sonivell.ui.components.Linha
 import com.juscelino.sonivell.ui.components.LinhaLiga
 import com.juscelino.sonivell.ui.components.LinhaQueAbre
-import com.juscelino.sonivell.ui.components.OndaGrossa
 import com.juscelino.sonivell.ui.components.Segmentos
 import com.juscelino.sonivell.ui.components.TelaColuna
 import com.juscelino.sonivell.ui.components.TipoBotao
@@ -241,7 +243,7 @@ private fun ColumnScope.IndexPage(settings: AppSettings, smartAvailable: Boolean
         listOf(
             Atalho(icons.headphonesFilled, null, R.string.settings_playback, stringResource(R.string.sum_playback, speedLabel(settings.playbackSpeed))) { open(SettingsPage.Reproducao) },
             Atalho(
-                icons.nowPlayingFilled, null, R.string.settings_transitions,
+                icons.nowPlaying, null, R.string.settings_transitions,
                 when {
                     !settings.crossfade -> stringResource(R.string.sum_crossfade_off)
                     smartAvailable && settings.crossfadeSmart -> stringResource(R.string.sum_crossfade_smart, settings.crossfadeSeconds)
@@ -608,7 +610,7 @@ private fun OQueAprendeu(st: TasteModel.Status) {
             if (!st.trained) stringResource(R.string.taste_not_yet)
             else stringResource(
                 R.string.taste_trained, st.examples,
-                DateUtils.getRelativeTimeSpanString(st.trainedAtMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
+                DateUtils.getRelativeTimeSpanString(st.trainedAtMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString().replaceFirstChar { it.lowercase() },
             ) + if (st.profileOnly) " · " + stringResource(R.string.taste_profile_only) else "",
             color = Bloco.Tinta, style = Textos.sobreBloco,
         )
@@ -696,7 +698,8 @@ private fun ColumnScope.AboutPage(versionName: String, smartAvailable: Boolean, 
     BlocoCor(c.destaque, canto = Medidas.cantoDestaque) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(84.dp).clip(RoundedCornerShape(26.dp)).background(Bloco.Tinta), contentAlignment = Alignment.Center) {
-                OndaGrossa(Modifier.size(58.dp, 48.dp), voltas = 1, traco = 11.dp, cor = c.destaque)
+                // O ícone do app: o arquivo tem 108 dp e mostra os 72 do meio.
+                Image(painterResource(R.mipmap.ic_launcher_foreground), null, Modifier.requiredSize(126.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Titulo(stringResource(R.string.layout_sonivell), Titulos.saudacao, cor = Bloco.Tinta)

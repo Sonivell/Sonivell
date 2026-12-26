@@ -48,6 +48,7 @@ import com.juscelino.sonivell.ui.components.TipoBotao
 import com.juscelino.sonivell.ui.components.Titulo
 import com.juscelino.sonivell.ui.components.TituloSecao
 import com.juscelino.sonivell.ui.components.parte
+import com.juscelino.sonivell.ui.components.respiro
 import com.juscelino.sonivell.ui.sonivell.count
 import com.juscelino.sonivell.ui.theme.Bloco
 import com.juscelino.sonivell.ui.theme.LocalBlocos
@@ -125,6 +126,7 @@ fun OrganizeScreen(
             }
             val (nome, faixas) = grupos[mostrado]
             parte("lista-titulo", topo = 18.dp) { TituloSecao(stringResource(nome)) }
+            respiro("info")
             items(faixas.take(100), key = { "g$mostrado-${it.id}" }) { t ->
                 Linha(
                     t.title, t.folder.trimEnd('/').substringAfterLast('/').ifBlank { t.artist }, { actions.onPlay(t) }, Lado,

@@ -22,16 +22,13 @@ import com.google.common.util.concurrent.ListenableFuture
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
-import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
-import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -258,7 +255,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun publishWidget(player: Player) {
         val md = player.mediaMetadata
-        SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.artworkUri, player.isPlaying)
+        SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.albumTitle?.toString(), md.artworkUri, player.isPlaying)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -273,7 +270,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         session?.player?.let { p ->
             val md = p.mediaMetadata
-            SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.artworkUri, playing = false)
+            SonivellWidgets.publish(this, md.title?.toString(), md.artist?.toString(), md.albumTitle?.toString(), md.artworkUri, playing = false)
         }
         currentAudioSession = 0
         prefs.unregisterOnSharedPreferenceChangeListener(settingsListener)

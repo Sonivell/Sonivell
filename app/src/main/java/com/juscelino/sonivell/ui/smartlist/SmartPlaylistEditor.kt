@@ -206,7 +206,7 @@ private fun LinhaDeEscolha(nome: String, valor: String, onClick: () -> Unit) {
     val c = LocalBlocos.current
     Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(nome, Modifier.weight(1f), color = c.texto, style = Textos.nome)
-        Botao(valor, onClick, tipo = TipoBotao.Neutro, icone = SonivellTheme.icons.collapse, altura = 44.dp, estilo = Textos.botaoMenor, margem = 14.dp, fundoProprio = c.alto)
+        Botao(valor, onClick, tipo = TipoBotao.Neutro, icone = SonivellTheme.icons.openMenu, altura = 44.dp, estilo = Textos.botaoMenor, margem = 14.dp, fundoProprio = c.alto)
     }
 }
 
