@@ -28,7 +28,7 @@ Fiz para ouvir as minhas próprias músicas e deixei aberto porque pode servir p
 
 Existem duas, e elas podem ficar instaladas ao mesmo tempo.
 
-O **Sonivell LITE** tem o player completo e ocupa cerca de 2 MB. Na dúvida, comece por ele.
+O **Sonivell LITE** tem o player completo e ocupa cerca de 3 MB. Na dúvida, comece por ele.
 
 O **Sonivell** tem tudo isso e mais o aleatório SMART, que monta uma fila com músicas parecidas com a que você escolheu. A análise é feita no próprio celular e nada sai do aparelho. O APK é bem maior, porque leva junto os modelos de áudio.
 
