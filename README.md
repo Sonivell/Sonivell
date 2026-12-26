@@ -9,7 +9,15 @@ O Sonivell toca as músicas que você já tem guardadas no celular. Organiza por
 Fiz para ouvir as minhas próprias músicas e deixei aberto porque pode servir para as suas também.
 
 <p>
-  <img src="docs/readme/smart.png" width="50%" alt="Uma fila que combina. O SMART escuta como cada música soa e escolhe as próximas."><img src="docs/readme/para-voce.png" width="50%" alt="Redescubra o que é seu. Favoritas esquecidas, músicas pela metade e o que combina com a hora.">
+  <img src="docs/readme/smart.png" width="50%" alt="Uma fila que combina. O Smart escuta como cada música soa e escolhe as próximas."><img src="docs/readme/para-voce.png" width="50%" alt="Redescubra o que é seu. Favoritas esquecidas, músicas pela metade e o que combina com a hora.">
+</p>
+
+<p>
+  <img src="docs/readme/biblioteca.png" width="50%" alt="Tudo no lugar. Playlists, álbuns, artistas, gêneros e as pastas do celular."><img src="docs/readme/busca.png" width="50%" alt="Ache rápido. Entende erro de digitação e décadas, como anos 80.">
+</p>
+
+<p>
+  <img src="docs/readme/numeros.png" width="50%" alt="Seu mês em música. Quantas horas você ouviu e o que mais tocou."><img src="docs/readme/carro.png" width="50%" alt="Modo carro. Botões grandes, para usar de relance.">
 </p>
 
 <p>
