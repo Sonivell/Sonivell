@@ -69,6 +69,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -135,6 +136,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.juscelino.sonivell.system.Ringtones
 import com.juscelino.sonivell.ui.components.miniPlayerGestures
+import com.juscelino.sonivell.ui.components.AbaBloco
+import com.juscelino.sonivell.ui.components.BarraAbas
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.library.LibraryScreenEssencial
 import com.juscelino.sonivell.ui.library.LibraryScreenOndas
 import com.juscelino.sonivell.ui.nowplaying.NowPlayingActions
@@ -530,7 +535,8 @@ private fun MainContent(vm: MainViewModel) {
         tabs.map { it.route }.toSet() + Routes.COLLECTIONS +
             setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_ANALYSIS)
     }
-    val showChrome = route in chromeRoutes
+    // No visual novo o Flow ocupa a tela toda, sem a barra de baixo.
+    val showChrome = route in chromeRoutes && !(uiStyle.usesSonivellScreens && route == Routes.SV_FLOW)
     val tabRoutes = remember { tabs.map { it.route }.toSet() }
     var lastTab by rememberSaveable { mutableStateOf(Routes.HOME) }
     LaunchedEffect(route) { if (route != null && route in tabRoutes) lastTab = route }
@@ -550,6 +556,26 @@ private fun MainContent(vm: MainViewModel) {
         contentWindowInsets = WindowInsets.statusBars,
         bottomBar = {
             if (showChrome) {
+                // Em telas internas (coleção, Ajustes…) a aba de origem continua acesa.
+                val abaAtual = if (route in tabRoutes) route else lastTab
+                if (uiStyle.usesSonivellScreens) BarraDeBaixo(
+                    faixa = current?.let { t ->
+                        {
+                            Box(Modifier.miniPlayerGestures(onNext = { vm.player.next() }, onPrevious = { vm.player.previous() }, onOpen = { nav.navigate(Routes.PLAYER) })) {
+                                MiniPlayerSonivell(
+                                    track = t,
+                                    isPlaying = player.isPlaying,
+                                    progress = if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f,
+                                    onOpen = { nav.navigate(Routes.PLAYER) },
+                                    onTogglePlay = vm.player::togglePlay,
+                                    onNext = { vm.player.next() },
+                                )
+                            }
+                        }
+                    },
+                    abaAtual = abaAtual,
+                    onAbrir = goToTab,
+                ) else
                 Column(Modifier.glassBar(haze, BarFade.Top).windowInsetsPadding(WindowInsets.navigationBars)) {
                 // Dock: mini player e abas num bloco só (redesign), em todos os temas. Cada um desenha só
                 // o conteúdo; a superfície, a margem e a sombra são do dock.
@@ -590,22 +616,14 @@ private fun MainContent(vm: MainViewModel) {
                                 onOpen = { nav.navigate(Routes.PLAYER) },
                                 onTogglePlay = vm.player::togglePlay,
                             )
-                            UiStyle.SONIVELL -> MiniPlayerSonivell(
-                                track = t,
-                                isPlaying = player.isPlaying,
-                                progress = progress,
-                                onOpen = { nav.navigate(Routes.PLAYER) },
-                                onTogglePlay = vm.player::togglePlay,
-                            )
+                            UiStyle.SONIVELL -> Unit // barra própria, acima
                         }
                         }
                     }
-                    // Em telas internas (coleção, Ajustes…) a aba de origem continua acesa.
-                    val activeTab = if (route in tabRoutes) route else lastTab
                     when (uiStyle) {
-                        UiStyle.CONTRASTE -> BottomNav(activeTab, goToTab)
-                        UiStyle.CLASSICA -> BottomNavClassica(activeTab, goToTab)
-                        UiStyle.ONDAS, UiStyle.ESSENCIAL, UiStyle.SONIVELL -> BottomNavSonivell(activeTab, svTabs, goToTab)
+                        UiStyle.CONTRASTE -> BottomNav(abaAtual, goToTab)
+                        UiStyle.CLASSICA -> BottomNavClassica(abaAtual, goToTab)
+                        UiStyle.ONDAS, UiStyle.ESSENCIAL, UiStyle.SONIVELL -> BottomNavSonivell(abaAtual, svTabs, goToTab)
                     }
                 }
                 }
@@ -721,16 +739,10 @@ private fun MainContent(vm: MainViewModel) {
                                         contentPadding = listPadding,
                                         state = modeState,
                                         favoritesCount = favorites.size,
-                                        playlistCount = playlists.size,
                                         mixSeeds = forYou.mixSeeds,
                                         smartAvailable = SMART_EDITION,
                                         smartProgress = smartProgress,
                                         onOpenAuto = libraryActions.onOpenAuto,
-                                        // A Biblioteca é uma aba: o cartão escolhe o filtro e troca de aba.
-                                        onOpenLibrary = { t ->
-                                            svLibraryTab = t
-                                            goToTab(Routes.LIBRARY)
-                                        },
                                         onPlayMix = libraryActions.onPlayMix,
                                         onOpenFlow = { nav.navigate(Routes.SV_FLOW) },
                                         onOpenAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
@@ -797,6 +809,7 @@ private fun MainContent(vm: MainViewModel) {
                         onBack = { nav.popBackStack() },
                         onPlay = { tracks, index -> libraryActions.onPlay(tracks, index, res.getString(R.string.sv_flow_title)) },
                         onResume = libraryActions.onResume,
+                        onTrackMenu = libraryActions.onTrackMenu,
                         onCustomize = { nav.navigate(Routes.SETTINGS) },
                     )
                 }
@@ -1462,6 +1475,34 @@ private fun BottomNav(route: String?, onSelect: (String) -> Unit) {
 }
 
 /** Navegação do layout Clássica (1.0): aba ativa na cor de destaque. */
+/**
+ * Barra de baixo do visual novo: o mini player na cor da capa e as quatro abas direto no fundo, sem
+ * cartão, vidro ou sombra.
+ */
+@Composable
+private fun BarraDeBaixo(faixa: (@Composable () -> Unit)?, abaAtual: String?, onAbrir: (String) -> Unit) {
+    val icons = SonivellTheme.icons
+    val abas = listOf(
+        AbaBloco(Routes.HOME, stringResource(R.string.nav_home), icons.home, icons.homeActive),
+        // A lupa é sempre em traço.
+        AbaBloco(Routes.SEARCH, stringResource(R.string.nav_explore), icons.search, icons.search),
+        AbaBloco(Routes.LIBRARY, stringResource(R.string.nav_library), icons.books, icons.booksActive),
+        AbaBloco(Routes.PROFILE, stringResource(R.string.nav_profile), icons.profile, icons.profileActive),
+    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(LocalBlocos.current.fundo)
+            .windowInsetsPadding(WindowInsets.navigationBars),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(Modifier.widthIn(max = Medidas.larguraMaxima).padding(horizontal = 12.dp)) {
+            faixa?.let { Box(Modifier.padding(top = 8.dp)) { it() } }
+            BarraAbas(abaAtual, abas, onAbrir)
+        }
+    }
+}
+
 @Composable
 private fun BottomNavClassica(route: String?, onSelect: (String) -> Unit) {
     val c = SonivellTheme.colors

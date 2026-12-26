@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.sp
 import com.juscelino.sonivell.R
 import com.juscelino.sonivell.data.Track
 import com.juscelino.sonivell.ui.components.AlbumArt
-import com.juscelino.sonivell.ui.components.MiniPlayerOndas
 import com.juscelino.sonivell.ui.theme.LocalInDock
 import com.juscelino.sonivell.ui.theme.SonivellTheme
 import com.juscelino.sonivell.ui.theme.glassAccent
@@ -323,17 +322,4 @@ fun BottomNavSonivell(route: String?, tabs: List<SvTab>, onSelect: (String) -> U
             }
         }
     }
-}
-
-/** Mini player do tema: capa, título, artista e play; linha de 3 dp na base no lugar da onda. */
-@Composable
-fun MiniPlayerSonivell(
-    track: Track,
-    isPlaying: Boolean,
-    progress: Float,
-    onOpen: () -> Unit,
-    onTogglePlay: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    MiniPlayerOndas(track, isPlaying, progress, onOpen, onTogglePlay, modifier, wave = false)
 }
