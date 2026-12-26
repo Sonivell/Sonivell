@@ -180,8 +180,8 @@ object SonivellWidgets {
         if (lado >= CAPA_MINIMA) {
             val px = (lado * context.resources.displayMetrics.density).toInt()
             // Antes da primeira música, o ícone do app faz as vezes da capa.
-            val imagem = if (f.titulo == null) ContextCompat.getDrawable(context, R.mipmap.ic_launcher)?.toBitmap(px, px)?.apply { density = context.resources.displayMetrics.densityDpi }
-            else arredondar(context, capa ?: capaGeradaEmImagem(album, f.artista.orEmpty(), px), px, canto)
+            val arte = if (f.titulo == null) ContextCompat.getDrawable(context, R.mipmap.ic_launcher)?.toBitmap(px, px) else capa
+            val imagem = arredondar(context, arte ?: capaGeradaEmImagem(album, f.artista.orEmpty(), px), px, canto)
             setImageViewBitmap(R.id.widget_cover, imagem)
             setViewVisibility(R.id.widget_cover, View.VISIBLE)
         } else {
