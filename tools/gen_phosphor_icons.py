@@ -14,12 +14,13 @@ import re
 import sys
 
 NAMES = """
-arrow-left x check plus minus magnifying-glass gear-six dots-three-vertical dots-three caret-down caret-right
-play pause skip-back skip-forward shuffle sparkle repeat repeat-once heart queue rows-plus-top list-plus minus-circle
-dots-six-vertical vinyl-record user guitar folder folder-open share-network pencil-simple trash export moon timer x-circle
-music-note microphone-stage equalizer device-mobile speaker-high speaker-low arrows-down-up house music-notes squares-four
-list user-circle trend-up trend-down star-four clock star image image-broken bell-ringing prohibit user-minus
-sliders-horizontal floppy-disk palette car play-circle arrows-left-right chart-line-up cloud-arrow-up info
+arrow-left x check plus minus magnifying-glass dots-three-vertical dots-three caret-down caret-right
+play pause skip-back skip-forward shuffle sparkle repeat repeat-once heart queue minus-circle
+dots-six-vertical user guitar folder folder-open share-network pencil-simple trash export moon timer x-circle
+music-note microphone-stage equalizer device-mobile speaker-high speaker-low house music-notes squares-four
+list user-circle trend-up trend-down star-four clock star image image-broken prohibit user-minus
+books sliders disc calendar lock gear sliders-horizontal floppy-disk palette car info quotes
+tag question headphones stack arrows-clockwise check-circle download-simple waveform playlist clock-counter-clockwise bell
 """.split()
 
 WEIGHTS = ["light", "regular", "bold", "fill"]

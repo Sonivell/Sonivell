@@ -18,11 +18,12 @@ import sys
 NAMES = """
 arrow_left dismiss checkmark add subtract search settings more_vertical more_horizontal chevron_down chevron_right
 play pause previous next arrow_shuffle sparkle arrow_repeat_all arrow_repeat_1 heart text_bullet_list_ltr
-arrow_enter_up text_bullet_list_add subtract_circle re_order_dots_vertical record person guitar folder folder_open
+text_bullet_list_add subtract_circle re_order_dots_vertical record person guitar folder folder_open
 share edit delete arrow_export_ltr weather_moon timer timer_off music_note_1 mic data_bar_vertical phone speaker_2
-speaker_1 arrow_sort home music_note_2 grid list person_circle arrow_trending arrow_trending_down star_emphasis
+speaker_1 home music_note_2 grid list person_circle arrow_trending arrow_trending_down star_emphasis
 clock star image image_off alert_on prohibited person_prohibited options save color vehicle_car play_circle
-arrow_swap data_trending cloud_arrow_up info
+library arrow_swap cloud_arrow_up info text_quote
+tag question_circle lock_closed calendar_ltr headphones layer arrow_sync checkmark_circle arrow_download history
 """.split()
 
 VARIANTS = ["regular", "filled"]

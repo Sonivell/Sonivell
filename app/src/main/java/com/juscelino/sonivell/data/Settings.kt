@@ -34,15 +34,11 @@ enum class UiStyle {
  * no Essencial, o estilo limpo.
  */
 val UiStyle.iconStyle: IconStyle
-    get() = if (this == UiStyle.ESSENCIAL) IconStyle.FINO else IconStyle.TRACO
+    get() = IconStyle.TRACO
 
 /** Ícones em uso: o Fluent, quando ligado em Aparência, ou o peso do Phosphor do layout. */
 val AppSettings.appliedIconStyle: IconStyle
     get() = if (fluentIcons) IconStyle.FLUENT else uiStyle.iconStyle
-
-/** Temas que usam as telas do Sonivell (Para você, Biblioteca pelos cartões, Perfil, Flow…). */
-val UiStyle.usesSonivellScreens: Boolean
-    get() = this == UiStyle.SONIVELL
 
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.AUTO,
@@ -93,10 +89,8 @@ data class AppSettings(
     val publishPlaylists: Boolean = false,
     /** Barras animadas sobre a capa no player (pede a permissão de microfone do Android). */
     val visualizer: Boolean = false,
-    /** Fundo das telas com as cores da capa que está tocando, desfocada e sob um véu no tom do tema. */
-    val artBackdrop: Boolean = true,
-    /** Troca todo o vidro (fundo da capa, desfoque e cartões translúcidos) por superfícies sólidas. */
-    val reduceTransparency: Boolean = false,
+    /** O fundo das telas puxa para a cor da capa que está tocando. */
+    val artBackdrop: Boolean = false,
     /** Trocar os ícones do Phosphor pelos do Fluent UI (Microsoft), em qualquer layout. */
     val fluentIcons: Boolean = false,
 )
@@ -146,7 +140,6 @@ class SettingsStore(private val prefs: SharedPreferences) {
             .putBoolean(KEY_PUBLISH_PLAYLISTS, next.publishPlaylists)
             .putBoolean(KEY_VISUALIZER, next.visualizer)
             .putBoolean(KEY_ART_BACKDROP, next.artBackdrop)
-            .putBoolean(KEY_REDUCE_TRANSPARENCY, next.reduceTransparency)
             .putBoolean(KEY_FLUENT_ICONS, next.fluentIcons)
             .apply()
     }
@@ -182,8 +175,7 @@ class SettingsStore(private val prefs: SharedPreferences) {
         ignoredFolders = prefs.getStringSet(KEY_IGNORED_FOLDERS, null)?.toSet().orEmpty(),
         publishPlaylists = prefs.getBoolean(KEY_PUBLISH_PLAYLISTS, false),
         visualizer = prefs.getBoolean(KEY_VISUALIZER, false),
-        artBackdrop = prefs.getBoolean(KEY_ART_BACKDROP, true),
-        reduceTransparency = prefs.getBoolean(KEY_REDUCE_TRANSPARENCY, false),
+        artBackdrop = prefs.getBoolean(KEY_ART_BACKDROP, false),
         fluentIcons = prefs.getBoolean(KEY_FLUENT_ICONS, false),
     )
 
@@ -214,8 +206,8 @@ class SettingsStore(private val prefs: SharedPreferences) {
         const val KEY_IGNORED_FOLDERS = "ignored_folders"
         const val KEY_PUBLISH_PLAYLISTS = "publish_playlists"
         const val KEY_VISUALIZER = "visualizer"
-        const val KEY_ART_BACKDROP = "art_backdrop"
-        const val KEY_REDUCE_TRANSPARENCY = "reduce_transparency"
+        // Chave nova: na 1.5 "art_backdrop" era a capa desfocada, que vinha ligada.
+        const val KEY_ART_BACKDROP = "fundo_da_capa"
         const val KEY_FLUENT_ICONS = "fluent_icons"
         /** Escrita pelo MainViewModel: a fila atual é do SMART. */
         const val KEY_SMART_MODE = "smart_mode"

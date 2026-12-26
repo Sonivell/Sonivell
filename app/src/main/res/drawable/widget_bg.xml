@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Branco: a cor vem da capa da música, por setColorFilter. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF0F1012" />
-    <corners android:radius="28dp" />
+    <solid android:color="#FFFFFFFF" />
+    <corners android:radius="36dp" />
 </shape>

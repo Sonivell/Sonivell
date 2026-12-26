@@ -3,10 +3,10 @@
 ## O que já funciona
 
 - **Biblioteca** lida direto do MediaStore (sem banco próprio): músicas, álbuns, artistas e pastas, com busca e ordenação.
-- **Tocando agora** fiel ao mockup: capa grande, barra de progresso com arrasto, aleatório, repetir (todas/uma), curtidas e selo do formato do arquivo (FLAC, MP3…).
+- **Tocando agora** com capa grande, onda de progresso com arrasto, aleatório, repetir (todas/uma), curtidas e selo do formato do arquivo (FLAC, MP3…).
 - **Fila**: faixa atual, "a seguir" com reordenação por arrasto, limpar e embaralhar.
 - **Reprodução em segundo plano** com Media3 (ExoPlayer + MediaSession): notificação, tela de bloqueio, fones Bluetooth e pausa ao desconectar o fone.
-- Capas geométricas geradas quando a música não tem arte.
+- Capas geradas (onda, mar, barras, disco e serra) quando a música não tem arte.
 
 ## Duas edições
 
@@ -32,8 +32,11 @@ As duas edições podem ficar instaladas ao mesmo tempo.
 - Sessão salva: a fila e a posição voltam como estavam.
 - Temporizador, controle de volume, equalizador com predefinições e reforço de graves.
 - Tema claro, escuro ou automático; oito cores de destaque, incluindo verde #1DB954.
-- Cinco estilos com a mesma estrutura (abas Para você · Explorar · Biblioteca · Perfil, mesmo player e mesmos nomes) e assinatura visual própria: Sonivell (expressivo), Ondas (a onda em todo progresso e o porquê de cada escolha do Smart), Essencial (limpo, capas grandes), Contraste (player tingido pela capa) e Clássico (sóbrio). O peso dos ícones vem de cada estilo.
-- Player igual em todos os estilos: embaralhar · anterior · play · próxima · repetir, Smart como interruptor ("Fila pelo som"), tempo restante e rodapé Este telefone · Letra · Fila; "Por que tocou" e o temporizador ficam no menu de opções.
+- Cinco estilos com as mesmas telas, feitas de blocos de cor, letras grandes e a onda. Muda a cor de base: Sonivell (tinta), Ondas (verde), Essencial (cinza), Contraste (vinho) e Clássico (grafite), no claro e no escuro.
+- Player na cor da capa: a onda é a barra de progresso, com embaralhar · anterior · tocar · próxima · repetir. "Por que tocou" e o temporizador ficam no menu de opções.
+- "Fundo com a capa" (Aparência): o fundo das telas puxa para a cor da música que está tocando.
+- Widgets na cor da capa: o player largo e o compacto.
+- Atualização pelo próprio app, em Ajustes → Sobre: busca a última versão no GitHub só quando você toca no botão. É a única hora em que o Sonivell usa a internet.
 - Estatísticas de audição por período, com exportação do histórico em CSV.
 - Letras: embutidas no arquivo ou em .lrc (pasta escolhida por você), sincronizadas, com toque para pular e ajuste de sincronia.
 - Normalização de volume pelo ReplayGain das tags.
@@ -44,4 +47,4 @@ As duas edições podem ficar instaladas ao mesmo tempo.
 
 ## Ainda por vir
 
-Widgets e Android Auto.
+Android Auto.
