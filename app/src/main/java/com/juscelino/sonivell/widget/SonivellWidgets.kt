@@ -22,7 +22,9 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
@@ -144,8 +146,15 @@ object SonivellWidgets {
             setImageViewBitmap(R.id.widget_nome, nomeEmImagem(context, nome, largura - 36 - (if (lado >= CAPA_MINIMA) lado + 16 else 0)))
             setContentDescription(R.id.widget_nome, nome)
             setTextViewText(R.id.widget_artist, if (f.titulo == null) context.getString(R.string.widget_idle_sub) else f.artista.orEmpty())
-            // Baixo demais para tudo: o artista sai primeiro.
-            setViewVisibility(R.id.widget_artist, if (altura < 150) View.GONE else View.VISIBLE)
+            // Baixo demais para tudo: o artista sai e as folgas encolhem, para os botões não serem cortados.
+            val baixo = altura < 150
+            val dp = context.resources.displayMetrics.density
+            val lados = (18 * dp).toInt()
+            val folga = ((if (baixo) 6 else 18) * dp).toInt()
+            setViewVisibility(R.id.widget_artist, if (baixo) View.GONE else View.VISIBLE)
+            setViewPadding(R.id.widget_conteudo, lados, folga, lados, folga)
+            setViewPadding(R.id.widget_botoes, 0, ((if (baixo) 2 else 12) * dp).toInt(), 0, 0)
+            setViewPadding(R.id.widget_coluna, if (lado >= CAPA_MINIMA) (16 * dp).toInt() else 0, 0, 0, 0)
             setOnClickPendingIntent(R.id.widget_next, action(context, WidgetActionReceiver.ACTION_NEXT, 2))
             setOnClickPendingIntent(R.id.widget_prev, action(context, WidgetActionReceiver.ACTION_PREVIOUS, 3))
         }
@@ -170,7 +179,10 @@ object SonivellWidgets {
         setInt(R.id.widget_fundo, "setColorFilter", cor.toArgb())
         if (lado >= CAPA_MINIMA) {
             val px = (lado * context.resources.displayMetrics.density).toInt()
-            setImageViewBitmap(R.id.widget_cover, arredondar(context, capa ?: capaGeradaEmImagem(album, f.artista.orEmpty(), px), px, canto))
+            // Antes da primeira música, o ícone do app faz as vezes da capa.
+            val imagem = if (f.titulo == null) ContextCompat.getDrawable(context, R.mipmap.ic_launcher)?.toBitmap(px, px)?.apply { density = context.resources.displayMetrics.densityDpi }
+            else arredondar(context, capa ?: capaGeradaEmImagem(album, f.artista.orEmpty(), px), px, canto)
+            setImageViewBitmap(R.id.widget_cover, imagem)
             setViewVisibility(R.id.widget_cover, View.VISIBLE)
         } else {
             setViewVisibility(R.id.widget_cover, View.GONE)

@@ -14,8 +14,8 @@ import com.juscelino.sonivell.ui.components.BlocoCor
 import com.juscelino.sonivell.ui.components.Cabecalho
 import com.juscelino.sonivell.ui.components.LadrilhoIcone
 import com.juscelino.sonivell.ui.components.Linha
+import com.juscelino.sonivell.ui.components.NumeroGigante
 import com.juscelino.sonivell.ui.components.TelaColuna
-import com.juscelino.sonivell.ui.components.Titulo
 import com.juscelino.sonivell.ui.theme.Bloco
 import com.juscelino.sonivell.ui.theme.LocalBlocos
 import com.juscelino.sonivell.ui.theme.Medidas
@@ -31,7 +31,7 @@ fun SvAnalysisScreen(progress: SmartProgress, contentPadding: PaddingValues, onB
     TelaColuna(contentPadding, espaco = 20.dp) {
         Cabecalho(stringResource(R.string.sv_analysis_title), onBack, apoio = stringResource(R.string.sv_analysis_sub))
         BlocoCor(Bloco.Lilas, canto = Medidas.cantoDestaque) {
-            Titulo("${(fracao * 100).toInt()}%", Titulos.numeroGigante, cor = Bloco.Tinta, maxLinhas = 1)
+            NumeroGigante("${(fracao * 100).toInt()}%", Titulos.numeroGigante)
             Text(stringResource(R.string.sv_analysis_done), color = Bloco.Tinta, style = Textos.nomeDaFila)
             BarrasDaAnalise(fracao)
             Text(stringResource(R.string.sv_analysis_count, progress.analysed, progress.total), color = Bloco.Tinta, style = Textos.botao)

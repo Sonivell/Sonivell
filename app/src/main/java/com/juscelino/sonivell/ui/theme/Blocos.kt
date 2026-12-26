@@ -202,8 +202,8 @@ object Titulos {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
-    val cartaz = t(190, 0.79f)
-    val numeroGigante = t(104)
+    val cartaz = t(190, 0.79f).copy(letterSpacing = (-0.05).em)
+    val numeroGigante = t(104).copy(letterSpacing = (-0.05).em)
     val unidade = t(60)
     val capa = t(54)
     val abertura = t(46)

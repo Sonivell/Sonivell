@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -49,6 +50,20 @@ import com.juscelino.sonivell.ui.theme.Titulos
 @Composable
 fun Titulo(texto: String, estilo: TextStyle, modifier: Modifier = Modifier, cor: Color = LocalBlocos.current.texto, maxLinhas: Int = 3) {
     Text(texto, modifier.semantics { heading() }, color = cor, style = estilo, maxLines = maxLinhas, overflow = TextOverflow.Ellipsis)
+}
+
+/** Número de cartaz: ocupa só a altura de linha do [estilo], sem a folga que a fonte reserva em volta. */
+@Composable
+fun NumeroGigante(texto: String, estilo: TextStyle, cor: Color = Bloco.Tinta) {
+    Text(
+        texto,
+        Modifier.semantics { heading() }.layout { medivel, limites ->
+            val p = medivel.measure(limites)
+            val altura = estilo.lineHeight.roundToPx()
+            layout(p.width, altura) { p.place(0, (altura - p.height) / 2) }
+        },
+        color = cor, style = estilo, maxLines = 1, softWrap = false,
+    )
 }
 
 /** Bloco de cor cheia. Texto e ícone em cima dele são sempre [Bloco.Tinta]. */

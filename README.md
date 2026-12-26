@@ -33,8 +33,9 @@ Por enquanto, a edição SMART é só para uso pessoal. Ela usa os modelos do [L
 - Busca que entende erro de digitação e décadas, como "anos 80".
 - Encontra músicas repetidas e músicas sem informação.
 - Mostra o que você mais ouviu em cada período.
+- Widgets na cor da capa e atualização pelo próprio app, quando você pede.
 
-A [lista completa](docs/RECURSOS.md) tem o resto. Widgets e Android Auto ainda vão chegar.
+A [lista completa](docs/RECURSOS.md) tem o resto. O Android Auto ainda vai chegar.
 
 ## Participe
 
@@ -50,6 +51,7 @@ Uso IA para escrever o código do Sonivell. Eu decido o que ele faz, testo e esc
 
 - Motor SMART e modelos: [LatentJam](https://github.com/Nikita-sud/latentjam), Apache License 2.0 (veja `NOTICE`). Os próprios autores avisam que parte dos pesos dos modelos ainda não passou pela revisão de direitos dos dados de treino; por isso a edição SMART é, por enquanto, só para uso pessoal.
 - Fonte [Manrope](https://github.com/googlefonts/manrope), licença SIL Open Font License 1.1.
+- Fonte dos títulos: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), licença SIL Open Font License 1.1.
 - Ícones do app (Android): [Phosphor](https://phosphoricons.com), licença MIT (veja `LICENSE-Phosphor.txt`).
 - Ícones opcionais (Android, Aparência → Estilo dos ícones): [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons), licença MIT (veja `LICENSE-Fluent.txt`).
 
