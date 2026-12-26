@@ -114,63 +114,6 @@ fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-@Composable
-@OptIn(ExperimentalFoundationApi::class)
-fun TrackRow(
-    track: Track,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
-    /** Abre o menu da faixa (botão ⋮ e toque longo). */
-    onMore: (() -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-) {
-    val c = SonivellTheme.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 60.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .combinedClickable(onClick = onClick, onLongClick = onMore)
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        AlbumArt(track, Modifier.size(48.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                track.title,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (highlighted) c.accent else c.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                track.artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (trailing != null) trailing() else Text(
-            formatDuration(track.durationMs),
-            style = MaterialTheme.typography.labelMedium,
-            color = c.textSecondary,
-        )
-        if (onMore != null) {
-            IconBtn(
-                SonivellTheme.icons.more,
-                stringResource(R.string.cd_track_options, track.title),
-                onMore,
-                tint = c.textSecondary,
-                iconSize = 20.dp,
-                size = 40.dp,
-            )
-        }
-    }
-}
-
 /**
  * Mini player 2.0: capa, título, curtir e play, com uma linha de progresso fina na base
  * do cartão. Fica acima da barra de navegação em todas as telas principais.

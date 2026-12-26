@@ -1,38 +1,29 @@
 package com.juscelino.sonivell.ui.smartlist
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.R
@@ -41,12 +32,29 @@ import com.juscelino.sonivell.data.RuleOp
 import com.juscelino.sonivell.data.SmartPlaylist
 import com.juscelino.sonivell.data.SmartRule
 import com.juscelino.sonivell.data.SmartSort
-import com.juscelino.sonivell.ui.components.Chip
-import com.juscelino.sonivell.ui.components.IconBtn
-import com.juscelino.sonivell.ui.components.SectionLabel
-import com.juscelino.sonivell.ui.theme.screenBackground
+import com.juscelino.sonivell.ui.components.BlocoCor
+import com.juscelino.sonivell.ui.components.Botao
+import com.juscelino.sonivell.ui.components.BotaoIcone
+import com.juscelino.sonivell.ui.components.Cabecalho
+import com.juscelino.sonivell.ui.components.Campo
+import com.juscelino.sonivell.ui.components.Cartao
+import com.juscelino.sonivell.ui.components.CartaoDeLinhas
+import com.juscelino.sonivell.ui.components.Etiqueta
+import com.juscelino.sonivell.ui.components.Filtro
+import com.juscelino.sonivell.ui.components.Folha
+import com.juscelino.sonivell.ui.components.LinhaMarcada
+import com.juscelino.sonivell.ui.components.Segmentos
+import com.juscelino.sonivell.ui.components.TelaColuna
+import com.juscelino.sonivell.ui.components.TipoBotao
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.components.TituloSecao
+import com.juscelino.sonivell.ui.components.peca
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.theme.SonivellTheme
-import com.juscelino.sonivell.ui.theme.cardSurface
+import com.juscelino.sonivell.ui.theme.Textos
+import com.juscelino.sonivell.ui.theme.Titulos
 
 private enum class Kind { Text, Number, Bool }
 
@@ -105,158 +113,171 @@ data class SmartEditorActions(
     val preview: (SmartPlaylist) -> Int,
 )
 
+/** Que folha está aberta no editor. */
+private enum class Aberta { Nenhuma, Ordem, Limite }
+
 @Composable
 fun SmartPlaylistEditor(initial: SmartPlaylist, contentPadding: PaddingValues, actions: SmartEditorActions) {
-    val c = SonivellTheme.colors
+    val c = LocalBlocos.current
+    val icons = SonivellTheme.icons
     var draft by remember(initial.id) { mutableStateOf(initial) }
-    val count = actions.preview(draft)
+    var aberta by remember { mutableStateOf(Aberta.Nenhuma) }
+    // Índice da regra que está sendo editada; -1 = nenhuma.
+    var regra by remember { mutableIntStateOf(-1) }
+    // Quantas combinam sem o limite e com ele: a diferença entra na frase do bloco.
+    val combinam = actions.preview(draft.copy(limitCount = 0, limitMinutes = 0))
+    val fica = actions.preview(draft)
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .screenBackground()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, top = contentPadding.calculateTopPadding() + 8.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBtn(SonivellTheme.icons.back, stringResource(R.string.cd_back), actions.onBack, background = c.surface)
-            Text(
-                stringResource(if (initial.id > 0) R.string.edit_smart_playlist else R.string.new_smart_playlist),
-                style = MaterialTheme.typography.titleLarge,
-                color = c.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            actions.onDelete?.let { IconBtn(SonivellTheme.icons.delete, stringResource(R.string.delete), it, background = c.surface) }
+    TelaColuna(contentPadding) {
+        Cabecalho(stringResource(if (initial.id > 0) R.string.edit_smart_playlist else R.string.new_smart_playlist), actions.onBack, estilo = Titulos.bloco) {
+            actions.onDelete?.let { BotaoIcone(icons.delete, stringResource(R.string.delete), it, tinta = c.perigo) }
         }
+        Campo(draft.name, { draft = draft.copy(name = it) }, stringResource(R.string.name))
 
-        OutlinedTextField(
-            value = draft.name,
-            onValueChange = { draft = draft.copy(name = it) },
-            label = { Text(stringResource(R.string.name)) },
-            singleLine = true,
-            colors = fieldColors(),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        SectionLabel(stringResource(R.string.rules))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.match_all), selected = draft.matchAll) { draft = draft.copy(matchAll = true) }
-            Chip(stringResource(R.string.match_any), selected = !draft.matchAll) { draft = draft.copy(matchAll = false) }
+        TituloSecao(stringResource(R.string.rules))
+        Segmentos(listOf(stringResource(R.string.match_all), stringResource(R.string.match_any)), if (draft.matchAll) 0 else 1, { draft = draft.copy(matchAll = it == 0) })
+        if (draft.rules.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            draft.rules.forEachIndexed { i, r ->
+                CartaoDaRegra(r, { regra = i }) { draft = draft.copy(rules = draft.rules.toMutableList().also { it.removeAt(i) }) }
+            }
         }
-        draft.rules.forEachIndexed { index, rule ->
-            RuleEditor(
-                rule = rule,
-                onChange = { new -> draft = draft.copy(rules = draft.rules.toMutableList().also { it[index] = new }) },
-                onRemove = { draft = draft.copy(rules = draft.rules.toMutableList().also { it.removeAt(index) }) },
-            )
-        }
-        Chip("+ " + stringResource(R.string.add_rule), selected = true) {
+        Botao(stringResource(R.string.add_rule), {
             draft = draft.copy(rules = draft.rules + defaultRule(RuleField.Genero))
-        }
+            regra = draft.rules.lastIndex
+        }, Modifier.fillMaxWidth(), TipoBotao.Neutro, icons.add)
 
-        SectionLabel(stringResource(R.string.order))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmartSort.entries.forEach { s ->
-                Chip(stringResource(sortLabels.getValue(s)), selected = draft.sort == s) { draft = draft.copy(sort = s) }
-            }
-        }
-
-        SectionLabel(stringResource(R.string.limit))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NumberField(stringResource(R.string.limit_songs), draft.limitCount, Modifier.weight(1f)) { draft = draft.copy(limitCount = it) }
-            NumberField(stringResource(R.string.limit_minutes), draft.limitMinutes, Modifier.weight(1f)) { draft = draft.copy(limitMinutes = it) }
-        }
-        Text(stringResource(R.string.limit_hint), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-
-        Text(
-            pluralStringResource(R.plurals.songs_count, count, count),
-            style = MaterialTheme.typography.titleMedium,
-            color = c.accent,
+        TituloSecao(stringResource(R.string.order_and_limit))
+        CartaoDeLinhas(
+            listOf(
+                peca { LinhaDeEscolha(stringResource(R.string.order), stringResource(sortLabels.getValue(draft.sort))) { aberta = Aberta.Ordem } },
+                peca { LinhaDeEscolha(stringResource(R.string.limit), textoDoLimite(draft)) { aberta = Aberta.Limite } },
+            ),
         )
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(if (draft.name.isNotBlank()) c.accent else c.surfaceHigh)
-                .clickable(enabled = draft.name.isNotBlank(), role = Role.Button) {
-                    actions.onSave(draft.copy(name = draft.name.trim()))
-                }
-                .padding(vertical = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(stringResource(R.string.save), style = MaterialTheme.typography.labelLarge, color = if (draft.name.isNotBlank()) c.onAccent else c.textSecondary)
-        }
-    }
-}
 
-@Composable
-private fun RuleEditor(rule: SmartRule, onChange: (SmartRule) -> Unit, onRemove: () -> Unit) {
-    val c = SonivellTheme.colors
-    var fieldMenu by remember { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxWidth().cardSurface(RoundedCornerShape(16.dp)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                Chip(stringResource(fieldLabels.getValue(rule.field)) + "  ▾", selected = false) { fieldMenu = true }
-                DropdownMenu(expanded = fieldMenu, onDismissRequest = { fieldMenu = false }) {
-                    RuleField.entries.forEach { f ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(fieldLabels.getValue(f))) },
-                            onClick = { fieldMenu = false; if (f != rule.field) onChange(defaultRule(f)) },
-                        )
-                    }
-                }
-            }
-            IconBtn(SonivellTheme.icons.close, stringResource(R.string.remove_rule), onRemove, tint = c.textSecondary, iconSize = 18.dp)
-        }
-        val ops = when (rule.field.kind()) {
-            Kind.Text -> listOf(RuleOp.Contem, RuleOp.NaoContem, RuleOp.Igual)
-            Kind.Number -> listOf(RuleOp.AoMenos, RuleOp.NoMaximo, RuleOp.Entre, RuleOp.Igual)
-            Kind.Bool -> listOf(RuleOp.Sim, RuleOp.Nao)
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ops.forEach { op -> Chip(stringResource(opLabels.getValue(op)), selected = rule.op == op) { onChange(rule.copy(op = op)) } }
-        }
-        when (rule.field.kind()) {
-            Kind.Text -> OutlinedTextField(
-                value = rule.text,
-                onValueChange = { onChange(rule.copy(text = it)) },
-                singleLine = true,
-                colors = fieldColors(),
-                modifier = Modifier.fillMaxWidth(),
+        BlocoCor(Bloco.Lilas, canto = Medidas.cantoCartao, espaco = 4.dp) {
+            Titulo(pluralStringResource(R.plurals.songs_count, combinam, combinam), Titulos.folha, cor = Bloco.Tinta)
+            Text(
+                if (fica < combinam) pluralStringResource(R.plurals.smart_match_limited, fica, fica) else stringResource(R.string.smart_match_all),
+                color = Bloco.Tinta, style = Textos.sobreBloco,
             )
-            Kind.Number -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NumberField("", rule.a, Modifier.width(120.dp)) { onChange(rule.copy(a = it)) }
-                if (rule.op == RuleOp.Entre) NumberField("", rule.b, Modifier.width(120.dp)) { onChange(rule.copy(b = it)) }
+        }
+        Botao(
+            stringResource(R.string.save), { actions.onSave(draft.copy(name = draft.name.trim())) }, Modifier.fillMaxWidth(),
+            altura = 60.dp, ativo = draft.name.isNotBlank(),
+        )
+    }
+
+    when (aberta) {
+        Aberta.Ordem -> Folha({ aberta = Aberta.Nenhuma }) {
+            Titulo(stringResource(R.string.order), Titulos.folha)
+            Column {
+                SmartSort.entries.forEach { s ->
+                    LinhaMarcada(stringResource(sortLabels.getValue(s)), draft.sort == s) { aberta = Aberta.Nenhuma; draft = draft.copy(sort = s) }
+                }
             }
-            Kind.Bool -> Unit
+        }
+        Aberta.Limite -> Folha({ aberta = Aberta.Nenhuma }) {
+            Titulo(stringResource(R.string.limit), Titulos.folha)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CampoNumero(stringResource(R.string.limit_songs), draft.limitCount, Modifier.weight(1f)) { draft = draft.copy(limitCount = it) }
+                CampoNumero(stringResource(R.string.limit_minutes), draft.limitMinutes, Modifier.weight(1f)) { draft = draft.copy(limitMinutes = it) }
+            }
+            Text(stringResource(R.string.limit_hint), color = c.apoio, style = Textos.apoioMaior)
+            Botao(stringResource(R.string.done), { aberta = Aberta.Nenhuma }, Modifier.fillMaxWidth())
+        }
+        Aberta.Nenhuma -> Unit
+    }
+    draft.rules.getOrNull(regra)?.let { r ->
+        Folha({ regra = -1 }) {
+            EditorDaRegra(r) { nova -> draft = draft.copy(rules = draft.rules.toMutableList().also { it[regra] = nova }) }
+            Botao(stringResource(R.string.done), { regra = -1 }, Modifier.fillMaxWidth())
         }
     }
 }
 
 @Composable
-private fun NumberField(label: String, value: Int, modifier: Modifier, onChange: (Int) -> Unit) {
-    OutlinedTextField(
-        value = if (value == 0) "" else value.toString(),
-        onValueChange = { raw -> onChange(raw.filter(Char::isDigit).take(6).toIntOrNull() ?: 0) },
-        label = { if (label.isNotEmpty()) Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        colors = fieldColors(),
-        modifier = modifier,
-    )
+private fun textoDoLimite(p: SmartPlaylist): String = listOfNotNull(
+    p.limitCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.songs_count, it, it) },
+    p.limitMinutes.takeIf { it > 0 }?.let { stringResource(R.string.browse_minutes, it) },
+).joinToString(" · ").ifEmpty { stringResource(R.string.limit_none) }
+
+@Composable
+private fun LinhaDeEscolha(nome: String, valor: String, onClick: () -> Unit) {
+    val c = LocalBlocos.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(nome, Modifier.weight(1f), color = c.texto, style = Textos.nome)
+        Botao(valor, onClick, tipo = TipoBotao.Neutro, icone = SonivellTheme.icons.collapse, altura = 44.dp, estilo = Textos.botaoMenor, margem = 14.dp, fundoProprio = c.alto)
+    }
+}
+
+/** A regra como frase curta: o campo em cima, a condição numa etiqueta e o valor grande. Tocar edita. */
+@Composable
+private fun CartaoDaRegra(rule: SmartRule, onEditar: () -> Unit, onTirar: () -> Unit) {
+    val c = LocalBlocos.current
+    Cartao {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).clickable(role = Role.Button, onClick = onEditar).padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(fieldLabels.getValue(rule.field)), color = c.apoio, style = Textos.apoioForte)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val sim = rule.field.kind() == Kind.Bool
+                    Etiqueta(stringResource(if (sim) R.string.op_equals else opLabels.getValue(rule.op)), if (c.escuro) Bloco.Gelo else c.alto)
+                    Titulo(valorDaRegra(rule), Titulos.secao, maxLinhas = 2)
+                }
+            }
+            BotaoIcone(SonivellTheme.icons.close, stringResource(R.string.remove_rule), onTirar, fundo = Color.Transparent, tinta = c.apoio)
+        }
+    }
 }
 
 @Composable
-private fun fieldColors() = SonivellTheme.colors.let { c ->
-    OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = c.accent,
-        cursorColor = c.accent,
-        focusedLabelColor = c.accent,
-        focusedTextColor = c.textPrimary,
-        unfocusedTextColor = c.textPrimary,
+private fun valorDaRegra(r: SmartRule): String = when (r.field.kind()) {
+    Kind.Text -> r.text.ifBlank { "…" }
+    Kind.Number -> if (r.op == RuleOp.Entre) "${r.a}–${r.b}" else "${r.a}"
+    Kind.Bool -> stringResource(opLabels.getValue(r.op))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EditorDaRegra(rule: SmartRule, onChange: (SmartRule) -> Unit) {
+    var escolhendo by remember { mutableStateOf(false) }
+    val c = LocalBlocos.current
+    if (escolhendo) {
+        Column {
+            RuleField.entries.forEach { f ->
+                LinhaMarcada(stringResource(fieldLabels.getValue(f)), f == rule.field) { escolhendo = false; if (f != rule.field) onChange(defaultRule(f)) }
+            }
+        }
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Titulo(stringResource(fieldLabels.getValue(rule.field)), Titulos.folha, Modifier.weight(1f))
+        Botao(stringResource(R.string.change), { escolhendo = true }, tipo = TipoBotao.Neutro, altura = 44.dp, estilo = Textos.botaoMenor, margem = 14.dp, fundoProprio = c.alto)
+    }
+    val ops = when (rule.field.kind()) {
+        Kind.Text -> listOf(RuleOp.Contem, RuleOp.NaoContem, RuleOp.Igual)
+        Kind.Number -> listOf(RuleOp.AoMenos, RuleOp.NoMaximo, RuleOp.Entre, RuleOp.Igual)
+        Kind.Bool -> listOf(RuleOp.Sim, RuleOp.Nao)
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ops.forEach { op -> Filtro(stringResource(opLabels.getValue(op)), rule.op == op, fundo = c.alto) { onChange(rule.copy(op = op)) } }
+    }
+    val valor = stringResource(R.string.rule_value)
+    when (rule.field.kind()) {
+        Kind.Text -> Campo(rule.text, { onChange(rule.copy(text = it)) }, valor, fundo = c.fundo)
+        Kind.Number -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CampoNumero(valor, rule.a, Modifier.weight(1f)) { onChange(rule.copy(a = it)) }
+            if (rule.op == RuleOp.Entre) CampoNumero(stringResource(R.string.rule_value_to), rule.b, Modifier.weight(1f)) { onChange(rule.copy(b = it)) }
+        }
+        Kind.Bool -> Unit
+    }
+}
+
+@Composable
+private fun CampoNumero(rotulo: String, valor: Int, modifier: Modifier, onMudar: (Int) -> Unit) {
+    Campo(
+        if (valor == 0) "" else valor.toString(),
+        { raw -> onMudar(raw.filter(Char::isDigit).take(6).toIntOrNull() ?: 0) },
+        rotulo, modifier.heightIn(min = 52.dp), fundo = LocalBlocos.current.fundo,
+        teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
     )
 }

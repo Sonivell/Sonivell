@@ -38,7 +38,7 @@
     <string name="shuffle_all">Tocar tudo no aleatório</string>
     <string name="recently_added">Adicionadas recentemente</string>
     <string name="liked_count">Curtidas · %1$,d</string>
-    <string name="search_hint">Músicas, artistas, álbuns</string>
+    <string name="search_hint">O que você quer ouvir?</string>
     <string name="cd_search">Buscar na biblioteca</string>
     <string name="cd_clear_search">Limpar busca</string>
     <plurals name="songs_count">
@@ -734,4 +734,29 @@
     <string name="settings_group_sound">Som</string>
     <string name="settings_group_smart_library">Smart e biblioteca</string>
     <string name="settings_group_data">Dados</string>
+    <string name="sv_new_days">Últimos 30 dias</string>
+    <string name="lib_your_playlists">Suas playlists</string>
+    <string name="tempo_h_min">%1$,d h %2$d min</string>
+    <string name="playlist_drag_hint">Arraste para mudar a ordem</string>
+    <string name="kind_genre_label">Gênero</string>
+    <string name="kind_playlist_label">Playlist</string>
+    <string name="kind_smart_label">Inteligente</string>
+    <string name="timer_desc">O Sonivell para de tocar sozinho.</string>
+    <string name="timer_unit">minutos</string>
+    <string name="timer_left">Faltam %1$s para a música parar.</string>
+    <string name="create_title">O que você quer criar?</string>
+    <string name="playlists_none">Nenhuma playlist ainda</string>
+    <string name="playlists_none_hint">Crie uma, ou salve a fila como playlist.</string>
+    <string name="order_and_limit">Ordem e limite</string>
+    <string name="limit_none">Sem limite</string>
+    <string name="done">Pronto</string>
+    <string name="change">Trocar</string>
+    <string name="close">Fechar</string>
+    <string name="rule_value">Valor</string>
+    <string name="rule_value_to">Até</string>
+    <string name="smart_match_all">combinam com as regras agora.</string>
+    <plurals name="smart_match_limited">
+        <item quantity="one">combinam com as regras agora. A playlist fica com %,d.</item>
+        <item quantity="other">combinam com as regras agora. A playlist fica com %,d.</item>
+    </plurals>
 </resources>

@@ -44,7 +44,7 @@
     <string name="shuffle_all">Shuffle all</string>
     <string name="recently_added">Recently added</string>
     <string name="liked_count">Liked · %1$,d</string>
-    <string name="search_hint">Songs, artists, albums</string>
+    <string name="search_hint">What do you want to hear?</string>
     <string name="cd_search">Search library</string>
     <string name="cd_clear_search">Clear search</string>
     <plurals name="songs_count">
@@ -739,4 +739,29 @@
     <string name="settings_group_sound">Sound</string>
     <string name="settings_group_smart_library">Smart and library</string>
     <string name="settings_group_data">Data</string>
+    <string name="sv_new_days">Last 30 days</string>
+    <string name="lib_your_playlists">Your playlists</string>
+    <string name="tempo_h_min">%1$,d h %2$d min</string>
+    <string name="playlist_drag_hint">Drag to change the order</string>
+    <string name="kind_genre_label">Genre</string>
+    <string name="kind_playlist_label">Playlist</string>
+    <string name="kind_smart_label">Smart</string>
+    <string name="timer_desc">Sonivell stops playing on its own.</string>
+    <string name="timer_unit">minutes</string>
+    <string name="timer_left">%1$s left until the music stops.</string>
+    <string name="create_title">What do you want to create?</string>
+    <string name="playlists_none">No playlists yet</string>
+    <string name="playlists_none_hint">Create one, or save the queue as a playlist.</string>
+    <string name="order_and_limit">Order and limit</string>
+    <string name="limit_none">No limit</string>
+    <string name="done">Done</string>
+    <string name="change">Change</string>
+    <string name="close">Close</string>
+    <string name="rule_value">Value</string>
+    <string name="rule_value_to">To</string>
+    <string name="smart_match_all">match the rules right now.</string>
+    <plurals name="smart_match_limited">
+        <item quantity="one">match the rules right now. The playlist keeps %,d.</item>
+        <item quantity="other">match the rules right now. The playlist keeps %,d.</item>
+    </plurals>
 </resources>

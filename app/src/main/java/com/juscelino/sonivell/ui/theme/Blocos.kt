@@ -27,6 +27,12 @@ object Bloco {
     val Menta = Color(0xFFA8ECD0)
     val Gelo = Color(0xFFEEF0F4)
 
+    /** Botão que apaga alguma coisa, com texto em Tinta. */
+    val Vermelho = Color(0xFFFF9C9C)
+
+    /** Escurece a tela atrás das folhas. */
+    val Veu = Color(0xFF06080C).copy(alpha = 0.62f)
+
     /** Texto de apoio em cima da Tinta (bloco do Smart no player). */
     val TintaApoio = Color(0xFFC3C8D2)
 
@@ -53,7 +59,10 @@ data class BlocosColors(
     /** Cor de destaque escolhida em Aparência; a padrão é a Lima. */
     val destaque: Color = Bloco.Lima,
     val escuro: Boolean = true,
-)
+) {
+    /** Barra de gráfico: no claro a Lima não aparece, então vale a Tinta. */
+    val barra: Color get() = if (escuro) destaque else Bloco.Tinta
+}
 
 fun blocosEscuro(destaque: Color = Bloco.Lima) = BlocosColors(
     fundo = Color(0xFF0E1116), cartao = Color(0xFF1A1E25), alto = Color(0xFF2A303A),
@@ -166,6 +175,8 @@ object Medidas {
     val cantoCabecalho = 36.dp
     val cantoFaixa = 22.dp
     val cantoCapa = 36.dp
+    val cantoCampo = 18.dp
+    val cantoSegmento = 14.dp
 
     /** Player: a capa encolhe até aqui antes de a tela começar a rolar. */
     val capaMinima = 240.dp
@@ -192,6 +203,7 @@ object Titulos {
     val numeroGigante = t(104)
     val capa = t(54)
     val colecao = t(44)
+    val destaque = t(52)
     val aviso = t(42)
     val tela = t(40)
     val verso = t(36)
@@ -235,4 +247,11 @@ object Textos {
     val filtro = m(14.0, 700, 20)
     val aba = m(12.0, 700, 16)
     val etiqueta = m(12.0, 800, 16)
+    val resumo = m(15.0, 700, 21)
+    val rotulo = m(14.0, 800, 20)
+    val apoioMaior = m(14.0, 600, 20)
+    val apoioForte = m(13.0, 700, 18)
+    val botaoMenor = m(14.0, 800, 20)
+    val numero = m(15.0, 800, 20)
+    val campo = m(15.5, 700, 22)
 }

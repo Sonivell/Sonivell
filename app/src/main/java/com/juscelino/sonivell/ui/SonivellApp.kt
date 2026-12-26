@@ -108,21 +108,26 @@ import com.juscelino.sonivell.MainViewModel
 import com.juscelino.sonivell.ShuffleMode
 import com.juscelino.sonivell.playback.toTrack
 import com.juscelino.sonivell.data.UiStyle
-import com.juscelino.sonivell.ui.sonivell.BottomNavSonivell
 import com.juscelino.sonivell.ui.sonivell.MiniPlayerSonivell
 import com.juscelino.sonivell.ui.sonivell.SvAnalysisScreen
 import com.juscelino.sonivell.ui.sonivell.SvFlowScreen
 import com.juscelino.sonivell.ui.sonivell.SvHomeScreen
-import com.juscelino.sonivell.ui.sonivell.SvLibraryScreen
 import com.juscelino.sonivell.ui.sonivell.SvProfileScreen
-import com.juscelino.sonivell.ui.sonivell.SvTab
-import com.juscelino.sonivell.ui.components.MiniPlayer
-import com.juscelino.sonivell.ui.components.MiniPlayerClassica
-import com.juscelino.sonivell.ui.components.MiniPlayerOndas
 import com.juscelino.sonivell.ui.library.LibraryActions
 import com.juscelino.sonivell.ui.library.LibraryMode
-import com.juscelino.sonivell.ui.library.LibraryScreenClassica
-import com.juscelino.sonivell.ui.library.LibraryScreenContraste
+import com.juscelino.sonivell.ui.library.AbaBiblioteca
+import com.juscelino.sonivell.ui.library.BibliotecaScreen
+import com.juscelino.sonivell.ui.library.ExplorarScreen
+import com.juscelino.sonivell.ui.collection.TipoColecao
+import com.juscelino.sonivell.ui.components.AvisoRapido
+import com.juscelino.sonivell.ui.components.Folha
+import com.juscelino.sonivell.ui.components.MenuDaFolha
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.theme.Titulos
+import com.juscelino.sonivell.ui.components.FolhaTemporizador
+import com.juscelino.sonivell.ui.nowplaying.BlocoPorQue
+import com.juscelino.sonivell.ui.nowplaying.PorQueTocou
+import com.juscelino.sonivell.ui.theme.Bloco
 import com.juscelino.sonivell.smart.SMART_EDITION
 import com.juscelino.sonivell.system.AppShortcuts
 import com.juscelino.sonivell.ui.extras.CarModeScreen
@@ -139,29 +144,16 @@ import com.juscelino.sonivell.ui.components.AbaBloco
 import com.juscelino.sonivell.ui.components.BarraAbas
 import com.juscelino.sonivell.ui.theme.LocalBlocos
 import com.juscelino.sonivell.ui.theme.Medidas
-import com.juscelino.sonivell.ui.library.LibraryScreenEssencial
-import com.juscelino.sonivell.ui.library.LibraryScreenOndas
 import com.juscelino.sonivell.ui.nowplaying.NowPlayingActions
 import com.juscelino.sonivell.ui.nowplaying.NowPlayingScreenVidro
 import com.juscelino.sonivell.ui.nowplaying.rememberSpatialLabel
 import com.juscelino.sonivell.ui.nowplaying.PlayReason
-import com.juscelino.sonivell.ui.nowplaying.WhyContent
-import com.juscelino.sonivell.ui.nowplaying.artTint
 import com.juscelino.sonivell.data.formatDuration
-import com.juscelino.sonivell.ui.nowplaying.WhyLine
 import com.juscelino.sonivell.ui.queue.QueueActions
 import com.juscelino.sonivell.ui.queue.QueueScreen
 import com.juscelino.sonivell.ui.theme.SonivellIcons
 import com.juscelino.sonivell.ui.theme.SonivellTheme
 import kotlinx.coroutines.launch
-import com.juscelino.sonivell.ui.theme.LocalInDock
-import com.juscelino.sonivell.ui.theme.cardSurface
-import com.juscelino.sonivell.ui.theme.glassAccent
-import com.juscelino.sonivell.ui.theme.BarFade
-import com.juscelino.sonivell.ui.theme.glassBar
-import com.juscelino.sonivell.ui.components.ArtBackdrop
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 
 private object Routes {
     const val HOME = "inicio"
@@ -203,23 +195,8 @@ private object Routes {
     fun playlist(id: Long) = "playlist/$id"
 }
 
-private data class Tab(
-    val route: String,
-    @StringRes val label: Int,
-    val icon: (SonivellIcons) -> ImageVector,
-    val activeIcon: (SonivellIcons) -> ImageVector,
-    /** Ícones no layout Ondas (hoje iguais aos dos outros layouts). */
-    val ondasIcon: (SonivellIcons) -> ImageVector = icon,
-    val ondasActiveIcon: (SonivellIcons) -> ImageVector = activeIcon,
-)
-
-/** As mesmas quatro abas, na mesma ordem, em todos os estilos: Para você · Explorar · Biblioteca · Perfil. */
-private val tabs = listOf(
-    Tab(Routes.HOME, R.string.nav_home, { it.forYou }, { it.forYouActive }),
-    Tab(Routes.SEARCH, R.string.nav_explore, { it.search }, { it.searchActive }),
-    Tab(Routes.LIBRARY, R.string.nav_library, { it.library }, { it.libraryActive }),
-    Tab(Routes.PROFILE, R.string.nav_profile, { it.profile }, { it.profileActive }),
-)
+/** As quatro abas, na ordem da barra. */
+private val abas = listOf(Routes.HOME, Routes.SEARCH, Routes.LIBRARY, Routes.PROFILE)
 
 private fun audioPermission() =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
@@ -277,7 +254,8 @@ private sealed interface MenuContext {
 /** O que a tela de uma coleção mostra. */
 private data class CollectionData(
     val title: String,
-    val subtitle: String,
+    /** "Playlist", "Gênero"…: o começo da linha embaixo do nome. */
+    val subtitle: String?,
     val tracks: List<Track>,
     /** Só playlists: índice de cada faixa exibida na lista salva (faixas sumidas ficam de fora). */
     val storeIndices: List<Int>? = null,
@@ -288,7 +266,32 @@ private data class CollectionData(
     val automatic: Boolean = false,
     /** Tipo para a ordem salva: "playlist", "smart", "auto", "album", "artist", "genre", "folder". */
     val kind: String = "album",
+    /** Coleção sem capa própria: o ícone e a cor do cabeçalho. */
+    val auto: String? = null,
 )
+
+/** O cabeçalho de cada coleção. */
+@Composable
+private fun CollectionData.tipo(): TipoColecao {
+    val icons = SonivellTheme.icons
+    return when (kind) {
+        "album" -> TipoColecao.Album
+        "artist" -> TipoColecao.Artista
+        "smart" -> TipoColecao.Simbolo(icons.smartFilled, Bloco.Lilas, subtitle)
+        "folder" -> TipoColecao.Simbolo(icons.folderFilled, Bloco.Ceu, subtitle)
+        "auto" -> when (auto) {
+            "curtidas" -> TipoColecao.Simbolo(icons.liked, Bloco.Pessego)
+            "mais-ouvidas" -> TipoColecao.Simbolo(icons.trendUpFilled, Bloco.Lilas)
+            "recentes" -> TipoColecao.Simbolo(icons.add, Bloco.Gelo)
+            "menos-ouvidas" -> TipoColecao.Simbolo(icons.trendDown, Bloco.Ceu)
+            "nunca-tocadas" -> TipoColecao.Simbolo(icons.musicNoteFilled, Bloco.Menta)
+            "bem-avaliadas" -> TipoColecao.Simbolo(icons.starFilled, null)
+            "ouvidas-recentemente" -> TipoColecao.Simbolo(icons.historyFilled, Bloco.Ceu)
+            else -> TipoColecao.Simbolo(icons.calendarFilled, null)
+        }
+        else -> TipoColecao.Capas(subtitle)
+    }
+}
 
 @Composable
 private fun MainContent(vm: MainViewModel) {
@@ -309,7 +312,6 @@ private fun MainContent(vm: MainViewModel) {
     val genreOfMonth by vm.genreOfMonth.collectAsStateWithLifecycle()
     val recentSearches by vm.recentSearches.collectAsStateWithLifecycle()
     val scannedFolders by vm.scannedFolders.collectAsStateWithLifecycle()
-    val tagBannerCount by vm.tagBannerCount.collectAsStateWithLifecycle()
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val sleepTimer by vm.sleepTimer.collectAsStateWithLifecycle()
 
@@ -320,8 +322,6 @@ private fun MainContent(vm: MainViewModel) {
     val context = LocalContext.current
     val res = context.resources
     fun toast(text: String) { scope.launch { snackbar.showSnackbar(text) } }
-    val comingSoon = stringResource(R.string.coming_soon)
-    val soon: () -> Unit = { toast(comingSoon) }
     val shuffleSource = stringResource(R.string.source_shuffle)
 
     // ---- Estado dos menus e diálogos ----
@@ -359,9 +359,10 @@ private fun MainContent(vm: MainViewModel) {
     val uiStyle = settings.uiStyle
     // As quatro abas no formato da barra do Sonivell (usada também pelo Ondas e pelo Essencial).
     val icons = SonivellTheme.icons
-    val svTabs = tabs.map { SvTab(it.route, it.label, it.icon(icons), it.activeIcon(icons)) }
     // Aba da biblioteca aberta por um cartão do Início (0 Todas, 1 Músicas, 2 Álbuns, 3 Artistas, 4 Gêneros, 5 Pastas).
     var svLibraryTab by rememberSaveable { mutableIntStateOf(0) }
+    var focarBusca by remember { mutableStateOf(false) }
+    var criando by remember { mutableStateOf(false) }
     var startRouted by rememberSaveable { mutableStateOf(false) }
     val equalizer by vm.equalizer.collectAsStateWithLifecycle()
     val stats by vm.stats.collectAsStateWithLifecycle()
@@ -482,6 +483,14 @@ private fun MainContent(vm: MainViewModel) {
         onOpenFolder = { nav.navigate(Routes.folder(it)) },
         onOpenPlaylist = { commitSearch(); nav.navigate(Routes.playlist(it)) },
         onNewPlaylist = { newPlaylistWith = emptyList() },
+        onCreate = { criando = true },
+        onPlaylistMenu = { p ->
+            val porId = library.allTracks.associateBy { it.id }
+            collectionMenu = CollectionData(p.name, null, p.trackIds.mapNotNull(porId::get), playlist = p, kind = "playlist")
+        },
+        onSmartPlaylistMenu = { p ->
+            collectionMenu = CollectionData(p.name, null, SmartPlaylists.evaluate(p, library.allTracks, playStats, favorites), smart = p, kind = "smart")
+        },
         onImportPlaylist = { importLauncher.launch(arrayOf("*/*")) },
         onOpenSettings = { nav.navigate(Routes.SETTINGS) },
         onOpenAuto = { nav.navigate(Routes.auto(it)) },
@@ -492,6 +501,7 @@ private fun MainContent(vm: MainViewModel) {
             vm.playFrom(listOf(t), 0, startPositionMs = pos)
         },
         onOpenSearch = {
+            focarBusca = true
             nav.navigate(Routes.SEARCH) {
                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
@@ -530,12 +540,12 @@ private fun MainContent(vm: MainViewModel) {
     }
 
     val chromeRoutes = remember {
-        tabs.map { it.route }.toSet() + Routes.COLLECTIONS +
+        abas.toSet() + Routes.COLLECTIONS +
             setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_ANALYSIS)
     }
     // No visual novo o Flow ocupa a tela toda, sem a barra de baixo.
     val showChrome = route in chromeRoutes && route != Routes.SV_FLOW
-    val tabRoutes = remember { tabs.map { it.route }.toSet() }
+    val tabRoutes = remember { abas.toSet() }
     var lastTab by rememberSaveable { mutableStateOf(Routes.HOME) }
     LaunchedEffect(route) { if (route != null && route in tabRoutes) lastTab = route }
     val goToTab: (String) -> Unit = { r ->
@@ -546,11 +556,14 @@ private fun MainContent(vm: MainViewModel) {
         }
     }
     val fullScreenRoutes = remember { setOf(Routes.PLAYER, Routes.QUEUE, Routes.LYRICS, Routes.CAR) }
-    val haze = remember { HazeState() }
+    // Telas que cuidam do próprio topo: as que tocam a cor até a barra de status e as de tela cheia.
+    val topoProprio = remember {
+        fullScreenRoutes + setOf(Routes.SV_FLOW, Routes.ALBUM, Routes.ARTIST, Routes.GENRE, Routes.FOLDER, Routes.PLAYLIST, Routes.AUTO, Routes.SMARTLIST, Routes.RETRO)
+    }
 
     Scaffold(
         containerColor = SonivellTheme.colors.background,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar) { AvisoRapido(it.visuals.message) } },
         contentWindowInsets = WindowInsets.statusBars,
         bottomBar = {
             if (showChrome) {
@@ -587,12 +600,14 @@ private fun MainContent(vm: MainViewModel) {
             }
             val playlist = data.playlist
             // Ordem escolhida para este tipo de coleção; [order] leva cada posição exibida à original.
-            val sortPref = collectionSorts[data.kind] ?: com.juscelino.sonivell.CollectionSortPref()
+            // Álbum e artista têm a ordem do disco; só as outras deixam escolher.
+            val ordena = data.kind != "album" && data.kind != "artist"
+            val sortPref = collectionSorts[data.kind]?.takeIf { ordena } ?: com.juscelino.sonivell.CollectionSortPref()
             val order = remember(data.tracks, sortPref) { com.juscelino.sonivell.collectionOrder(data.tracks, sortPref) }
             val shown = remember(data.tracks, order) { order.map { data.tracks[it] } }
             CollectionScreen(
                 title = data.title,
-                subtitle = data.subtitle,
+                tipo = data.tipo(),
                 tracks = shown,
                 currentId = current?.id,
                 contentPadding = listPadding,
@@ -618,17 +633,15 @@ private fun MainContent(vm: MainViewModel) {
                     onMove = if (playlist == null || data.storeIndices == null || !sortPref.isDefault) null else { from, to ->
                         vm.movePlaylistItem(playlist.id, data.storeIndices[from], data.storeIndices[to])
                     },
-                    sort = sortPref,
+                    sort = sortPref.takeIf { ordena },
+                    onOpenAlbum = { openAlbum(it) },
                     onSort = { vm.setCollectionSort(data.kind, it) },
                     onToggleReversed = { vm.toggleCollectionReversed(data.kind) },
                 ),
             )
         }
 
-        // Fonte do desfoque das barras: a capa desfocada e as telas por cima dela. O que passar por
-        // baixo da barra de abas, do mini player e da barra de status aparece desfocado nelas.
-        Box(Modifier.fillMaxSize().hazeSource(haze)) {
-            ArtBackdrop(current)
+        Box(Modifier.fillMaxSize()) {
             NavHost(
                 navController = nav,
                 startDestination = Routes.LIBRARY,
@@ -676,20 +689,20 @@ private fun MainContent(vm: MainViewModel) {
                                     onResume = libraryActions.onResume,
                                     currentId = current?.id,
                                     onOpenAlbum = libraryActions.onOpenAlbum,
+                                    onPlayMood = libraryActions.onPlayMood,
                                 )
                             }
-                            LibraryMode.Buscar -> LibraryScreenOndas(
-                                mode = mode, state = modeState, favorites = favorites, currentId = current?.id,
-                                contentPadding = listPadding, actions = libraryActions, smartProgress = smartProgress,
-                                forYou = forYou, playlists = playlists, smartPlaylists = smartPlaylists, semanticResults = semanticResults,
-                                genreOfMonth = genreOfMonth, recentSearches = recentSearches, tagBannerCount = tagBannerCount,
-                                lyricHits = lyricHits,
+                            LibraryMode.Buscar -> ExplorarScreen(
+                                state = modeState, currentId = current?.id, contentPadding = listPadding,
+                                actions = libraryActions.copy(onOpenGenres = { svLibraryTab = AbaBiblioteca.GENEROS; goToTab(Routes.LIBRARY) }),
+                                playlists = playlists, semanticResults = semanticResults, lyricHits = lyricHits,
+                                genreOfMonth = genreOfMonth, recentSearches = recentSearches,
+                                focar = focarBusca, onFocado = { focarBusca = false },
                             )
-                            LibraryMode.Biblioteca -> SvLibraryScreen(
-                                state = modeState, favorites = favorites, playlists = playlists, smartPlaylists = smartPlaylists,
+                            LibraryMode.Biblioteca -> BibliotecaScreen(
+                                state = modeState, favorites = favorites, currentId = current?.id, playlists = playlists, smartPlaylists = smartPlaylists,
                                 contentPadding = listPadding, actions = libraryActions,
                                 tab = svLibraryTab, onTab = { svLibraryTab = it },
-                                tagBannerCount = tagBannerCount,
                             )
                         }
                     }
@@ -743,24 +756,23 @@ private fun MainContent(vm: MainViewModel) {
                     val id = entry.arguments?.getLong("id")
                     val tracks = library.allTracks.filter { it.albumId == id }
                         .sortedWith(compareBy({ it.discNumber ?: 0 }, { it.trackNumber ?: 0 }, { it.title.lowercase() }))
-                    Collection(tracks.firstOrNull()?.let { CollectionData(it.album, it.albumArtist ?: it.artist, tracks, kind = "album") })
+                    Collection(tracks.firstOrNull()?.let { CollectionData(it.album, null, tracks, kind = "album") })
                 }
                 composable(Routes.ARTIST) { entry ->
                     val name = entry.arguments?.getString("name")
                     val tracks = library.allTracks.filter { it.artist == name }
                         .sortedWith(compareBy({ it.album.lowercase() }, { it.discNumber ?: 0 }, { it.trackNumber ?: 0 }))
-                    val albums = tracks.map { it.albumId }.distinct().size
-                    Collection(if (name == null || tracks.isEmpty()) null else CollectionData(name, pluralStringResource(R.plurals.albums_count, albums, albums), tracks, kind = "artist"))
+                    Collection(if (name == null || tracks.isEmpty()) null else CollectionData(name, null, tracks, kind = "artist"))
                 }
                 composable(Routes.GENRE) { entry ->
                     val name = entry.arguments?.getString("name")
                     val genre = browse.genres.firstOrNull { it.name.equals(name, ignoreCase = true) }
-                    Collection(genre?.let { CollectionData(it.name, stringResource(R.string.tab_genres), it.tracks, kind = "genre") })
+                    Collection(genre?.let { CollectionData(it.name, stringResource(R.string.kind_genre_label), it.tracks, kind = "genre") })
                 }
                 composable(Routes.FOLDER) { entry ->
                     val path = entry.arguments?.getString("path")
                     val folder = browse.folders.firstOrNull { it.path == path }
-                    Collection(folder?.let { CollectionData(it.name, it.path, it.tracks, kind = "folder") })
+                    Collection(folder?.let { CollectionData(it.name, null, it.tracks, kind = "folder") })
                 }
                 composable(Routes.PLAYLIST, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val id = entry.arguments?.getLong("id")
@@ -770,7 +782,7 @@ private fun MainContent(vm: MainViewModel) {
                         val shown = p.trackIds.withIndex().mapNotNull { (i, tid) -> byId[tid]?.let { i to it } }
                         CollectionData(
                             title = p.name,
-                            subtitle = stringResource(R.string.tab_playlists),
+                            subtitle = stringResource(R.string.kind_playlist_label),
                             tracks = shown.map { it.second },
                             storeIndices = shown.map { it.first },
                             playlist = p,
@@ -806,16 +818,14 @@ private fun MainContent(vm: MainViewModel) {
                             stringResource(kind.second) to SmartPlaylists.builtin(kind.first, all, playStats, favorites)
                         }
                     }
-                    // Curtidas é feita pelo usuário: rótulo "Coleção", não "Automáticas".
-                    val kindLabel = stringResource(if (key == "curtidas") R.string.label_collection else R.string.auto_playlists)
-                    Collection(CollectionData(title, kindLabel, tracks, automatic = true, kind = "auto"))
+                    Collection(CollectionData(title, null, tracks, automatic = true, kind = "auto", auto = key))
                 }
                 composable(Routes.SMARTLIST, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val id = entry.arguments?.getLong("id")
                     val sp = smartPlaylists.firstOrNull { it.id == id }
                     if (sp == null && smartPlaylists.isEmpty()) return@composable
                     Collection(sp?.let {
-                        CollectionData(it.name, stringResource(R.string.smart_playlists), SmartPlaylists.evaluate(it, library.allTracks, playStats, favorites), smart = it, kind = "smart")
+                        CollectionData(it.name, stringResource(R.string.kind_smart_label), SmartPlaylists.evaluate(it, library.allTracks, playStats, favorites), smart = it, kind = "smart")
                     })
                 }
                 composable(Routes.SMART_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
@@ -1061,11 +1071,11 @@ private fun MainContent(vm: MainViewModel) {
         // dela, com os ícones do sistema por cima de capas e títulos. Uma faixa em vidro no tom do tema
         // cobre essa área em todas as telas que rolam; o player, a fila, a letra e o modo carro cuidam
         // da própria área de cima e ficam de fora.
-        if (route != null && route !in fullScreenRoutes) {
+        if (route != null && route !in topoProprio) {
             Box(
                 Modifier.fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.statusBars)
-                    .glassBar(haze),
+                    .background(LocalBlocos.current.fundo),
             )
         }
     }
@@ -1081,7 +1091,7 @@ private fun MainContent(vm: MainViewModel) {
             add(MenuOption(SonivellTheme.icons.queue, stringResource(R.string.add_to_queue)) {
                 vm.addToQueue(listOf(track)); toast(res.getString(R.string.added_to_queue))
             })
-            add(MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist)) {
+            add(MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist), abre = true) {
                 addToPlaylist = listOf(track)
             })
             when (ctx) {
@@ -1093,13 +1103,10 @@ private fun MainContent(vm: MainViewModel) {
                 })
                 MenuContext.None -> Unit
             }
-            add(MenuOption(if (liked) SonivellTheme.icons.liked else SonivellTheme.icons.like, stringResource(if (liked) R.string.cd_unlike else R.string.cd_like)) {
-                vm.toggleFavorite(track.id)
-            })
-            add(MenuOption(SonivellTheme.icons.album, stringResource(R.string.go_to_album)) { openAlbum(track.albumId) })
-            add(MenuOption(SonivellTheme.icons.artist, stringResource(R.string.go_to_artist)) { openArtist(track.artist) })
+            add(MenuOption(SonivellTheme.icons.album, stringResource(R.string.go_to_album), abre = true) { openAlbum(track.albumId) })
+            add(MenuOption(SonivellTheme.icons.artist, stringResource(R.string.go_to_artist), abre = true) { openArtist(track.artist) })
             add(MenuOption(SonivellTheme.icons.share, stringResource(R.string.share)) { share(track) })
-            add(MenuOption(SonivellTheme.icons.edit, stringResource(R.string.tags_edit)) { nav.navigate(Routes.tags(track.id)) })
+            add(MenuOption(SonivellTheme.icons.tag, stringResource(R.string.tags_edit), abre = true) { nav.navigate(Routes.tags(track.id)) })
             add(MenuOption(SonivellTheme.icons.image, stringResource(R.string.cover_change)) {
                 coverFor = track.albumId
                 coverLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -1127,7 +1134,7 @@ private fun MainContent(vm: MainViewModel) {
         }
         OptionsSheet(options, onDismiss = { menuFor = null }, header = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TrackHeader(track)
+                TrackHeader(track, liked = liked) { vm.toggleFavorite(track.id) }
                 StarRow(ratings[track.id] ?: 0) { vm.rate(track.id, it) }
             }
         })
@@ -1153,7 +1160,7 @@ private fun MainContent(vm: MainViewModel) {
                 add(MenuOption(SonivellTheme.icons.delete, stringResource(R.string.delete)) { deletingSmart = smart })
             }
             if (playlist == null) {
-                add(MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist)) {
+                add(MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist), abre = true) {
                     addToPlaylist = data.tracks
                 })
             } else {
@@ -1179,52 +1186,63 @@ private fun MainContent(vm: MainViewModel) {
                 else -> stringResource(R.string.timer_state_off)
             }
             val options = listOfNotNull(
-                // "Por que tocou" explica as escolhas do SMART: só na edição que tem o motor.
-                if (SMART_EDITION) MenuOption(SonivellTheme.icons.smart, stringResource(R.string.tab_why), value = stringResource(R.string.why_details)) { whySheet = true } else null,
-                MenuOption(SonivellTheme.icons.sleep, stringResource(R.string.sleep_timer), value = timerState) { timerSheet = true },
-                MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist)) { addToPlaylist = listOf(track) },
-                MenuOption(SonivellTheme.icons.album, stringResource(R.string.go_to_album)) { openAlbum(track.albumId) },
-                MenuOption(SonivellTheme.icons.artist, stringResource(R.string.go_to_artist)) { openArtist(track.artist) },
+                MenuOption(SonivellTheme.icons.sleep, stringResource(R.string.sleep_timer), value = timerState, abre = true) { timerSheet = true },
+                MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.add_to_playlist), abre = true) { addToPlaylist = listOf(track) },
+                MenuOption(SonivellTheme.icons.album, stringResource(R.string.go_to_album), abre = true) { openAlbum(track.albumId) },
+                MenuOption(SonivellTheme.icons.artist, stringResource(R.string.go_to_artist), abre = true) { openArtist(track.artist) },
                 MenuOption(SonivellTheme.icons.share, stringResource(R.string.share)) { share(track) },
             )
-            // Contraste: o menu no mesmo tom da capa, mais escuro (a assinatura continua na folha).
-            val menuTone = if (uiStyle == UiStyle.CONTRASTE) androidx.compose.ui.graphics.lerp(artTint(track), androidx.compose.ui.graphics.Color.Black, 0.3f) else null
-            OptionsSheet(options, onDismiss = { playerMenu = false }, tone = menuTone, header = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TrackHeader(track)
-                    // Ondas: a linha "por que" também no cabeçalho do menu.
-                    val r = playReason
-                    if (uiStyle == UiStyle.ONDAS && r is PlayReason.Smart) WhyLine(stringResource(R.string.why_line_smart, r.seed.title))
+            Folha({ playerMenu = false }) {
+                MenuDaFolha(options, { playerMenu = false }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        TrackHeader(track, album = false)
+                        // Explica as escolhas do Smart: só na edição que tem o motor.
+                        if (SMART_EDITION) BlocoPorQue(playReason, source) { playerMenu = false; whySheet = true }
+                    }
                 }
-            })
+            }
         }
     }
 
     if (SMART_EDITION && whySheet) {
-        OptionsSheet(emptyList(), onDismiss = { whySheet = false }, header = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(R.string.tab_why), style = MaterialTheme.typography.titleLarge, color = SonivellTheme.colors.textPrimary)
-                WhyContent(playReason, source)
-            }
-        })
+        val playing = current
+        if (playing == null) LaunchedEffect(Unit) { whySheet = false }
+        else Folha({ whySheet = false }) { PorQueTocou(playing, playReason, source) { whySheet = false } }
     }
 
     if (timerSheet) {
-        val options = buildList {
-            listOf(5, 15, 30, 45, 60).forEach { m ->
-                add(MenuOption(SonivellTheme.icons.timer, pluralStringResource(R.plurals.timer_minutes, m, m)) { vm.setSleepTimer(m) })
-            }
-            add(MenuOption(SonivellTheme.icons.musicNote, stringResource(R.string.timer_end_of_track)) { vm.sleepAtEndOfTrack() })
-            if (sleepTimer.active) add(MenuOption(SonivellTheme.icons.timerOff, stringResource(R.string.timer_off)) { vm.cancelSleepTimer() })
-        }
-        OptionsSheet(options, onDismiss = { timerSheet = false }, header = {
-            Text(stringResource(R.string.sleep_timer), style = MaterialTheme.typography.titleLarge, color = SonivellTheme.colors.textPrimary)
-        })
+        val resta = sleepTimer.endsAtMs?.let { (it - System.currentTimeMillis()).coerceAtLeast(0L) }
+        // Qual dos quatro tempos foi o escolhido: o menor em que ainda cabe o que falta.
+        val escolhido = resta?.let { r -> listOf(15, 30, 45, 60).firstOrNull { r <= it * 60_000L } }
+        FolhaTemporizador(
+            estado = resta?.let { stringResource(R.string.timer_left, formatDuration(it)) },
+            minutos = escolhido,
+            aoFim = sleepTimer.endOfTrack,
+            onMinutos = vm::setSleepTimer,
+            onAoFim = vm::sleepAtEndOfTrack,
+            onDesligar = vm::cancelSleepTimer,
+            onDismiss = { timerSheet = false },
+        )
+    }
+
+    if (criando) {
+        OptionsSheet(
+            listOf(
+                MenuOption(SonivellTheme.icons.addToPlaylist, stringResource(R.string.new_playlist)) { newPlaylistWith = emptyList() },
+                MenuOption(SonivellTheme.icons.smart, stringResource(R.string.new_smart_playlist), abre = true) { nav.navigate(Routes.smartEdit(0)) },
+                MenuOption(SonivellTheme.icons.folderOpen, stringResource(R.string.import_playlist), abre = true) { importLauncher.launch(arrayOf("*/*")) },
+            ),
+            onDismiss = { criando = false },
+            header = { Titulo(stringResource(R.string.create_title), Titulos.folha) },
+        )
     }
 
     addToPlaylist?.let { tracks ->
+        val porId = remember(library.allTracks) { library.allTracks.associateBy { it.id } }
         AddToPlaylistSheet(
+            faixas = tracks,
             playlists = playlists,
+            capa = { p -> p.trackIds.firstNotNullOfOrNull(porId::get) },
             onPick = { p ->
                 vm.addToPlaylist(p.id, tracks)
                 toast(res.getString(R.string.added_to_playlist, p.name))
@@ -1359,46 +1377,6 @@ private fun displayName(context: Context, uri: Uri): String? = runCatching {
     }
 }.getOrNull()
 
-@Composable
-private fun BottomNav(route: String?, onSelect: (String) -> Unit) {
-    val c = SonivellTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            // No dock a barra divide a superfície com o mini player: sem margem nem cartão próprios.
-            .then(
-                if (LocalInDock.current) Modifier
-                else Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp).cardSurface(RoundedCornerShape(22.dp), elevation = 12.dp),
-            )
-            .padding(4.dp),
-    ) {
-        tabs.forEach { tab ->
-            val selected = tab.route == route
-            // 2.0: aba ativa em branco com ícone preenchido; inativas em cinza.
-            val color = if (selected) c.textPrimary else c.textSecondary
-            Column(
-                Modifier
-                    .weight(1f)
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Tab, onClick = { onSelect(tab.route) }),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                val icons = SonivellTheme.icons
-                Icon(if (selected) tab.activeIcon(icons) else tab.icon(icons), null, Modifier.size(24.dp), tint = color)
-                Text(
-                    stringResource(tab.label),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    color = color,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
-    }
-}
-
 /** Navegação do layout Clássica (1.0): aba ativa na cor de destaque. */
 /**
  * Barra de baixo do visual novo: o mini player na cor da capa e as quatro abas direto no fundo, sem
@@ -1428,45 +1406,6 @@ private fun BarraDeBaixo(faixa: (@Composable () -> Unit)?, abaAtual: String?, on
     }
 }
 
-@Composable
-private fun BottomNavClassica(route: String?, onSelect: (String) -> Unit) {
-    val c = SonivellTheme.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            // No dock a barra divide a superfície com o mini player: sem margem nem cartão próprios.
-            .then(
-                if (LocalInDock.current) Modifier
-                else Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp).cardSurface(RoundedCornerShape(22.dp), elevation = 12.dp),
-            )
-            .padding(4.dp),
-    ) {
-        tabs.forEach { tab ->
-            val selected = tab.route == route
-            val color = if (selected) c.accent else c.textSecondary
-            Column(
-                Modifier
-                    .weight(1f)
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Tab, onClick = { onSelect(tab.route) }),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                val icons = SonivellTheme.icons
-                Icon(if (selected) tab.activeIcon(icons) else tab.icon(icons), null, Modifier.size(22.dp), tint = color)
-                Text(
-                    stringResource(tab.label),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    color = color,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
-    }
-}
-
 /** Nota de 1 a 5 estrelas; tocar na estrela marcada apaga a nota. */
 @Composable
 private fun StarRow(stars: Int, onRate: (Int) -> Unit) {
@@ -1483,7 +1422,7 @@ private fun StarRow(stars: Int, onRate: (Int) -> Unit) {
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (on) SonivellTheme.icons.starFilled else SonivellTheme.icons.star, null, Modifier.size(26.dp), tint = if (on) c.accent else c.textSecondary)
+                Icon(if (on) SonivellTheme.icons.starFilled else SonivellTheme.icons.star, null, Modifier.size(26.dp), tint = if (on) c.textPrimary else c.textSecondary)
             }
         }
     }
