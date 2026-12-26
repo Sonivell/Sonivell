@@ -204,11 +204,15 @@ fun AlbumArt(
     modifier: Modifier = Modifier,
     corner: Dp = 10.dp,
     @Suppress("UNUSED_PARAMETER") detailed: Boolean = false,
+    /** Em cima de um bloco da mesma cor: a capa gerada escurece um pouco para aparecer. */
+    sobreBloco: Boolean = false,
 ) {
     val shape = RoundedCornerShape(corner)
     val ondas = SonivellTheme.style == UiStyle.ONDAS
+    val blocos = SonivellTheme.style == UiStyle.SONIVELL
     Box(modifier.clip(shape)) {
         if (track == null) {
+            if (blocos) CapaGerada("", "", Modifier.fillMaxSize()) else
             if (ondas) OndaArt("", "", title = null, subtitle = null, modifier = Modifier.fillMaxSize(), corner = corner)
             else InitialsArt("", "", Modifier.fillMaxSize())
         } else {
@@ -229,6 +233,7 @@ fun AlbumArt(
                     else Box(Modifier.fillMaxSize().background(SonivellTheme.colors.surfaceHigh))
                 },
                 error = {
+                    if (blocos) CapaGerada(album, artista, Modifier.fillMaxSize(), sobreBloco) else
                     if (ondas) OndaArt(album, artista, title = null, subtitle = null, modifier = Modifier.fillMaxSize(), corner = corner)
                     else InitialsArt(album, artista, Modifier.fillMaxSize())
                 },

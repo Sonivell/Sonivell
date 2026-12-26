@@ -52,6 +52,8 @@ class SonivellIcons(
     val skipNext: ImageVector,
     val shuffle: ImageVector,
     val smart: ImageVector,
+    /** Cheio: dentro de bloco e de quadradinho. */
+    val smartFilled: ImageVector,
     val repeat: ImageVector,
     val repeatOne: ImageVector,
     val like: ImageVector,
@@ -84,6 +86,9 @@ class SonivellIcons(
     val homeActive: ImageVector,
     val library: ImageVector,
     val libraryActive: ImageVector,
+    /** Biblioteca do visual novo: os livros. */
+    val books: ImageVector,
+    val booksActive: ImageVector,
     /** Aba Para você: a onda do Sonivell, igual em todos os estilos. */
     val forYou: ImageVector,
     val forYouActive: ImageVector,
@@ -95,6 +100,7 @@ class SonivellIcons(
     val profileActive: ImageVector,
     /** Coleções automáticas e atalhos do Para você. */
     val trendUp: ImageVector,
+    val trendUpFilled: ImageVector,
     val trendDown: ImageVector,
     val fresh: ImageVector,
     val recent: ImageVector,
@@ -172,6 +178,7 @@ private fun phosphorIcons(w: Weight): SonivellIcons {
         shuffle = line("shuffle", P.Shuffle),
         // Na edição lite o brilho do SMART não aparece: as playlists por regras usam os controles.
         smart = line("smart", if (SMART_EDITION) P.Sparkle else P.SlidersHorizontal),
+        smartFilled = solid("smart", if (SMART_EDITION) P.Sparkle else P.SlidersHorizontal),
         repeat = line("repeat", P.Repeat),
         repeatOne = line("repeatOne", P.RepeatOnce),
         like = line("like", P.Heart),
@@ -204,6 +211,8 @@ private fun phosphorIcons(w: Weight): SonivellIcons {
         homeActive = solid("home", P.House),
         library = line("library", P.MusicNotes),
         libraryActive = solid("library", P.MusicNotes),
+        books = line("books", P.Books),
+        booksActive = solid("books", P.Books),
         forYou = waveIcon("${w.name}.forYou", w.wave),
         forYouActive = waveIcon("${w.name}.forYouActive", w.waveActive),
         grid = line("grid", P.SquaresFour),
@@ -211,6 +220,7 @@ private fun phosphorIcons(w: Weight): SonivellIcons {
         profile = line("profile", P.UserCircle),
         profileActive = solid("profile", P.UserCircle),
         trendUp = line("trendUp", P.TrendUp),
+        trendUpFilled = solid("trendUp", P.TrendUp),
         trendDown = line("trendDown", P.TrendDown),
         fresh = line("fresh", P.StarFour),
         recent = line("recent", P.Clock),
@@ -274,6 +284,7 @@ private fun fluentIcons(): SonivellIcons {
         shuffle = line("shuffle", F.ArrowShuffle),
         // Na edição lite o brilho do SMART não aparece: as playlists por regras usam os controles.
         smart = line("smart", if (SMART_EDITION) F.Sparkle else F.Options),
+        smartFilled = solid("smart", if (SMART_EDITION) F.Sparkle else F.Options),
         repeat = line("repeat", F.ArrowRepeatAll),
         repeatOne = line("repeatOne", F.ArrowRepeat1),
         like = line("like", F.Heart),
@@ -306,6 +317,8 @@ private fun fluentIcons(): SonivellIcons {
         homeActive = solid("home", F.Home),
         library = line("library", F.MusicNote2),
         libraryActive = solid("library", F.MusicNote2),
+        books = line("books", F.Library),
+        booksActive = solid("books", F.Library),
         forYou = waveIcon("Fluent.forYou", 1.5f),
         forYouActive = waveIcon("Fluent.forYouActive", 2.3f),
         grid = line("grid", F.Grid),
@@ -313,6 +326,7 @@ private fun fluentIcons(): SonivellIcons {
         profile = line("profile", F.PersonCircle),
         profileActive = solid("profile", F.PersonCircle),
         trendUp = line("trendUp", F.ArrowTrending),
+        trendUpFilled = solid("trendUp", F.ArrowTrending),
         trendDown = line("trendDown", F.ArrowTrendingDown),
         fresh = line("fresh", F.StarEmphasis),
         recent = line("recent", F.Clock),

@@ -214,18 +214,23 @@ internal fun artTint(track: Track, adjust: (Color) -> Color = ::darken): Color {
     }
     var tint by remember(track.albumId) { mutableStateOf(fallback) }
     LaunchedEffect(track.artUri) {
-        val request = ImageRequest.Builder(context)
-            .data(track.artUri)
-            .size(48)
-            .allowHardware(false)
-            .build()
-        val result = context.imageLoader.execute(request) as? SuccessResult ?: return@LaunchedEffect
-        val color = withContext(Dispatchers.Default) {
-            runCatching { dominant(result.drawable.toBitmap(48, 48, Bitmap.Config.ARGB_8888)) }.getOrNull()
-        }
+        val color = corPrincipal(context, track.artUri)
         if (color != null) tint = adjust(color)
     }
     return tint
+}
+
+/** Cor dominante da capa em [arte], ou null se a música não tem capa. */
+internal suspend fun corPrincipal(context: android.content.Context, arte: Any?): Color? {
+    val request = ImageRequest.Builder(context)
+        .data(arte)
+        .size(48)
+        .allowHardware(false)
+        .build()
+    val result = context.imageLoader.execute(request) as? SuccessResult ?: return null
+    return withContext(Dispatchers.Default) {
+        runCatching { dominant(result.drawable.toBitmap(48, 48, Bitmap.Config.ARGB_8888)) }.getOrNull()
+    }
 }
 
 /** Média dos pixels com peso maior para os mais saturados e claros (evita um cinza lavado). */

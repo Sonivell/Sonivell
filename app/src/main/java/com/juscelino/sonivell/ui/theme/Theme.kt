@@ -68,7 +68,7 @@ enum class ThemeMode { AUTO, LIGHT, DARK }
  * claro (mais escura), para que texto e ícones na cor de destaque sigam legíveis.
  */
 enum class AccentChoice(val dark: Color, val light: Color) {
-    Lima(Color(0xFFC8F04A), Color(0xFF4A7300)),
+    Lima(Bloco.Lima, Color(0xFF4A7300)),
     Azul(Color(0xFF7CC4FF), Color(0xFF0B5FAA)),
     Laranja(Color(0xFFFF9F5A), Color(0xFFAD4A00)),
     Lilas(Color(0xFFE8A6FF), Color(0xFF8338A8)),
@@ -209,12 +209,17 @@ fun SonivellTheme(
         darkTheme -> accent.dark
         else -> accent.light
     }
+    val novo = style == UiStyle.SONIVELL
+    // Nas peças novas o destaque é sempre fundo, então vale o tom claro nos dois modos.
+    val destaque = if (dynamic) dynamicLightColorScheme(context).primaryContainer else accent.dark
     val base = when {
+        novo -> (if (darkTheme) blocosEscuro(destaque) else blocosClaro(destaque)).paraSonivell()
         !darkTheme -> lightColors(accentColor)
         else -> styleDarkColors(style, accentColor)
     }
     // A cor do sistema pode ser clara ou escura: o texto sobre ela segue a escolha do sistema.
-    val colors = if (dynamic) {
+    val blocos = if (novo) (if (darkTheme) blocosEscuro(destaque) else blocosClaro(destaque)) else base.paraBlocos(destaque)
+    val colors = if (dynamic && !novo) {
         base.copy(onAccent = if (darkTheme) dynamicDarkColorScheme(context).onPrimary else dynamicLightColorScheme(context).onPrimary)
     } else base
     val scheme = (if (darkTheme) darkColorScheme() else lightColorScheme()).copy(
@@ -231,15 +236,16 @@ fun SonivellTheme(
     // Um material só para todos os temas: o véu sobre a capa é o próprio fundo do tema, então
     // cada paleta (as escuras dos estilos e a clara) tinge o vidro com a própria cor.
     val material = GlassMaterial(
-        backdrop = artBackdrop && !reduceTransparency,
+        backdrop = artBackdrop && !reduceTransparency && !novo,
         // O Haze desfoca com RenderEffect a partir do Android 12; antes disso, barra sólida.
-        blur = !reduceTransparency && !powerSave && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+        blur = !novo && !reduceTransparency && !powerSave && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
         scrim = if (darkTheme) SCRIM_DARK else SCRIM_LIGHT,
     )
     androidx.compose.runtime.CompositionLocalProvider(
         LocalSonivellColors provides colors,
+        LocalBlocos provides blocos,
         LocalSonivellIcons provides iconStyle.icons(),
-        LocalGlass provides (glass && !reduceTransparency),
+        LocalGlass provides (glass && !reduceTransparency && !novo),
         LocalGlassMaterial provides material,
         LocalUiStyle provides style,
     ) {

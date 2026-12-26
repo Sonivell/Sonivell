@@ -690,6 +690,7 @@
     <string name="sv_most_sub">Top 100</string>
     <string name="sv_new">New</string>
     <string name="sv_new_sub">%1$,d in 30 days</string>
+    <string name="sv_recent_albums">Recently added</string>
     <string name="sv_flow_title">Your Flow today</string>
     <string name="sv_flow_sub">A sequence made for your moment.</string>
     <string name="sv_flow_desc">Based on what you listen to at this time, your recent skips and your favorites.</string>

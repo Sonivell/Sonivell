@@ -22,7 +22,7 @@ arrow_enter_up text_bullet_list_add subtract_circle re_order_dots_vertical recor
 share edit delete arrow_export_ltr weather_moon timer timer_off music_note_1 mic data_bar_vertical phone speaker_2
 speaker_1 arrow_sort home music_note_2 grid list person_circle arrow_trending arrow_trending_down star_emphasis
 clock star image image_off alert_on prohibited person_prohibited options save color vehicle_car play_circle
-arrow_swap data_trending cloud_arrow_up info
+library arrow_swap data_trending cloud_arrow_up info
 """.split()
 
 VARIANTS = ["regular", "filled"]
