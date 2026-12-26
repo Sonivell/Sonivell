@@ -76,7 +76,6 @@ import com.juscelino.sonivell.ui.components.IconBtn
 import com.juscelino.sonivell.ui.components.SectionLabel
 import com.juscelino.sonivell.ui.theme.screenBackground
 import com.juscelino.sonivell.ui.theme.AccentChoice
-import com.juscelino.sonivell.ui.theme.DarkBackground
 import com.juscelino.sonivell.ui.theme.IconStyle
 import com.juscelino.sonivell.ui.theme.icons
 import com.juscelino.sonivell.ui.theme.SonivellTheme
@@ -308,8 +307,6 @@ private fun searchEntries(smartAvailable: Boolean): List<SearchEntry> {
         add(e(R.string.settings_layout, null, SettingsPage.Aparencia))
         add(e(R.string.settings_theme, null, SettingsPage.Aparencia))
         add(e(R.string.settings_accent, null, SettingsPage.Aparencia))
-        add(e(R.string.settings_tinted_background, R.string.settings_tinted_background_hint, SettingsPage.Aparencia))
-        add(e(R.string.settings_black_background, null, SettingsPage.Aparencia))
         add(e(R.string.settings_icon_style, null, SettingsPage.Aparencia))
         add(e(R.string.settings_pause_unplug, R.string.settings_pause_unplug_hint, SettingsPage.Reproducao))
         add(e(R.string.settings_resume_connect, R.string.settings_resume_connect_hint, SettingsPage.Reproducao))
@@ -381,8 +378,8 @@ private fun AppearancePage(settings: AppSettings, actions: SettingsActions) {
     val c = SonivellTheme.colors
     // Prévia ao vivo: já usa o tema aplicado, então mostra o resultado de cada escolha.
     AppearancePreview()
-    // Os cinco estilos lado a lado, descritos pela assinatura visual (nunca por recursos: Flow, mapa
-    // musical, Momentos, Respira e Perfil existem em qualquer estilo).
+    // Os cinco estilos lado a lado, descritos pela assinatura visual (nunca por recursos: Flow e Perfil
+    // existem em qualquer estilo).
     Group(stringResource(R.string.settings_layout)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
@@ -461,16 +458,6 @@ private fun AppearancePage(settings: AppSettings, actions: SettingsActions) {
             themes.map { stringResource(it.second) },
             themes.indexOfFirst { it.first == settings.theme },
         ) { i -> actions.onUpdate { it.copy(theme = themes[i].first) } }
-        SwitchRow(stringResource(R.string.settings_tinted_background), stringResource(R.string.settings_tinted_background_hint), settings.tintedBackground) { on ->
-            actions.onUpdate { it.copy(tintedBackground = on) }
-        }
-        if (!settings.tintedBackground) {
-            SwitchRow(
-                stringResource(R.string.settings_black_background),
-                stringResource(if (c.isDark) R.string.settings_black_background_hint else R.string.settings_dark_background_hint),
-                settings.darkBackground == DarkBackground.Preto,
-            ) { on -> actions.onUpdate { it.copy(darkBackground = if (on) DarkBackground.Preto else DarkBackground.Grafite) } }
-        }
         // Vidro: o fundo com a capa só faz sentido com a transparência ligada.
         if (!settings.reduceTransparency) {
             SwitchRow(stringResource(R.string.settings_art_backdrop), stringResource(R.string.settings_art_backdrop_hint), settings.artBackdrop) { on ->

@@ -111,13 +111,9 @@ import com.juscelino.sonivell.data.usesSonivellScreens
 import com.juscelino.sonivell.ui.sonivell.BottomNavSonivell
 import com.juscelino.sonivell.ui.sonivell.MiniPlayerSonivell
 import com.juscelino.sonivell.ui.sonivell.SvAnalysisScreen
-import com.juscelino.sonivell.ui.sonivell.SvBreatheScreen
 import com.juscelino.sonivell.ui.sonivell.SvFlowScreen
 import com.juscelino.sonivell.ui.sonivell.SvHomeScreen
 import com.juscelino.sonivell.ui.sonivell.SvLibraryScreen
-import com.juscelino.sonivell.ui.sonivell.SvMapScreen
-import com.juscelino.sonivell.ui.sonivell.SvMomentsScreen
-import com.juscelino.sonivell.ui.sonivell.SvMood
 import com.juscelino.sonivell.ui.sonivell.SvProfileScreen
 import com.juscelino.sonivell.ui.sonivell.SvTab
 import com.juscelino.sonivell.ui.components.MiniPlayer
@@ -187,10 +183,7 @@ private object Routes {
     // Tema Sonivell
     const val PROFILE = "perfil"
     const val SV_FLOW = "sv-flow"
-    const val SV_MAP = "sv-mapa"
     const val SV_ANALYSIS = "sv-analise"
-    const val SV_MOMENTS = "sv-momentos"
-    const val SV_BREATHE = "sv-respira"
     fun tags(id: Long) = "tags/$id"
     fun auto(key: String) = "auto/$key"
     fun smartlist(id: Long) = "inteligente/$id"
@@ -534,7 +527,7 @@ private fun MainContent(vm: MainViewModel) {
 
     val chromeRoutes = remember {
         tabs.map { it.route }.toSet() + Routes.COLLECTIONS +
-            setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_MAP, Routes.SV_MOMENTS, Routes.SV_ANALYSIS)
+            setOf(Routes.SETTINGS, Routes.EQUALIZER, Routes.STATS, Routes.PROFILE, Routes.SV_FLOW, Routes.SV_ANALYSIS)
     }
     val showChrome = route in chromeRoutes
     val tabRoutes = remember { tabs.map { it.route }.toSet() }
@@ -739,7 +732,6 @@ private fun MainContent(vm: MainViewModel) {
                                         },
                                         onPlayMix = libraryActions.onPlayMix,
                                         onOpenFlow = { nav.navigate(Routes.SV_FLOW) },
-                                        onOpenMap = { nav.navigate(Routes.SV_MAP) },
                                         onOpenAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
                                         continueTrack = forYou.unfinished.firstOrNull(),
                                         continueAtMs = forYou.unfinished.firstOrNull()?.let { forYou.resumeAtMs[it.id] } ?: 0L,
@@ -793,9 +785,6 @@ private fun MainContent(vm: MainViewModel) {
                         contentPadding = listPadding,
                         onStats = { nav.navigate(Routes.STATS) },
                         onSettings = { nav.navigate(Routes.SETTINGS) },
-                        onMap = { nav.navigate(Routes.SV_MAP) },
-                        onMoments = { nav.navigate(Routes.SV_MOMENTS) },
-                        onBreathe = { nav.navigate(Routes.SV_BREATHE) },
                         onAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
                     )
                 }
@@ -810,47 +799,12 @@ private fun MainContent(vm: MainViewModel) {
                         onCustomize = { nav.navigate(Routes.SETTINGS) },
                     )
                 }
-                composable(Routes.SV_MAP) {
-                    SvMapScreen(
-                        genres = browse.genres,
-                        contentPadding = listPadding,
-                        onBack = { nav.popBackStack() },
-                        onOpenGenre = { nav.navigate(Routes.genre(it)) },
-                    )
-                }
                 composable(Routes.SV_ANALYSIS) {
                     SvAnalysisScreen(
                         progress = smartProgress,
                         smartAvailable = vm.smart.isAvailable,
                         contentPadding = listPadding,
                         onBack = { nav.popBackStack() },
-                    )
-                }
-                composable(Routes.SV_MOMENTS) {
-                    SvMomentsScreen(
-                        tracks = library.allTracks,
-                        contentPadding = listPadding,
-                        onBack = { nav.popBackStack() },
-                        onOpenAuto = { nav.navigate(Routes.auto(it)) },
-                    )
-                }
-                composable(Routes.SV_BREATHE) {
-                    SvBreatheScreen(
-                        isPlaying = player.isPlaying,
-                        contentPadding = listPadding,
-                        onBack = { nav.popBackStack() },
-                        onStart = {
-                            scope.launch {
-                                val found = vm.queryTracks(SvMood.Calmo.query)
-                                if (found.isEmpty()) toast(res.getString(R.string.mood_empty))
-                                else {
-                                    source = res.getString(R.string.sv_breathe_title)
-                                    vm.playMood(found)
-                                }
-                            }
-                        },
-                        onTogglePlay = vm.player::togglePlay,
-                        onTimer = { timerSheet = true },
                     )
                 }
 

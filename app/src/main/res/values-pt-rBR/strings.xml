@@ -376,10 +376,6 @@
     <string name="missing_year">Sem ano</string>
     <string name="accent_green">Verde</string>
     <string name="accent_cream">Creme</string>
-    <string name="settings_dark_background">Fundo do tema escuro</string>
-    <string name="background_graphite">Grafite</string>
-    <string name="background_black">Preto</string>
-    <string name="settings_dark_background_hint">Vale quando o tema escuro está em uso.</string>
     <!-- 2.0 -->
     <string name="tab_all">Tudo</string>
     <string name="greeting_morning">Bom dia</string>
@@ -490,8 +486,6 @@
     <string name="thanks_title">Agradecimentos</string>
     <string name="thanks_message">O motor Smart só foi possível neste projeto graças ao esforço de Nikita-sud e do seu projeto LatentJam.\nMeus sinceros agradecimentos.</string>
     <string name="thanks_link">Ver o LatentJam no GitHub</string>
-    <string name="settings_tinted_background">Fundo colorido</string>
-    <string name="settings_tinted_background_hint">Fundo e cartões no tom da cor de destaque, em todos os layouts</string>
     <string name="settings_art_backdrop">Fundo com a capa</string>
     <string name="settings_art_backdrop_hint">As telas ganham as cores da capa que está tocando, desfocada sob o tom do tema</string>
     <string name="settings_reduce_transparency">Reduzir transparência</string>
@@ -535,8 +529,6 @@
     <string name="settings_preview_artist">Vaya Con Dios</string>
     <string name="settings_legacy_show">Estilos antigos (Contraste, Clássica) ▸</string>
     <string name="settings_legacy_hide">Ocultar estilos antigos ▾</string>
-    <string name="settings_black_background">Fundo preto</string>
-    <string name="settings_black_background_hint">Preto puro no lugar do grafite, no tema escuro</string>
     <string name="widget_large_name">Sonivell · player</string>
     <string name="widget_small_name">Sonivell · compacto</string>
     <string name="widget_large_desc">Capa, música e controles</string>
@@ -709,10 +701,6 @@
     <string name="sv_all">Todas</string>
     <string name="sv_see_all">Ver todos</string>
     <string name="sv_songs_count">%1$,d músicas</string>
-    <string name="sv_map_title">Seu mapa musical</string>
-    <string name="sv_map_sub">Aqui está o universo da sua música.</string>
-    <string name="sv_map_explore">Explorar conexões</string>
-    <string name="sv_map_hint">Toque em um mundo para ver as músicas parecidas.</string>
     <string name="sv_analysis_title">Análise do som</string>
     <string name="sv_analysis_sub">O Sonivell está ouvindo sua biblioteca.</string>
     <string name="sv_analysis_done">analisado</string>
@@ -721,16 +709,6 @@
     <string name="sv_analysis_note">O Smart já funciona e melhora conforme a análise avança.</string>
     <string name="sv_analysis_private">Nada sai do seu aparelho.</string>
     <string name="sv_analysis_lite">Disponível na edição Smart.</string>
-    <string name="sv_moments_title">Momentos</string>
-    <string name="sv_moments_sub">Músicas que marcaram suas fases.</string>
-    <string name="sv_moments_now">Agora</string>
-    <string name="sv_moments_recall">Relembre um momento</string>
-    <string name="sv_moments_recall_hint">Toque para ouvir uma fase aleatória.</string>
-    <string name="sv_breathe_title">Respira</string>
-    <string name="sv_breathe_sub">Uma experiência sonora para desacelerar.</string>
-    <string name="sv_breathe_timer">Temporizador</string>
-    <string name="sv_breathe_swipe">Deslize para pausar</string>
-    <string name="sv_breathe_start">Ouvir agora</string>
     <string name="sv_profile_title">Sua jornada</string>
     <string name="sv_profile_sub">Sua jornada musical é única.</string>
     <string name="sv_stat_songs">músicas</string>
@@ -747,7 +725,6 @@
     <string name="sv_tagline">Sua história, em som.</string>
     <string name="sv_tagline_sub">O que te move, o que te acalma, o que te faz voltar.</string>
     <string name="sv_why_title">Por que tocou</string>
-    <string name="sv_discover">Descobrir</string>
     <string name="np_smart_on">Smart · fila pelo som</string>
     <string name="label_collection">Coleção</string>
     <string name="np_queue_by_sound">Fila pelo som</string>

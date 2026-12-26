@@ -63,7 +63,7 @@ import com.juscelino.sonivell.ui.theme.glassSurface
  * (sem onda), selos de som espacial e formato junto do tempo, play na cor de destaque e, embaixo,
  * um painel de vidro com "Fila pelo som · Smart" e os atalhos Este telefone · Letra · Fila.
  *
- * As cores vêm todas do tema (Grafite, Preto, Fundo colorido, Material You, Claro), então o mesmo
+ * As cores vêm todas do tema (escuro, claro, Material You), então o mesmo
  * desenho se ajusta a cada um; o tom do fundo vem da própria capa.
  */
 @Composable

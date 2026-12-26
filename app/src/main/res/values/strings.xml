@@ -385,10 +385,6 @@
     <string name="missing_year">No year</string>
     <string name="accent_green">Green</string>
     <string name="accent_cream">Cream</string>
-    <string name="settings_dark_background">Dark theme background</string>
-    <string name="background_graphite">Graphite</string>
-    <string name="background_black">Black</string>
-    <string name="settings_dark_background_hint">Applies when the dark theme is in use.</string>
     <!-- 2.0 -->
     <string name="tab_all">All</string>
     <string name="greeting_morning">Good morning</string>
@@ -499,8 +495,6 @@
     <string name="thanks_message">The Smart engine was only possible in this project thanks to the work of Nikita-sud and the LatentJam project.\nMy sincere thanks.</string>
     <string name="thanks_link">See LatentJam on GitHub</string>
     <string name="thanks_url" translatable="false">https://github.com/Nikita-sud/latentjam</string>
-    <string name="settings_tinted_background">Colored background</string>
-    <string name="settings_tinted_background_hint">Background and cards take the tone of the accent color, in every layout</string>
     <string name="settings_art_backdrop">Album art background</string>
     <string name="settings_art_backdrop_hint">Screens take the colors of the playing cover, blurred under the theme tone</string>
     <string name="settings_reduce_transparency">Reduce transparency</string>
@@ -541,8 +535,6 @@
     <string name="settings_preview_artist">Vaya Con Dios</string>
     <string name="settings_legacy_show">Older styles (Contrast, Classic) ▸</string>
     <string name="settings_legacy_hide">Hide older styles ▾</string>
-    <string name="settings_black_background">Black background</string>
-    <string name="settings_black_background_hint">Pure black instead of graphite in the dark theme</string>
     <string name="widget_large_name">Sonivell · player</string>
     <string name="widget_small_name">Sonivell · compacto</string>
     <string name="widget_large_desc">Cover, song and controls</string>
@@ -714,10 +706,6 @@
     <string name="sv_all">All</string>
     <string name="sv_see_all">See all</string>
     <string name="sv_songs_count">%1$,d songs</string>
-    <string name="sv_map_title">Your music map</string>
-    <string name="sv_map_sub">Here is the universe of your music.</string>
-    <string name="sv_map_explore">Explore connections</string>
-    <string name="sv_map_hint">Tap a world to see similar songs.</string>
     <string name="sv_analysis_title">Sound analysis</string>
     <string name="sv_analysis_sub">Sonivell is listening to your library.</string>
     <string name="sv_analysis_done">analyzed</string>
@@ -726,16 +714,6 @@
     <string name="sv_analysis_note">Smart already works and gets better as the analysis advances.</string>
     <string name="sv_analysis_private">Nothing leaves your device.</string>
     <string name="sv_analysis_lite">Available in the Smart edition.</string>
-    <string name="sv_moments_title">Moments</string>
-    <string name="sv_moments_sub">Songs that marked your phases.</string>
-    <string name="sv_moments_now">Now</string>
-    <string name="sv_moments_recall">Relive a moment</string>
-    <string name="sv_moments_recall_hint">Tap to hear a random phase.</string>
-    <string name="sv_breathe_title">Breathe</string>
-    <string name="sv_breathe_sub">A sound experience to slow down.</string>
-    <string name="sv_breathe_timer">Timer</string>
-    <string name="sv_breathe_swipe">Swipe down to pause</string>
-    <string name="sv_breathe_start">Listen now</string>
     <string name="sv_profile_title">Your journey</string>
     <string name="sv_profile_sub">Your musical journey is unique.</string>
     <string name="sv_stat_songs">songs</string>
@@ -752,7 +730,6 @@
     <string name="sv_tagline">Your story, in sound.</string>
     <string name="sv_tagline_sub">What moves you, what calms you, what makes you come back.</string>
     <string name="sv_why_title">Why it played</string>
-    <string name="sv_discover">Discover</string>
     <string name="np_smart_on">Smart · queue by sound</string>
     <string name="label_collection">Collection</string>
     <string name="np_queue_by_sound">Queue by sound</string>

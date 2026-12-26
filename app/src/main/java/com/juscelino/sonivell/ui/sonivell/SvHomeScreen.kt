@@ -61,7 +61,7 @@ import java.util.Calendar
 /**
  * Início do tema Sonivell (redesign): capas logo no topo, numa grade de atalhos (coleções e álbuns
  * recentes); o Flow de hoje como destaque, com o mosaico das capas e o único play na cor de destaque;
- * "Continuar ouvindo" só quando não é a faixa que já está tocando; os mixes pelo som e o mapa.
+ * "Continuar ouvindo" só quando não é a faixa que já está tocando; os mixes pelo som.
  * A grade "Sua biblioteca" saiu daqui: os mesmos filtros estão na aba Biblioteca.
  */
 @Composable
@@ -80,7 +80,6 @@ fun SvHomeScreen(
     @Suppress("UNUSED_PARAMETER") onOpenLibrary: (Int) -> Unit,
     onPlayMix: (Track) -> Unit,
     onOpenFlow: () -> Unit,
-    onOpenMap: () -> Unit,
     onOpenAnalysis: () -> Unit,
     /** Faixa que ficou pela metade e onde ela parou: o "Continuar ouvindo". */
     continueTrack: Track? = null,
@@ -232,14 +231,6 @@ fun SvHomeScreen(
             }
         }
 
-        SvRow(
-            title = stringResource(R.string.sv_map_title),
-            subtitle = stringResource(R.string.sv_map_sub),
-            onClick = onOpenMap,
-            art = { SvIconTile(icons.genre) },
-            elevation = 0.dp,
-            trailing = { Icon(icons.chevron, null, Modifier.size(20.dp), tint = nc.textSecondary) },
-        )
         if (smartAvailable && (smartProgress.running || smartProgress.analysed < smartProgress.total)) {
             SvRow(
                 title = stringResource(R.string.sv_analysis_title),

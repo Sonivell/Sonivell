@@ -80,13 +80,9 @@ enum class AccentChoice(val dark: Color, val light: Color) {
     Creme(Color(0xFFEFE3CC), Color(0xFF7A5A1E)),
 }
 
-/** Fundo do tema escuro: grafite (padrão do Sonivell) ou preto. */
-enum class DarkBackground { Grafite, Preto }
-
 /**
  * Paletas escuras de cada estilo (tokens da proposta visual). A estrutura é a mesma; mudam o fundo,
- * as superfícies, as linhas e os textos de apoio. Vale no modo escuro com o fundo grafite padrão;
- * fundo preto, fundo colorido e o modo claro seguem as paletas próprias.
+ * as superfícies, as linhas e os textos de apoio. O modo claro segue a paleta própria.
  */
 fun styleDarkColors(style: UiStyle, accent: Color): SonivellColors = when (style) {
     UiStyle.SONIVELL -> SonivellColors(
@@ -124,78 +120,6 @@ fun styleDarkColors(style: UiStyle, accent: Color): SonivellColors = when (style
 
 /** Estilo visual atual, para os componentes comuns ajustarem a assinatura (capa vazia, progresso…). */
 val LocalUiStyle = staticCompositionLocalOf { UiStyle.SONIVELL }
-
-/** Paleta escura em preto: fundo #121212, superfícies a partir de #191414 e texto secundário #B3B3B3. */
-fun blackColors(accent: Color) = SonivellColors(
-    background = Color(0xFF121212),
-    surface = Color(0xFF1F1B1B),
-    surfaceLow = Color(0xFF191414),
-    surfaceHigh = Color(0xFF2A2626),
-    outline = Color(0xFF3A3535),
-    track = Color(0xFF3E3E3E),
-    textPrimary = Color(0xFFFFFFFF),
-    textSecondary = Color(0xFFB3B3B3),
-    textTertiary = Color(0xFFD9D9D9),
-    accent = accent,
-    onAccent = Color(0xFF121212),
-    miniPlayer = Color(0xFF282424),
-    isDark = true,
-)
-
-/**
- * Paleta "fundo colorido": o fundo, as superfícies e os textos de apoio ganham o tom da cor de
- * destaque (como no mockup "fundo na cor do tema"). No escuro, tons bem fundos da cor; no
- * claro, tons pastel. Vale para qualquer layout.
- */
-fun tintedColors(accent: Color, dark: Boolean): SonivellColors {
-    val (h, sat, _) = accent.toHsl()
-    fun tone(s: Float, l: Float) = Color.hsl(h, (sat * s).coerceIn(0f, 1f), l)
-    return if (dark) SonivellColors(
-        background = tone(0.55f, 0.10f),
-        surface = tone(0.45f, 0.15f),
-        surfaceLow = tone(0.50f, 0.125f),
-        surfaceHigh = tone(0.42f, 0.19f),
-        outline = tone(0.38f, 0.25f),
-        track = tone(0.38f, 0.24f),
-        textPrimary = Color(0xFFF6F4F0),
-        textSecondary = tone(0.35f, 0.78f),
-        textTertiary = tone(0.25f, 0.88f),
-        accent = accent,
-        onAccent = tone(0.60f, 0.09f),
-        miniPlayer = tone(0.44f, 0.17f),
-        isDark = true,
-    ) else SonivellColors(
-        background = tone(0.55f, 0.955f),
-        surface = tone(0.45f, 0.91f),
-        surfaceLow = tone(0.50f, 0.935f),
-        surfaceHigh = tone(0.42f, 0.87f),
-        outline = tone(0.35f, 0.80f),
-        track = tone(0.35f, 0.84f),
-        textPrimary = Color(0xFF141518),
-        textSecondary = tone(0.30f, 0.33f),
-        textTertiary = tone(0.25f, 0.22f),
-        accent = accent,
-        onAccent = Color(0xFFFFFFFF),
-        miniPlayer = tone(0.44f, 0.89f),
-        isDark = false,
-    )
-}
-
-/** Matiz (0–360), saturação e luminosidade (0–1) de uma cor. */
-private fun Color.toHsl(): Triple<Float, Float, Float> {
-    val max = maxOf(red, green, blue)
-    val min = minOf(red, green, blue)
-    val l = (max + min) / 2f
-    val d = max - min
-    if (d == 0f) return Triple(0f, 0f, l)
-    val s = d / (1f - kotlin.math.abs(2f * l - 1f))
-    val h = when (max) {
-        red -> 60f * (((green - blue) / d) % 6f)
-        green -> 60f * ((blue - red) / d + 2f)
-        else -> 60f * ((red - green) / d + 4f)
-    }
-    return Triple((h + 360f) % 360f, s.coerceIn(0f, 1f), l)
-}
 
 object Accents {
     val Lima = Color(0xFFC8F04A)
@@ -263,9 +187,6 @@ fun SonivellTheme(
     accent: AccentChoice = AccentChoice.Lima,
     darkTheme: Boolean = true,
     iconStyle: IconStyle = IconStyle.FINO,
-    darkBackground: DarkBackground = DarkBackground.Grafite,
-    /** Fundo e superfícies no tom da cor de destaque, em qualquer layout. */
-    tintedBackground: Boolean = false,
     /** Cor de destaque tirada do papel de parede (Material You, Android 12+). */
     systemColors: Boolean = false,
     /** Cartões em vidro: translúcidos, com sombra e brilho. Ligado em todos os temas. */
@@ -289,9 +210,7 @@ fun SonivellTheme(
         else -> accent.light
     }
     val base = when {
-        tintedBackground -> tintedColors(accentColor, darkTheme)
         !darkTheme -> lightColors(accentColor)
-        darkBackground == DarkBackground.Preto -> blackColors(accentColor)
         else -> styleDarkColors(style, accentColor)
     }
     // A cor do sistema pode ser clara ou escura: o texto sobre ela segue a escolha do sistema.
@@ -310,17 +229,12 @@ fun SonivellTheme(
         outline = colors.outline,
     )
     // Um material só para todos os temas: o véu sobre a capa é o próprio fundo do tema, então
-    // Grafite, Preto, Fundo colorido, Material You e Claro tingem o vidro com a cor de cada um.
+    // cada paleta (as escuras dos estilos e a clara) tinge o vidro com a própria cor.
     val material = GlassMaterial(
         backdrop = artBackdrop && !reduceTransparency,
         // O Haze desfoca com RenderEffect a partir do Android 12; antes disso, barra sólida.
         blur = !reduceTransparency && !powerSave && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
-        scrim = when {
-            !darkTheme -> SCRIM_LIGHT
-            tintedBackground -> SCRIM_TINTED
-            darkBackground == DarkBackground.Preto -> SCRIM_BLACK
-            else -> SCRIM_DARK
-        },
+        scrim = if (darkTheme) SCRIM_DARK else SCRIM_LIGHT,
     )
     androidx.compose.runtime.CompositionLocalProvider(
         LocalSonivellColors provides colors,

@@ -171,8 +171,6 @@ data class GlassMaterial(
 val LocalGlassMaterial = staticCompositionLocalOf { GlassMaterial() }
 
 internal const val SCRIM_DARK = 0.80f
-internal const val SCRIM_BLACK = 0.88f
-internal const val SCRIM_TINTED = 0.74f
 // Claro: quase branco puro, como no iOS; a capa só tinge de leve.
 internal const val SCRIM_LIGHT = 0.90f
 
