@@ -149,6 +149,6 @@ private fun Medio(icone: ImageVector, nome: String, altura: Dp, modifier: Modifi
         // Com a letra grande o nome vale mais que o desenho.
         val grande = LocalDensity.current.fontScale > 1.3f
         if (!grande) Icon(icone, null, Modifier.size(20.dp), tint = Bloco.Tinta)
-        Text(nome, color = Bloco.Tinta, style = Textos.nomeDaFila, maxLines = if (grande) 2 else 1, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+        Text(nome, color = Bloco.Tinta, style = if (grande) Textos.nome else Textos.nomeDaFila, maxLines = if (grande) 2 else 1, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }

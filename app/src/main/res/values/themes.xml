@@ -7,6 +7,6 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
     <color name="fundo">#FFF6F6F3</color>
-    <color name="grafite">#FF0E0F11</color>
+    <color name="grafite">#FF0E1116</color>
     <color name="lima">#FFC8F04A</color>
 </resources>

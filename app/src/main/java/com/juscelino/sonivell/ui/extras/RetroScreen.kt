@@ -46,6 +46,7 @@ import com.juscelino.sonivell.ui.components.BlocoCor
 import com.juscelino.sonivell.ui.components.Botao
 import com.juscelino.sonivell.ui.components.BotaoIcone
 import com.juscelino.sonivell.ui.components.IconesDoSistemaEscuros
+import com.juscelino.sonivell.ui.components.NumeroGigante
 import com.juscelino.sonivell.ui.components.TipoBotao
 import com.juscelino.sonivell.ui.components.Titulo
 import com.juscelino.sonivell.ui.theme.Bloco
@@ -84,7 +85,7 @@ fun RetroScreen(stats: StatsState, contentPadding: PaddingValues, onBack: () -> 
                 return@Column
             }
             // Três dígitos ou letra grande do Android: um degrau menor, para o número não sair da tela.
-            Titulo("$numero", if (numero < 100 && LocalDensity.current.fontScale <= 1.15f) Titulos.cartaz else Titulos.numeroGigante, cor = Bloco.Tinta, maxLinhas = 1)
+            NumeroGigante("$numero", if (numero < 100 && LocalDensity.current.fontScale <= 1.15f) Titulos.cartaz else Titulos.numeroGigante)
             Titulo(unidade, Titulos.unidade, cor = Bloco.Tinta, maxLinhas = 1)
             Text(stringResource(R.string.retro_tracks, stats.distinctTracks, stats.firstListens), color = Bloco.Tinta, style = Textos.aviso)
             if (musica != null) BlocoCor(Bloco.Lilas, onClick = onPlayTop) {
