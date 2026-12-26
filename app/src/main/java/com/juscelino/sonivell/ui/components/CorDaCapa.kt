@@ -2,6 +2,7 @@ package com.juscelino.sonivell.ui.components
 
 import android.app.Activity
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import android.content.Context
 import android.graphics.Bitmap
@@ -35,13 +36,13 @@ import com.juscelino.sonivell.ui.theme.corDeBloco
  * nova não carrega, fica a da anterior.
  */
 @Composable
-fun corDaCapa(track: Track): Color {
+fun corDaCapa(track: Track, animar: Boolean = true): Color {
     val context = LocalContext.current
     var cor by remember { mutableStateOf<Color?>(null) }
     LaunchedEffect(track.artUri, track.albumId) {
         cor = corDeBloco(corPrincipal(context, track.artUri) ?: corDaCapaGerada(track))
     }
-    val animada by animateColorAsState(cor ?: corDeBloco(corDaCapaGerada(track)), tween(400), label = "cor da capa")
+    val animada by animateColorAsState(cor ?: corDeBloco(corDaCapaGerada(track)), if (animar) tween(400) else snap(), label = "cor da capa")
     return animada
 }
 

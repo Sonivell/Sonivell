@@ -1,50 +1,61 @@
 package com.juscelino.sonivell.ui.organize
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.R
 import com.juscelino.sonivell.data.DuplicateGroup
 import com.juscelino.sonivell.data.MetadataIssues
 import com.juscelino.sonivell.data.Track
-import com.juscelino.sonivell.data.formatDuration
 import com.juscelino.sonivell.ui.components.AlbumArt
-import com.juscelino.sonivell.ui.components.Chip
-import com.juscelino.sonivell.ui.components.IconBtn
-import com.juscelino.sonivell.ui.components.SectionLabel
-import com.juscelino.sonivell.ui.components.TrackRow
-import com.juscelino.sonivell.ui.theme.screenBackground
+import com.juscelino.sonivell.ui.components.Botao
+import com.juscelino.sonivell.ui.components.Cabecalho
+import com.juscelino.sonivell.ui.components.Cartao
+import com.juscelino.sonivell.ui.components.Etiqueta
+import com.juscelino.sonivell.ui.components.Lado
+import com.juscelino.sonivell.ui.components.LadrilhoIcone
+import com.juscelino.sonivell.ui.components.Linha
+import com.juscelino.sonivell.ui.components.ListaVazia
+import com.juscelino.sonivell.ui.components.Segmentos
+import com.juscelino.sonivell.ui.components.TelaLista
+import com.juscelino.sonivell.ui.components.TipoBotao
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.components.TituloSecao
+import com.juscelino.sonivell.ui.components.parte
+import com.juscelino.sonivell.ui.sonivell.count
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.theme.SonivellTheme
+import com.juscelino.sonivell.ui.theme.Textos
+import com.juscelino.sonivell.ui.theme.Titulos
 import java.util.Locale
-import com.juscelino.sonivell.ui.theme.cardSurface
 
 data class OrganizeActions(
     val onBack: () -> Unit,
@@ -53,8 +64,10 @@ data class OrganizeActions(
     val onNotDuplicate: (DuplicateGroup) -> Unit,
     val onPlay: (Track) -> Unit,
     val onResetIgnored: () -> Unit,
+    val onEdit: (Track) -> Unit = {},
 )
 
+/** Organizar biblioteca: as músicas repetidas e as que estão sem alguma informação. */
 @Composable
 fun OrganizeScreen(
     duplicates: List<DuplicateGroup>,
@@ -62,121 +75,111 @@ fun OrganizeScreen(
     canDelete: Boolean,
     contentPadding: PaddingValues,
     actions: OrganizeActions,
+    abaInicial: Int = 0,
 ) {
-    val c = SonivellTheme.colors
-    var tab by rememberSaveable { mutableStateOf(0) }
-    var openIssue by rememberSaveable { mutableStateOf(-1) }
-    LazyColumn(
-        Modifier.fillMaxSize().screenBackground(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = contentPadding.calculateTopPadding() + 8.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                IconBtn(SonivellTheme.icons.back, stringResource(R.string.cd_back), actions.onBack, background = c.surface)
-                Text(stringResource(R.string.organize), style = MaterialTheme.typography.displaySmall, color = c.textPrimary)
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip(stringResource(R.string.duplicates) + " · ${duplicates.size}", selected = tab == 0) { tab = 0 }
-                Chip(stringResource(R.string.missing_tags) + " · ${issues.total}", selected = tab == 1) { tab = 1 }
-            }
-        }
+    val c = LocalBlocos.current
+    var tab by rememberSaveable { mutableIntStateOf(abaInicial) }
+    val grupos = listOf(
+        R.string.missing_genre to issues.noGenre,
+        R.string.missing_year to issues.noYear,
+        R.string.missing_album to issues.noAlbum,
+        R.string.missing_artist to issues.noArtist,
+        R.string.missing_title to issues.noTitle,
+    )
+    var aberto by rememberSaveable { mutableIntStateOf(-1) }
+    // Abre já no menor grupo que tem música: é o mais rápido de resolver.
+    val mostrado = if (aberto >= 0) aberto else grupos.withIndex().filter { it.value.second.isNotEmpty() }.minByOrNull { it.value.second.size }?.index ?: 0
+
+    TelaLista(contentPadding) {
+        parte("titulo", topo = 0.dp) { Cabecalho(stringResource(R.string.organize), actions.onBack) }
+        parte("abas") { Segmentos(listOf(stringResource(R.string.duplicates), stringResource(R.string.missing_tags)), tab, { tab = it }) }
         if (tab == 0) {
-            item {
-                Text(stringResource(R.string.duplicates_hint), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-            }
             if (duplicates.isEmpty()) {
-                item { Text(stringResource(R.string.duplicates_none), style = MaterialTheme.typography.bodyLarge, color = c.textPrimary) }
+                parte("sem-duplicatas") { ListaVazia(stringResource(R.string.duplicates_none_title), stringResource(R.string.duplicates_none), null) {} }
+            } else {
+                parte("dica") { Text(stringResource(R.string.duplicates_hint), color = c.apoio, style = Textos.explicacao) }
             }
-            items(duplicates, key = { it.key + it.tracks.first().id }) { g -> DuplicateCard(g, canDelete, actions) }
-            item {
-                Text(
-                    stringResource(R.string.duplicates_reset),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = c.accent,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = actions.onResetIgnored).padding(vertical = 8.dp),
-                )
+            items(duplicates, key = { it.key + it.tracks.first().id }) { g -> Column(Lado.padding(top = 16.dp)) { Duplicata(g, canDelete, actions) } }
+            if (duplicates.isNotEmpty() && canDelete) {
+                parte("aviso") { Text(stringResource(R.string.duplicates_confirm), Modifier.fillMaxWidth(), color = c.apoio, style = Textos.apoioMaior, textAlign = TextAlign.Center) }
+            }
+            parte("rever", topo = 8.dp) {
+                Botao(stringResource(R.string.duplicates_reset), actions.onResetIgnored, Modifier.fillMaxWidth(), TipoBotao.Neutro, fundoProprio = Color.Transparent)
             }
         } else {
-            item { Text(stringResource(R.string.missing_hint), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary) }
-            val groups = listOf(
-                R.string.missing_title to issues.noTitle,
-                R.string.missing_artist to issues.noArtist,
-                R.string.missing_album to issues.noAlbum,
-                R.string.missing_genre to issues.noGenre,
-                R.string.missing_year to issues.noYear,
-            )
-            groups.forEachIndexed { i, (label, tracks) ->
-                item(key = "issue-$i") {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                            // Item de lista longa: vidro sem sombra (a sombra por item pesa na rolagem).
-                            .cardSurface(RoundedCornerShape(14.dp), elevation = 0.dp)
-                            .clickable(enabled = tracks.isNotEmpty()) { openIssue = if (openIssue == i) -1 else i }
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(stringResource(label), style = MaterialTheme.typography.titleMedium, color = c.textPrimary, modifier = Modifier.weight(1f))
-                        Text(pluralStringResource(R.plurals.songs_count, tracks.size, tracks.size), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
+            if (issues.total == 0) {
+                parte("tudo-certo") { ListaVazia(stringResource(R.string.missing_none_title), stringResource(R.string.missing_none), null) {} }
+                return@TelaLista
+            }
+            parte("numeros", topo = 18.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+                    // "Sem título" quase nunca acontece: só entra quando existe.
+                    grupos.filterIndexed { i, g -> i < 4 || g.second.isNotEmpty() }.withIndex().chunked(2).forEach { par ->
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+                            par.forEach { (i, g) ->
+                                NumeroDoGrupo(count(g.second.size), stringResource(g.first), listOf(Bloco.Pessego, Bloco.Lilas).getOrNull(i), i == mostrado, Modifier.weight(1f).fillMaxHeight()) { aberto = i }
+                            }
+                        }
                     }
                 }
-                if (openIssue == i) {
-                    items(tracks.take(100), key = { "issue-$i-${it.id}" }) { t ->
-                        TrackRow(t, onClick = { actions.onPlay(t) })
-                    }
-                }
+            }
+            val (nome, faixas) = grupos[mostrado]
+            parte("lista-titulo", topo = 18.dp) { TituloSecao(stringResource(nome)) }
+            items(faixas.take(100), key = { "g$mostrado-${it.id}" }) { t ->
+                Linha(
+                    t.title, t.folder.trimEnd('/').substringAfterLast('/').ifBlank { t.artist }, { actions.onPlay(t) }, Lado,
+                    arte = { LadrilhoIcone(SonivellTheme.icons.questionFilled, lado = 52.dp) },
+                ) { Botao(stringResource(R.string.edit), { actions.onEdit(t) }, tipo = TipoBotao.Neutro, altura = 44.dp, estilo = Textos.botaoMenor, margem = 14.dp) }
             }
         }
     }
 }
 
 @Composable
-private fun DuplicateCard(g: DuplicateGroup, canDelete: Boolean, actions: OrganizeActions) {
-    val c = SonivellTheme.colors
+private fun NumeroDoGrupo(valor: String, nome: String, cor: Color?, aberto: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalBlocos.current
     Column(
-        Modifier.fillMaxWidth().cardSurface(RoundedCornerShape(18.dp)).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier
+            .clip(RoundedCornerShape(Medidas.cantoCartao))
+            .background(cor ?: c.cartao)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { selected = aberto }
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(g.keep.title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(g.keep.artist, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        g.tracks.forEach { t ->
-            val keep = t.id == g.keep.id
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .then(if (keep) Modifier.border(1.dp, c.accent, RoundedCornerShape(12.dp)) else Modifier)
-                    .clickable { actions.onPlay(t) }
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                AlbumArt(t, Modifier.size(40.dp))
-                Column(Modifier.weight(1f)) {
-                    val size = t.sizeBytes?.let { String.format(Locale.getDefault(), "%.1f MB", it / 1_048_576f) }
-                    Text(
-                        listOfNotNull(t.formatLabel, size, formatDuration(t.durationMs)).joinToString(" · "),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = c.textPrimary,
-                    )
-                    Text(t.folder.ifBlank { t.fileName.orEmpty() }, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                if (keep) {
-                    Box(Modifier.clip(RoundedCornerShape(6.dp)).background(c.accent).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                        Text(stringResource(R.string.keep), style = MaterialTheme.typography.labelMedium, color = c.onAccent)
-                    }
-                }
+        Titulo(valor, Titulos.tela, cor = if (cor != null) Bloco.Tinta else c.texto)
+        Text(nome, color = if (cor != null) Bloco.Tinta else c.apoio, style = Textos.sobreBloco)
+    }
+}
+
+@Composable
+private fun Duplicata(g: DuplicateGroup, canDelete: Boolean, actions: OrganizeActions) {
+    val c = LocalBlocos.current
+    Cartao {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Titulo(g.keep.title, Titulos.secao, maxLinhas = 2)
+                Text(g.keep.artist, color = c.apoio, style = Textos.apoioMaior)
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (canDelete) {
-                Chip(stringResource(R.string.delete_others), selected = true) { actions.onDeleteCopies(g.tracks.filter { it.id != g.keep.id }) }
+            g.tracks.forEach { t ->
+                val tamanho = t.sizeBytes?.let { String.format(Locale.getDefault(), "%.1f MB", it / 1_048_576f) }
+                Linha(
+                    t.formatLabel ?: t.fileName.orEmpty(),
+                    listOfNotNull(t.folder.trimEnd('/').substringAfterLast('/').ifBlank { null }, tamanho).joinToString(" · "),
+                    { actions.onPlay(t) },
+                    arte = { AlbumArt(t, Modifier.size(48.dp), corner = 12.dp) },
+                ) { if (t.id == g.keep.id) Etiqueta(stringResource(R.string.keep), c.destaque) }
             }
-            Chip(stringResource(R.string.not_duplicates), selected = false) { actions.onNotDuplicate(g) }
+            Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (canDelete) Botao(
+                    stringResource(R.string.delete_others), { actions.onDeleteCopies(g.tracks.filter { it.id != g.keep.id }) }, Modifier.weight(1f), TipoBotao.Perigo,
+                    altura = 48.dp, estilo = Textos.botaoMenor, margem = 8.dp, fundoProprio = c.alto,
+                )
+                Botao(
+                    stringResource(R.string.not_duplicates), { actions.onNotDuplicate(g) }, Modifier.weight(1f), TipoBotao.Neutro,
+                    altura = 48.dp, estilo = Textos.botaoMenor, margem = 8.dp, fundoProprio = Color.Transparent,
+                )
+            }
         }
     }
 }

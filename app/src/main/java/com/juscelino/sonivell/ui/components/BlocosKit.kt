@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -194,6 +195,7 @@ fun Linha(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     arte: (@Composable () -> Unit)? = null,
+    linhasApoio: Int = 3,
     fim: @Composable RowScope.() -> Unit = {},
 ) {
     val c = LocalBlocos.current
@@ -210,7 +212,7 @@ fun Linha(
             arte?.invoke()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(titulo, color = c.texto, style = Textos.nome, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!apoio.isNullOrEmpty()) Text(apoio, color = c.apoio, style = Textos.apoio, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!apoio.isNullOrEmpty()) Text(apoio, color = c.apoio, style = Textos.apoio, maxLines = linhasApoio, overflow = TextOverflow.Ellipsis)
             }
         }
         fim()
@@ -314,3 +316,40 @@ fun Barras(valores: List<Float>, forte: (Int) -> Boolean, corForte: Color, corFr
         }
     }
 }
+
+/** Gráfico num cartão: a maior barra se destaca, e cada uma diz o valor ao leitor de tela. */
+@Composable
+fun Grafico(valores: List<Long>, nomes: List<String>, unidade: String, modifier: Modifier = Modifier, altura: Dp = 100.dp) {
+    val c = LocalBlocos.current
+    val maior = (valores.maxOrNull() ?: 0L).coerceAtLeast(1L)
+    val destacada = valores.indexOf(maior)
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(Medidas.cantoBloco)).background(c.cartao).padding(Medidas.dentroBloco),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        valores.forEachIndexed { i, v ->
+            val nome = nomes.getOrElse(i) { "" }
+            Column(
+                Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "$nome, $v $unidade" },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height((altura * (v.toFloat() / maior)).coerceAtLeast(8.dp))
+                        .clip(RoundedCornerShape(8.dp)).background(if (i == destacada) c.barra else c.alto),
+                )
+                Text(nome, color = c.texto, style = Textos.aba, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+/** Barras de uma análise que anda: as cheias mostram quanto já foi. */
+@Composable
+fun BarrasDaAnalise(fracao: Float, modifier: Modifier = Modifier, altura: Dp = 130.dp) {
+    val cheias = kotlin.math.round(fracao.coerceIn(0f, 1f) * FormaDaAnalise.size).toInt()
+    Barras(FormaDaAnalise, { it < cheias }, Bloco.Tinta, Bloco.Tinta.copy(alpha = 0.16f), modifier, altura)
+}
+
+private val FormaDaAnalise = listOf(.33f, .6f, .87f, .47f, .8f, 1f, .67f, .93f, .53f, .73f, .4f)

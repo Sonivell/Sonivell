@@ -216,7 +216,7 @@
     <string name="eq_headphones">Fone de ouvido</string>
     <string name="eq_speaker">Alto-falante</string>
     <string name="settings_artist_variety">Variedade de artistas</string>
-    <string name="settings_artist_variety_hint">O quanto o Smart evita várias músicas seguidas do mesmo artista.</string>
+    <string name="settings_artist_variety_hint">O quanto o Smart evita várias músicas seguidas do mesmo artista</string>
     <string name="variety_0">Desligada</string>
     <string name="variety_1">Baixa</string>
     <string name="variety_2">Média</string>
@@ -235,7 +235,7 @@
     <string name="settings_refresh_hint">Procurar músicas novas ou removidas</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_version">Sonivell %1$s</string>
-    <string name="settings_privacy">Tudo acontece neste celular: sem conta, sem internet, nada é enviado para lugar nenhum.</string>
+    <string name="settings_privacy">Tudo acontece neste celular: sem conta, nada é enviado para lugar nenhum. A internet só é usada para atualizar o app, quando você pede.</string>
     <string name="settings_credits_smart">O Smart usa o motor do LatentJam (Apache License 2.0).</string>
     <string name="settings_credits_icons">Ícones do Phosphor (MIT License), Copyright (c) 2023 Phosphor Icons.</string>
     <string name="settings_reset">Restaurar ajustes padrão</string>
@@ -251,8 +251,8 @@
     <string name="stats_empty">Nada registrado neste período ainda. Ouça um pouco e volte aqui.</string>
     <string name="stats_listened">Tempo ouvindo</string>
     <string name="stats_plays">Reproduções</string>
-    <string name="stats_distinct">Músicas diferentes</string>
-    <string name="stats_first">Primeiras escutas</string>
+    <string name="stats_distinct">músicas diferentes</string>
+    <string name="stats_first">primeiras escutas</string>
     <string name="stats_more">%1$,d%% a mais que no período anterior</string>
     <string name="stats_less">%1$,d%% a menos que no período anterior</string>
     <string name="stats_top_tracks">Músicas mais ouvidas</string>
@@ -287,16 +287,16 @@
     <string name="lyrics_earlier">Mostrar a letra antes</string>
     <string name="lyrics_later">Mostrar a letra depois</string>
     <string name="settings_normalize">Normalizar volume</string>
-    <string name="settings_normalize_hint">Usa o ReplayGain dos arquivos para as músicas tocarem num volume parecido</string>
+    <string name="settings_normalize_hint">As músicas tocam num volume parecido</string>
     <string name="settings_crossfade">Crossfade</string>
-    <string name="settings_crossfade_hint">O fim de uma música some enquanto a próxima entra, as duas juntas por um instante. Só quando a faixa acaba sozinha; pular corta na hora.</string>
+    <string name="settings_crossfade_hint">Só quando a faixa acaba sozinha; pular corta na hora</string>
     <string name="settings_crossfade_length">Duração da transição</string>
     <string name="settings_crossfade_length_smart">Duração da transição (nas filas Smart, o meio da faixa de ajuste)</string>
     <string name="seconds_short">%,d s</string>
     <string name="settings_crossfade_smart">Deixar o Smart adaptar a duração</string>
-    <string name="settings_crossfade_smart_hint">Nas filas Smart, músicas que soam parecidas ganham uma mistura mais longa, e mudanças grandes, uma mais curta.</string>
+    <string name="settings_crossfade_smart_hint">Músicas parecidas ganham uma mistura mais longa</string>
     <string name="settings_crossfade_albums">Manter álbuns inteiros</string>
-    <string name="settings_crossfade_albums_hint">Sem crossfade entre faixas do mesmo álbum, para discos ao vivo e sem pausa tocarem como foram gravados.</string>
+    <string name="settings_crossfade_albums_hint">Sem crossfade entre faixas do mesmo álbum</string>
     <!-- Fase 3: inteligência -->
     <string name="search_none">Nada encontrado. Tente menos palavras ou outra grafia.</string>
     <string name="search_semantic">Combinam com o estilo</string>
@@ -358,8 +358,8 @@
     <string name="organize_hint">Duplicatas e músicas sem informação</string>
     <string name="duplicates">Duplicatas</string>
     <string name="missing_tags">Sem informação</string>
-    <string name="duplicates_hint">Mesmo artista e título, com duração quase igual. Versões ao vivo, remix e acústicas ficam separadas. A cópia destacada é a que vale manter (formato sem perdas, arquivo maior).</string>
-    <string name="duplicates_none">Nenhuma duplicata encontrada.</string>
+    <string name="duplicates_hint">Mesmo artista e título, com duração quase igual. Ao vivo, remix e acústicas ficam separadas.</string>
+    <string name="duplicates_none">Não achamos músicas duplicadas na sua biblioteca.</string>
     <string name="duplicates_reset">Mostrar de novo as marcadas como “não são duplicatas”</string>
     <string name="keep">Manter</string>
     <string name="delete_others">Excluir as outras</string>
@@ -424,17 +424,17 @@
     <string name="mode_repeat_one">Repetir 1</string>
     <string name="settings_layout">Estilo</string>
     <string name="layout_ondas">Ondas</string>
-    <string name="layout_ondas_hint">Explicativo: a onda em todo progresso e o porquê de cada escolha do Smart</string>
+    <string name="layout_ondas_hint">As mesmas telas sobre um fundo verde-mar</string>
     <string name="layout_contrast">Contraste</string>
-    <string name="layout_contrast_hint">Intenso: o player toma a cor da capa e o branco marca as ações</string>
+    <string name="layout_contrast_hint">As mesmas telas sobre um fundo vinho</string>
     <string name="layout_classic">Clássico</string>
-    <string name="layout_classic_hint">Sóbrio: capas reais, linha de progresso e rótulos em caixa-alta</string>
+    <string name="layout_classic_hint">As mesmas telas num grafite sóbrio</string>
     <string name="icon_style_line">Regular</string>
     <string name="cd_expand_panel">Abrir painel</string>
     <string name="cd_collapse_panel">Minimizar painel</string>
     <string name="taste_section">O que o Smart aprendeu</string>
     <string name="taste_learn">Aprender o meu gosto</string>
-    <string name="taste_learn_hint">Treina um modelo pequeno neste celular com o que você ouve até o fim e o que você pula. As filas do Smart puxam para o seu gosto. Nada sai do aparelho.</string>
+    <string name="taste_learn_hint">Com o que você ouve até o fim e o que você pula. Nada sai do aparelho.</string>
     <string name="taste_not_yet">Ainda aprendendo: ouça algumas músicas (umas até o fim, pule outras) e o primeiro treino acontece sozinho.</string>
     <string name="taste_trained">Treinado com %1$,d escutas %2$s</string>
     <string name="taste_accuracy">acerta %1$,d%% dos pulos recentes</string>
@@ -470,7 +470,7 @@
     <string name="browse_loading_sub">Os gêneros e as décadas aparecem quando a leitura terminar.</string>
     <string name="browse_no_genres">Nenhum gênero encontrado nas tags das suas músicas.</string>
     <string name="layout_essencial">Essencial</string>
-    <string name="layout_essencial_hint">Limpo: capas grandes e nenhum enfeite</string>
+    <string name="layout_essencial_hint">As mesmas telas em cinza neutro, sem tom de cor</string>
     <string name="ess_continue">Continuar</string>
     <string name="ess_remaining">faltam %1$s</string>
     <string name="ess_mixes">Seus mixes</string>
@@ -481,14 +481,14 @@
     <string name="ess_recent">Recentes</string>
     <string name="ess_recent_sub">Adicionadas</string>
     <string name="thanks_title">Agradecimentos</string>
-    <string name="thanks_message">O motor Smart só foi possível neste projeto graças ao esforço de Nikita-sud e do seu projeto LatentJam.\nMeus sinceros agradecimentos.</string>
+    <string name="thanks_message">O motor Smart só foi possível graças ao esforço de Nikita-sud. Meus sinceros agradecimentos.</string>
     <string name="thanks_link">Ver o LatentJam no GitHub</string>
     <string name="settings_art_backdrop">Fundo com a capa</string>
-    <string name="settings_art_backdrop_hint">As telas ganham as cores da capa que está tocando, desfocada sob o tom do tema</string>
+    <string name="settings_art_backdrop_hint">As telas ganham as cores da capa que está tocando</string>
     <string name="settings_reduce_transparency">Reduzir transparência</string>
     <string name="settings_reduce_transparency_hint">Barras e cartões sólidos, sem desfoque. Na economia de bateria o desfoque também para</string>
     <string name="settings_system_colors">Cores do Android</string>
-    <string name="settings_system_colors_hint">Usa a cor do papel de parede (Material You) no lugar da cor de destaque</string>
+    <string name="settings_system_colors_hint">Usa a cor do papel de parede no lugar da cor de destaque</string>
     <plurals name="lib_tags_banner">
         <item quantity="one">%,d música com tags para arrumar</item>
         <item quantity="many">%,d músicas com tags para arrumar</item>
@@ -533,13 +533,13 @@
     <string name="widget_idle_title">Sonivell</string>
     <string name="widget_idle_sub">Toque para abrir</string>
     <string name="settings_resume_connect">Retomar ao conectar</string>
-    <string name="settings_resume_connect_hint">Volta a tocar quando um fone ou Bluetooth conecta, se o Sonivell estava tocando há pouco</string>
+    <string name="settings_resume_connect_hint">Volta a tocar quando um fone ou Bluetooth conecta</string>
     <string name="settings_speed">Velocidade</string>
     <string name="settings_skip_silence">Pular silêncio</string>
     <string name="settings_skip_silence_hint">Corta pausas em podcasts, aulas e audiolivros</string>
     <string name="group_spatial">Som espacial</string>
     <string name="settings_spatial">Som espacial do Sonivell</string>
-    <string name="settings_spatial_hint">No fone, a música estéreo soa como caixas em volta de você, e não dentro da cabeça</string>
+    <string name="settings_spatial_hint">No fone, a música soa como caixas em volta de você</string>
     <string name="settings_system_spatial">Áudio espacial do aparelho</string>
     <string name="settings_system_spatial_unsupported">Precisa do Android 12L ou mais novo. Multicanal e Dolby Atmos tocam mesmo assim quando o aparelho decodifica</string>
     <string name="settings_system_spatial_none">Este aparelho não tem áudio espacial. Multicanal e Dolby Atmos tocam mesmo assim quando ele decodifica</string>
@@ -551,11 +551,11 @@
     <string name="spatial_badge_channels">Multicanal %1$s</string>
     <string name="spatial_badge_sonivell">Som espacial</string>
     <string name="settings_eq_per_output">Equalizador por saída</string>
-    <string name="settings_eq_per_output_hint">Guarda um ajuste para fone, Bluetooth e alto-falante, e troca sozinho</string>
+    <string name="settings_eq_per_output_hint">Guarda um ajuste para fone, Bluetooth e alto-falante</string>
     <string name="settings_auto_refresh">Atualizar sozinha</string>
     <string name="settings_auto_refresh_hint">Músicas novas aparecem assim que chegam ao aparelho</string>
     <string name="settings_min_duration">Ignorar áudios curtos</string>
-    <string name="settings_min_duration_hint">Deixa áudios de mensagem, gravações e sons de notificação fora da biblioteca</string>
+    <string name="settings_min_duration_hint">Deixa mensagens, gravações e sons de notificação de fora</string>
     <string name="settings_min_duration_off">Não</string>
     <string name="settings_ignored_folders">Pastas na biblioteca</string>
     <string name="settings_ignored_folders_none">Todas as pastas entram</string>
@@ -571,7 +571,7 @@
     <string name="ringtone_failed">Não deu para trocar o toque</string>
     <string name="ringtone_permission">Permita que o Sonivell altere as configurações do sistema e tente de novo</string>
     <string name="settings_publish_playlists">Playlists para outros apps</string>
-    <string name="settings_publish_playlists_hint">Salva suas playlists em Música/Playlists para o carro, o relógio e outros players verem</string>
+    <string name="settings_publish_playlists_hint">Salva em Música/Playlists, para o carro e outros players verem</string>
     <string name="car_mode">Modo carro</string>
     <string name="car_mode_hint">Botões grandes e a capa, para usar de relance (carro, academia)</string>
     <string name="car_mode_exit">Sair</string>
@@ -604,7 +604,7 @@
     <string name="cover_failed">Não deu para usar essa imagem</string>
     <!-- Retrospectiva -->
     <string name="retro_title">Seu mês em música</string>
-    <string name="retro_hint">Os últimos 30 dias: horas, música, artista e gênero do mês</string>
+    <string name="retro_hint">Horas, música, artista e gênero do mês</string>
     <string name="retro_hours">%1$s horas</string>
     <string name="retro_tracks">%1$,d músicas diferentes · %2$,d ouvidas pela primeira vez</string>
     <string name="retro_top_track">Música do mês</string>
@@ -614,10 +614,10 @@
     <string name="retro_share">Compartilhar como imagem</string>
     <!-- Backup -->
     <string name="backup_section">Seus dados</string>
-    <string name="backup_hint">Playlists, curtidas, histórico, notas, correções de tags, capas escolhidas e ajustes num único arquivo. As músicas não entram.</string>
+    <string name="backup_hint">Playlists, curtidas, histórico, notas, correções de tags, capas escolhidas e ajustes. As músicas não entram.</string>
     <string name="backup_export">Fazer backup</string>
     <string name="backup_restore">Restaurar backup</string>
-    <string name="backup_restore_hint">Substitui os dados atuais e reinicia o app</string>
+    <string name="backup_restore_hint">Restaurar substitui os dados atuais e reinicia o app.</string>
     <string name="backup_restore_confirm">Suas playlists, histórico e ajustes atuais serão trocados pelos do backup. O app vai reiniciar.</string>
     <string name="backup_done">Backup salvo</string>
     <string name="backup_failed">Não deu para fazer o backup</string>
@@ -625,7 +625,7 @@
 
     <!-- Visualizador -->
     <string name="settings_visualizer">Visualizador</string>
-    <string name="settings_visualizer_hint">Barras animadas sobre a capa no player. O Android pede acesso ao microfone para ler o som; o Sonivell só lê o que ele mesmo toca e não grava nada.</string>
+    <string name="settings_visualizer_hint">Barras animadas sobre a capa no player. Pede acesso ao microfone e não grava nada.</string>
     <!-- Para o momento -->
     <string name="mood_title">Para o momento</string>
     <string name="mood_calm">Calmo</string>
@@ -668,7 +668,7 @@
 
     <!-- Tema Sonivell -->
     <string name="layout_sonivell">Sonivell</string>
-    <string name="layout_sonivell_hint">Expressivo: colagens de capas, Flow em destaque e raios generosos</string>
+    <string name="layout_sonivell_hint">Blocos de cor, letras grandes e a onda</string>
     <string name="nav_explore">Explorar</string>
     <string name="nav_profile">Perfil</string>
     <string name="sv_home_title">O que vamos ouvir agora?</string>
@@ -758,5 +758,77 @@
     <plurals name="smart_match_limited">
         <item quantity="one">combinam com as regras agora. A playlist fica com %,d.</item>
         <item quantity="other">combinam com as regras agora. A playlist fica com %,d.</item>
+    </plurals>
+    <string name="backup_title">Tudo num arquivo só</string>
+    <string name="thanks_icons">Os ícones do app, com licença MIT</string>
+    <string name="about_author">Feito por bezkyn</string>
+    <string name="about_version">Versão %1$s · %2$s</string>
+    <string name="stats_listened_time">Tempo ouvindo</string>
+    <string name="stats_empty_title">Ainda sem números</string>
+    <string name="profile_month">Este mês</string>
+    <string name="analysis_works">O Smart já funciona</string>
+    <string name="analysis_works_hint">E melhora conforme a análise avança.</string>
+    <string name="analysis_private">Nada sai do seu aparelho</string>
+    <string name="analysis_private_hint">O som é analisado aqui mesmo.</string>
+    <string name="duplicates_confirm">O Android pede a sua confirmação antes de excluir.</string>
+    <string name="duplicates_none_title">Nenhuma repetida</string>
+    <string name="missing_none_title">Tudo completo</string>
+    <string name="missing_none">Todas as músicas têm título, artista, álbum, gênero e ano.</string>
+    <string name="edit">Editar</string>
+    <string name="folder_out">Fora da biblioteca</string>
+    <string name="history_last_30">Últimos 30 dias</string>
+    <string name="history_private">Fica só neste celular.</string>
+    <string name="lyrics_folder_short">Com o mesmo nome das músicas</string>
+    <string name="permission_title">Suas músicas, do seu jeito.</string>
+    <string name="car_liked">Favorita</string>
+    <string name="taste_knows">Já conhece o seu gosto</string>
+    <string name="taste_learning">Ainda está aprendendo</string>
+    <string name="transition_none">Sem mistura</string>
+    <string name="transition_on_hint">O fim de uma música some enquanto a próxima entra.</string>
+    <string name="transition_off_hint">Uma música acaba e a outra começa, sem pausa.</string>
+    <string name="transitions_drawing">Uma música some enquanto a próxima entra</string>
+    <string name="update_check">Buscar atualização</string>
+    <string name="update_hint">Baixa e instala a versão nova pelo próprio app</string>
+    <string name="update_checking">Procurando…</string>
+    <string name="update_current">Você já tem a versão mais nova.</string>
+    <string name="update_offline">Não deu para conectar. Confira a internet e tente de novo.</string>
+    <string name="update_failed">Algo deu errado na atualização. Tente de novo daqui a pouco.</string>
+    <string name="update_download">Atualizar para a %1$s (%2$s)</string>
+    <string name="update_downloading">Baixando… %1$d%%</string>
+    <string name="update_install">Instalar a versão %1$s</string>
+    <string name="update_install_hint">O Android pede a sua confirmação para instalar. Suas músicas, playlists e ajustes continuam.</string>
+    <string name="welcome_smart_background">Continua em segundo plano, mais rápido com o celular carregando.</string>
+    <string name="welcome_smart_progress">%1$,d de %2$,d</string>
+    <plurals name="history_plays">
+        <item quantity="one">%,d reprodução</item>
+        <item quantity="other">%,d reproduções</item>
+    </plurals>
+    <plurals name="profile_hours">
+        <item quantity="one">%,d hora de música</item>
+        <item quantity="other">%,d horas de música</item>
+    </plurals>
+    <plurals name="profile_minutes">
+        <item quantity="one">%,d minuto de música</item>
+        <item quantity="other">%,d minutos de música</item>
+    </plurals>
+    <plurals name="retro_unit_hours">
+        <item quantity="one">hora</item>
+        <item quantity="other">horas</item>
+    </plurals>
+    <plurals name="retro_unit_minutes">
+        <item quantity="one">minuto</item>
+        <item quantity="other">minutos</item>
+    </plurals>
+    <plurals name="stats_plays_name">
+        <item quantity="one">reprodução</item>
+        <item quantity="other">reproduções</item>
+    </plurals>
+    <plurals name="times_count">
+        <item quantity="one">%,d vez</item>
+        <item quantity="other">%,d vezes</item>
+    </plurals>
+    <plurals name="transition_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
     </plurals>
 </resources>

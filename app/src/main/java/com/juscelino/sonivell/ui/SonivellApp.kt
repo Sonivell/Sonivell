@@ -1,5 +1,7 @@
 package com.juscelino.sonivell.ui
 
+import com.juscelino.sonivell.ui.components.corDaCapa
+import androidx.compose.ui.graphics.lerp
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.juscelino.sonivell.R
@@ -12,6 +14,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.juscelino.sonivell.data.Playlist
 import com.juscelino.sonivell.data.Track
+import com.juscelino.sonivell.update.BlocoDeAtualizacao
 import com.juscelino.sonivell.ui.collection.CollectionActions
 import android.os.Build
 import androidx.activity.result.IntentSenderRequest
@@ -293,8 +296,23 @@ private fun CollectionData.tipo(): TipoColecao {
     }
 }
 
+/** "Fundo com a capa": puxa o fundo das telas para a cor da música que está tocando; os cartões ficam como são. */
+@Composable
+private fun ComFundoDaCapa(track: Track?, ligado: Boolean, conteudo: @Composable () -> Unit) {
+    val c = LocalBlocos.current
+    val fundo = if (ligado && track != null) lerp(c.fundo, corDaCapa(track, animar = false), if (c.escuro) 0.14f else 0.22f) else c.fundo
+    CompositionLocalProvider(LocalBlocos provides if (fundo == c.fundo) c else c.copy(fundo = fundo), content = conteudo)
+}
+
 @Composable
 private fun MainContent(vm: MainViewModel) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val tocando by vm.currentTrack.collectAsStateWithLifecycle()
+    ComFundoDaCapa(tocando, settings.artBackdrop) { Telas(vm) }
+}
+
+@Composable
+private fun Telas(vm: MainViewModel) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
@@ -356,7 +374,6 @@ private fun MainContent(vm: MainViewModel) {
         }
     }
     var whySheet by remember { mutableStateOf(false) }
-    val uiStyle = settings.uiStyle
     // As quatro abas no formato da barra do Sonivell (usada também pelo Ondas e pelo Essencial).
     val icons = SonivellTheme.icons
     // Aba da biblioteca aberta por um cartão do Início (0 Todas, 1 Músicas, 2 Álbuns, 3 Artistas, 4 Gêneros, 5 Pastas).
@@ -562,7 +579,7 @@ private fun MainContent(vm: MainViewModel) {
     }
 
     Scaffold(
-        containerColor = SonivellTheme.colors.background,
+        containerColor = LocalBlocos.current.fundo,
         snackbarHost = { SnackbarHost(snackbar) { AvisoRapido(it.visuals.message) } },
         contentWindowInsets = WindowInsets.statusBars,
         bottomBar = {
@@ -717,17 +734,9 @@ private fun MainContent(vm: MainViewModel) {
                         smartAvailable = SMART_EDITION,
                         analysed = smartProgress.analysed,
                         analysisTotal = smartProgress.total,
-                        styleName = stringResource(
-                            when (uiStyle) {
-                                UiStyle.ONDAS -> R.string.layout_ondas
-                                UiStyle.ESSENCIAL -> R.string.layout_essencial
-                                UiStyle.CONTRASTE -> R.string.layout_contrast
-                                UiStyle.CLASSICA -> R.string.layout_classic
-                                UiStyle.SONIVELL -> R.string.layout_sonivell
-                            },
-                        ),
                         contentPadding = listPadding,
                         onStats = { nav.navigate(Routes.STATS) },
+                        onRetro = { nav.navigate(Routes.RETRO) },
                         onSettings = { nav.navigate(Routes.SETTINGS) },
                         onAnalysis = { nav.navigate(Routes.SV_ANALYSIS) },
                     )
@@ -908,6 +917,7 @@ private fun MainContent(vm: MainViewModel) {
                             onNotDuplicate = { vm.recommendations.markNotDuplicate(it.key) },
                             onPlay = { t -> vm.playFrom(listOf(t), 0) },
                             onResetIgnored = vm.recommendations::clearNotDuplicates,
+                            onEdit = { t -> nav.navigate(Routes.tags(t.id)) },
                         ),
                     )
                 }
@@ -922,7 +932,6 @@ private fun MainContent(vm: MainViewModel) {
                             onBack = { nav.popBackStack() },
                             onUpdate = vm::updateSettings,
                             onOpenEqualizer = { nav.navigate(Routes.EQUALIZER) },
-                            onOpenStats = { nav.navigate(Routes.STATS) },
                             onRefreshLibrary = vm::refresh,
                             onClearHistory = { confirmClearHistory = true },
                             onExportHistory = { historyExportLauncher.launch("sonivell-historico.csv") },
@@ -930,7 +939,6 @@ private fun MainContent(vm: MainViewModel) {
                             onPickLyricsFolder = { lyricsFolderLauncher.launch(null) },
                             onOpenOrganize = { nav.navigate(Routes.ORGANIZE) },
                             onOpenCarMode = { nav.navigate(Routes.CAR) },
-                            onOpenRetro = { nav.navigate(Routes.RETRO) },
                             onBackup = { backupLauncher.launch("sonivell-backup.zip") },
                             onRestore = { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
                             onUnblockTrack = { vm.recommendations.blockTrack(it, false) },
@@ -942,6 +950,12 @@ private fun MainContent(vm: MainViewModel) {
                         blockedTracks = library.allTracks.filter { it.id in blockedTracks },
                         blockedArtists = blockedArtists.sorted(),
                         folders = scannedFolders,
+                        folderCounts = remember(library.allTracks) { library.allTracks.groupingBy { it.folder }.eachCount() },
+                        monthPlays = monthStats.plays,
+                        atualizacao = {
+                            val estado by vm.atualizador.estado.collectAsStateWithLifecycle()
+                            BlocoDeAtualizacao(estado, vm.atualizador::buscar, vm.atualizador::baixar, vm.atualizador::instalar, vm.atualizador::cancelar)
+                        },
                     )
                 }
                 composable(Routes.EQUALIZER) {
@@ -967,6 +981,8 @@ private fun MainContent(vm: MainViewModel) {
                         onBack = { nav.popBackStack() },
                         onPeriod = vm::setStatsPeriod,
                         onRetro = { nav.navigate(Routes.RETRO) },
+                        capaDoArtista = { nome -> library.allTracks.firstOrNull { it.artist == nome } },
+                        capaDoGenero = { nome -> browse.genres.firstOrNull { it.name.equals(nome, ignoreCase = true) }?.tracks?.firstOrNull() },
                         onPlayTrack = { t ->
                             source = res.getString(R.string.stats)
                             vm.playFrom(listOf(t), 0)

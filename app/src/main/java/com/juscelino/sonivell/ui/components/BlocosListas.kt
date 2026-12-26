@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -269,7 +270,8 @@ fun ArtistaRedondo(track: Track?, nome: String, apoio: String, modifier: Modifie
 @Composable
 fun Segmentos(opcoes: List<String>, atual: Int, onEscolher: (Int) -> Unit, modifier: Modifier = Modifier, fundo: Color = LocalBlocos.current.cartao) {
     val c = LocalBlocos.current
-    val rola = LocalDensity.current.fontScale > 1.3f
+    // Muitas opções numa tela estreita também não cabem.
+    val rola = LocalDensity.current.fontScale > 1.3f || (opcoes.size > 4 && LocalConfiguration.current.screenWidthDp < 390)
     Row(
         modifier
             .fillMaxWidth()

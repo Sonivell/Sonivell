@@ -4,183 +4,155 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
 import com.juscelino.sonivell.R
 import com.juscelino.sonivell.data.StatsState
 import com.juscelino.sonivell.ui.components.AlbumArt
-import com.juscelino.sonivell.ui.components.IconBtn
-import com.juscelino.sonivell.ui.theme.screenBackground
+import com.juscelino.sonivell.ui.components.BlocoCor
+import com.juscelino.sonivell.ui.components.Botao
+import com.juscelino.sonivell.ui.components.BotaoIcone
+import com.juscelino.sonivell.ui.components.IconesDoSistemaEscuros
+import com.juscelino.sonivell.ui.components.TipoBotao
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.theme.SonivellTheme
+import com.juscelino.sonivell.ui.theme.Textos
+import com.juscelino.sonivell.ui.theme.Titulos
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import com.juscelino.sonivell.ui.theme.cardSurface
 
-/** Retrospectiva dos últimos 30 dias: horas ouvidas, música, artista e gênero do mês. */
+/** Seu mês em música: um cartaz em pêssego com as horas em número gigante e os mais ouvidos dos últimos 30 dias. */
 @Composable
 fun RetroScreen(stats: StatsState, contentPadding: PaddingValues, onBack: () -> Unit, onPlayTop: () -> Unit) {
-    val c = SonivellTheme.colors
+    IconesDoSistemaEscuros()
     val context = LocalContext.current
-    val hours = stats.listenedMs / 3_600_000.0
-    val month = remember { SimpleDateFormat("LLLL", Locale.getDefault()).format(Date()).replaceFirstChar { it.titlecase() } }
-    val topTrack = stats.topTracks.firstOrNull()?.item
-    val topArtist = stats.topArtists.firstOrNull()
-    val topGenre = stats.topGenres.firstOrNull()?.item
+    val destaque = LocalBlocos.current.destaque
+    val icons = SonivellTheme.icons
+    // Antes da primeira hora o cartaz conta em minutos.
+    val minutos = (stats.listenedMs / 60_000L).toInt()
+    val numero = if (minutos >= 60) minutos / 60 else minutos
+    val unidade = pluralStringResource(if (minutos >= 60) R.plurals.retro_unit_hours else R.plurals.retro_unit_minutes, numero)
+    val musica = stats.topTracks.firstOrNull()
+    val artista = stats.topArtists.firstOrNull()?.item
+    val genero = stats.topGenres.firstOrNull()?.item
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .screenBackground()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = contentPadding.calculateTopPadding() + 8.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBtn(SonivellTheme.icons.back, stringResource(R.string.cd_back), onBack, background = c.surface)
-            Text(stringResource(R.string.retro_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
-        }
-        if (stats.isEmpty) {
-            Text(stringResource(R.string.stats_empty), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
-            return@Column
-        }
+    BoxWithConstraints(Modifier.fillMaxSize().background(Bloco.Pessego), contentAlignment = Alignment.TopCenter) {
         Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(Brush.verticalGradient(listOf(c.accent.copy(alpha = 0.55f), c.surface)))
-                .padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.widthIn(max = Medidas.larguraMaxima).verticalScroll(rememberScrollState()).heightIn(min = maxHeight).fillMaxWidth()
+                .padding(start = Medidas.margem, end = Medidas.margem, top = contentPadding.calculateTopPadding() + 16.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(month.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = c.textPrimary)
-            Text(stringResource(R.string.retro_hours, String.format(Locale.getDefault(), "%.1f", hours)), fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = c.textPrimary)
-            Text(stringResource(R.string.retro_tracks, stats.distinctTracks, stats.firstListens), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
-        }
-        if (topTrack != null) {
-            Row(
-                Modifier.fillMaxWidth().cardSurface(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onPlayTop).padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                AlbumArt(topTrack, Modifier.size(72.dp), corner = 16.dp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.retro_top_track), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = c.accent)
-                    Text(topTrack.title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(topTrack.artist, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BotaoIcone(icons.back, stringResource(R.string.cd_back), onBack, fundo = Bloco.VeuTinta, tinta = Bloco.Tinta)
+            Titulo(stringResource(R.string.retro_title), Titulos.folha, cor = Bloco.Tinta)
+            if (stats.isEmpty) {
+                Text(stringResource(R.string.stats_empty), color = Bloco.Tinta, style = Textos.aviso)
+                return@Column
+            }
+            // Três dígitos ou letra grande do Android: um degrau menor, para o número não sair da tela.
+            Titulo("$numero", if (numero < 100 && LocalDensity.current.fontScale <= 1.15f) Titulos.cartaz else Titulos.numeroGigante, cor = Bloco.Tinta, maxLinhas = 1)
+            Titulo(unidade, Titulos.unidade, cor = Bloco.Tinta, maxLinhas = 1)
+            Text(stringResource(R.string.retro_tracks, stats.distinctTracks, stats.firstListens), color = Bloco.Tinta, style = Textos.aviso)
+            if (musica != null) BlocoCor(Bloco.Lilas, onClick = onPlayTop) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AlbumArt(musica.item, Modifier.size(84.dp), corner = Medidas.cantoCartao, sobreBloco = true)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(stringResource(R.string.retro_top_track), color = Bloco.Tinta, style = Textos.filtro)
+                        Titulo(musica.item.title, Titulos.premio, cor = Bloco.Tinta, maxLinhas = 2)
+                        Text(pluralStringResource(R.plurals.times_count, musica.plays, musica.plays), color = Bloco.Tinta, style = Textos.sobreBloco)
+                    }
                 }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            topArtist?.let { Tile(stringResource(R.string.retro_top_artist), it.item, stringResource(R.string.retro_plays, it.plays), Modifier.weight(1f)) }
-            topGenre?.let { Tile(stringResource(R.string.retro_top_genre), it, null, Modifier.weight(1f)) }
-        }
-        Box(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(999.dp)).background(c.accent)
-                .clickable(role = Role.Button) {
-                    shareRetro(
-                        context, month, hours, topTrack?.let { "${it.title} · ${it.artist}" }, topArtist?.item, topGenre,
-                        accent = c.accent.toArgb(),
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(stringResource(R.string.retro_share), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = c.onAccent)
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+                artista?.let { Premio(stringResource(R.string.retro_top_artist), it, destaque, Bloco.Tinta, Bloco.Tinta, Modifier.weight(1f).fillMaxHeight()) }
+                genero?.let { Premio(stringResource(R.string.retro_top_genre), it, Bloco.Tinta, Bloco.GrafiteApoio, Color.White, Modifier.weight(1f).fillMaxHeight()) }
+            }
+            Spacer(Modifier.weight(1f))
+            Botao(
+                stringResource(R.string.retro_share),
+                { compartilhar(context, "$numero", unidade, musica?.item?.let { it.title to it.artist }, artista, genero, destaque.toArgb()) },
+                Modifier.fillMaxWidth(), TipoBotao.SobreBloco, icons.shareFilled, altura = 62.dp,
+            )
         }
     }
 }
 
 @Composable
-private fun Tile(label: String, value: String, extra: String?, modifier: Modifier) {
-    val c = SonivellTheme.colors
-    Column(modifier.cardSurface(RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = c.accent)
-        Text(value, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        extra?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = c.textSecondary) }
+private fun Premio(rotulo: String, valor: String, fundo: Color, corRotulo: Color, corValor: Color, modifier: Modifier) {
+    BlocoCor(fundo, modifier, padding = PaddingValues(20.dp), espaco = 6.dp) {
+        Text(rotulo, color = corRotulo, style = Textos.filtro)
+        Titulo(valor, Titulos.premio, cor = corValor)
     }
 }
 
-/** Desenha um cartão 1080×1350 e abre o compartilhar do Android. */
-private fun shareRetro(
-    context: Context,
-    month: String,
-    hours: Double,
-    track: String?,
-    artist: String?,
-    genre: String?,
-    accent: Int,
-) {
-    val w = 1080
-    val h = 1350
-    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+/** Desenha o mesmo cartaz em 1080 por 1350 e abre o compartilhar do Android. */
+private fun compartilhar(context: Context, numero: String, unidade: String, musica: Pair<String, String>?, artista: String?, genero: String?, destaque: Int) {
+    val bmp = Bitmap.createBitmap(1080, 1350, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)
-    val bg = Paint().apply { shader = LinearGradient(0f, 0f, 0f, h.toFloat(), accent, 0xFF0F1012.toInt(), Shader.TileMode.CLAMP) }
-    canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), bg)
-    val bold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-    fun text(size: Float, color: Int, typeface: Typeface = bold) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = size; this.color = color; this.typeface = typeface
+    val titulo = ResourcesCompat.getFont(context, R.font.bricolage_titulo) ?: Typeface.DEFAULT_BOLD
+    val corpo = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    val tinta = Bloco.Tinta.toArgb()
+    fun escreve(s: String, x: Float, y: Float, tamanho: Float, cor: Int = tinta, fonte: Typeface = titulo, largura: Float = 960f) {
+        val p = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = tamanho; color = cor; typeface = fonte; if (fonte === titulo) letterSpacing = -0.03f }
+        canvas.drawText(TextUtils.ellipsize(s, p, largura, TextUtils.TruncateAt.END).toString(), x, y, p)
     }
-    val white = 0xFFF2F2EE.toInt()
-    val soft = 0xFFC9CBC6.toInt()
-    fun fit(s: String, p: Paint, max: Float): String {
-        if (p.measureText(s) <= max) return s
-        var t = s
-        while (t.isNotEmpty() && p.measureText("$t…") > max) t = t.dropLast(1)
-        return "$t…"
+    fun bloco(l: Float, t: Float, r: Float, b: Float, cor: Int) = canvas.drawRoundRect(l, t, r, b, 64f, 64f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cor })
+
+    canvas.drawColor(Bloco.Pessego.toArgb())
+    escreve(context.getString(R.string.retro_title), 60f, 120f, 64f)
+    escreve(numero, 50f, 500f, if (numero.length <= 2) 480f else 360f)
+    escreve(unidade, 60f, 640f, 130f)
+    musica?.let { (nome, quem) ->
+        bloco(60f, 720f, 1020f, 960f, Bloco.Lilas.toArgb())
+        escreve(context.getString(R.string.retro_top_track), 110f, 790f, 36f, fonte = corpo, largura = 860f)
+        escreve(nome, 110f, 865f, 68f, largura = 860f)
+        escreve(quem, 110f, 920f, 38f, fonte = corpo, largura = 860f)
     }
-    val left = 90f
-    val maxW = w - 2 * left
-    canvas.drawText(month.uppercase(), left, 200f, text(48f, white))
-    canvas.drawText(context.getString(R.string.retro_hours, String.format(Locale.getDefault(), "%.1f", hours)), left, 340f, text(120f, white))
-    var y = 560f
-    listOfNotNull(
-        track?.let { context.getString(R.string.retro_top_track) to it },
-        artist?.let { context.getString(R.string.retro_top_artist) to it },
-        genre?.let { context.getString(R.string.retro_top_genre) to it },
-    ).forEach { (label, value) ->
-        val card = RectF(left - 30f, y - 70f, w - left + 30f, y + 120f)
-        canvas.drawRoundRect(card, 40f, 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000 })
-        canvas.drawText(label.uppercase(), left, y, text(34f, soft))
-        val vp = text(58f, white)
-        canvas.drawText(fit(value, vp, maxW), left, y + 80f, vp)
-        y += 230f
+    artista?.let {
+        bloco(60f, 985f, 530f, 1185f, destaque)
+        escreve(context.getString(R.string.retro_top_artist), 110f, 1060f, 36f, fonte = corpo, largura = 380f)
+        escreve(it, 110f, 1135f, 60f, largura = 380f)
     }
-    canvas.drawText("Sonivell", left, h - 90f, text(44f, white))
+    genero?.let {
+        bloco(550f, 985f, 1020f, 1185f, tinta)
+        escreve(context.getString(R.string.retro_top_genre), 600f, 1060f, 36f, Bloco.GrafiteApoio.toArgb(), corpo, 380f)
+        escreve(it, 600f, 1135f, 60f, Color.White.toArgb(), largura = 380f)
+    }
+    escreve("Sonivell", 60f, 1290f, 56f)
 
     val dir = File(context.cacheDir, "share").apply { mkdirs() }
     val file = File(dir, "retrospectiva.png")
