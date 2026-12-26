@@ -4,7 +4,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import android.os.Build
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -60,25 +59,12 @@ enum class AccentChoice(val dark: Color, val light: Color) {
     Creme(Color(0xFFEFE3CC), Color(0xFF7A5A1E)),
 }
 
-/** Estilo visual atual, para os componentes comuns ajustarem a assinatura (capa vazia, progresso…). */
-val LocalUiStyle = staticCompositionLocalOf { UiStyle.SONIVELL }
 
 object Accents {
     val Lima = Color(0xFFC8F04A)
     val Azul = Color(0xFF7CC4FF)
     val Laranja = Color(0xFFFF9F5A)
     val Lilas = Color(0xFFE8A6FF)
-}
-
-/** Tons das capas geradas quando a faixa não tem arte embutida. */
-object ArtTones {
-    val backgrounds = listOf(
-        Color(0xFF1B2A26), Color(0xFF1D2433), Color(0xFF2E221A), Color(0xFF2A1D30),
-    )
-    val rings = listOf(
-        Color(0xFF3B6457), Color(0xFF3A4A6B), Color(0xFF6B4A33), Color(0xFF5A3D66),
-    )
-    val cores = listOf(Accents.Lima, Accents.Azul, Accents.Laranja, Accents.Lilas)
 }
 
 @OptIn(ExperimentalTextApi::class)
@@ -115,13 +101,6 @@ object SonivellTheme {
     val icons: SonivellIcons
         @Composable get() = LocalSonivellIcons.current
 
-    /** Cartões em vidro (em todos os temas); ver [glassSurface]. */
-    val glass: Boolean
-        @Composable get() = LocalGlass.current
-
-    /** Estilo visual atual (Sonivell, Ondas, Essencial, Contraste, Clássico). */
-    val style: UiStyle
-        @Composable get() = LocalUiStyle.current
 }
 
 @Composable
@@ -131,16 +110,8 @@ fun SonivellTheme(
     iconStyle: IconStyle = IconStyle.FINO,
     /** Cor de destaque tirada do papel de parede (Material You, Android 12+). */
     systemColors: Boolean = false,
-    /** Cartões em vidro: translúcidos, com sombra e brilho. Ligado em todos os temas. */
-    glass: Boolean = true,
-    /** Estilo visual: escolhe a paleta escura e a assinatura dos componentes comuns. */
+    /** Estilo visual: escolhe a paleta de base. */
     style: UiStyle = UiStyle.SONIVELL,
-    /** Fundo das telas com a capa que está tocando, desfocada ([GlassMaterial.backdrop]). */
-    artBackdrop: Boolean = true,
-    /** Tudo sólido: sem fundo da capa, sem desfoque e sem cartões translúcidos. */
-    reduceTransparency: Boolean = false,
-    /** Economia de bateria ligada: o desfoque das barras para (o resto do vidro fica). */
-    powerSave: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -160,15 +131,10 @@ fun SonivellTheme(
         onSurfaceVariant = colors.textSecondary,
         outline = colors.outline,
     )
-    // Blocos de cor cheia em todos os estilos: sem fundo da capa e sem desfoque.
-    val material = GlassMaterial(backdrop = false, blur = false, scrim = if (darkTheme) SCRIM_DARK else SCRIM_LIGHT)
     androidx.compose.runtime.CompositionLocalProvider(
         LocalSonivellColors provides colors,
         LocalBlocos provides blocos,
         LocalSonivellIcons provides iconStyle.icons(),
-        LocalGlass provides false,
-        LocalGlassMaterial provides material,
-        LocalUiStyle provides style,
     ) {
         MaterialTheme(colorScheme = scheme, typography = SonivellTypography, content = content)
     }
