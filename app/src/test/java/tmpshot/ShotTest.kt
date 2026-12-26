@@ -116,4 +116,24 @@ class ShotTest {
     @Test @Config(qualifiers = "pt-rBR-w320dp-h640dp-xhdpi") fun g4() { org.robolectric.RuntimeEnvironment.setFontScale(1.5f); shot("carro-320-150", true) { CarModeScreen(ts[5], true, true, {}, {}, {}, {}, {}, {}) } }
     @Test @Config(qualifiers = "pt-rBR-w320dp-h900dp-xhdpi") fun g5() { org.robolectric.RuntimeEnvironment.setFontScale(1.5f); shot("biblioteca-320-150", true) { Bib(0) } }
     @Test @Config(qualifiers = "pt-rBR-w320dp-h900dp-xhdpi") fun g6() { org.robolectric.RuntimeEnvironment.setFontScale(1.5f); shot("retro-320-150", true) { RetroScreen(st, pad, {}, {}) } }
+
+    private fun faixaW(a: String, b: String, al: String) = com.juscelino.sonivell.widget.SonivellWidgets.Faixa(a, b, al, null, true)
+    @Test fun w1() = shot("widgets", true) {
+        Column(Modifier.background(androidx.compose.ui.graphics.Color(0xFF3C4A63)).fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
+            val b = { w: Int, h: Int -> android.os.Bundle().apply { putInt("appWidgetMinWidth", w); putInt("appWidgetMaxHeight", h) } }
+            val ws = com.juscelino.sonivell.widget.SonivellWidgets
+            @Composable fun W(w: Int, h: Int, f: (android.content.Context) -> android.widget.RemoteViews) = androidx.compose.ui.viewinterop.AndroidView({ c -> android.widget.FrameLayout(c).also { it.addView(f(c).apply(c, it)) } }, Modifier.size(w.dp, h.dp))
+            W(372, 160) { ws.grande(it, faixaW("Varanda acesa", "Lina Prado", "Casa de esquina"), null, b(372, 160)) }
+            W(250, 110) { ws.grande(it, faixaW("Uma música com o nome comprido", "Nave Baixa", "Turno da noite"), null, b(250, 110)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                W(176, 176) { ws.compacto(it, faixaW("Carta pra domingo", "Tereza Lume", "Cartas"), null, b(176, 176)) }
+                W(176, 70) { ws.compacto(it, faixaW("Neon no asfalto", "Nave Baixa", "Turno da noite"), null, b(176, 70)) }
+            }
+            W(372, 160) { ws.grande(it, com.juscelino.sonivell.widget.SonivellWidgets.Faixa(null, null, null, null, false), null, b(372, 160)) }
+        }
+    }
+    @Test @Config(qualifiers = "pt-rBR-w412dp-h1250dp-xhdpi") fun h1() = shot("ajustes-ondas", false, UiStyle.ONDAS) { Aj(SettingsPage.Index) }
+    @Test fun h2() = shot("perfil-contraste", true, UiStyle.CONTRASTE) { SvProfileScreen(1248, 96, 93_600_000, true, 1012, 1248, pad, {}, {}, {}, {}) }
+    @Test @Config(qualifiers = "pt-rBR-w412dp-h1300dp-xhdpi") fun h3() = shot("biblioteca-essencial", false, UiStyle.ESSENCIAL) { Bib(0) }
+    @Test fun h4() = shot("equalizador-classico", false, UiStyle.CLASSICA) { EqualizerScreen(EqualizerState(EqualizerInfo(-1500, 1500, listOf(60, 230, 910, 3600, 14000), listOf(EqPreset("Rock", listOf(0, 0, 0, 0, 0))), true), true, listOf(500, 200, 0, 100, 400), 400, "Fone de ouvido"), pad, EqualizerActions({}, {}, { _, _ -> }, {})) }
 }
