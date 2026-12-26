@@ -1,44 +1,44 @@
 package com.juscelino.sonivell.ui.sonivell
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.R
+import com.juscelino.sonivell.ui.components.BlocoCor
+import com.juscelino.sonivell.ui.components.Botao
+import com.juscelino.sonivell.ui.components.BotaoIcone
+import com.juscelino.sonivell.ui.components.CartaoDeLinhas
+import com.juscelino.sonivell.ui.components.LadrilhoIcone
+import com.juscelino.sonivell.ui.components.LinhaQueAbre
+import com.juscelino.sonivell.ui.components.OndaGrossa
+import com.juscelino.sonivell.ui.components.TelaColuna
+import com.juscelino.sonivell.ui.components.TipoBotao
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.components.peca
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.theme.SonivellTheme
-import com.juscelino.sonivell.ui.theme.glassSurface
+import com.juscelino.sonivell.ui.theme.Textos
+import com.juscelino.sonivell.ui.theme.Titulos
 
-/**
- * Aba Perfil, a mesma em todos os estilos: músicas e artistas da biblioteca, a Análise do som, Seu perfil
- * sonoro e o botão dos Ajustes no topo, com o estilo atual.
- */
+/** Perfil: o tempo ouvido no mês num bloco grande, os números da biblioteca e os atalhos. */
 @Composable
 fun SvProfileScreen(
     trackCount: Int,
@@ -48,121 +48,73 @@ fun SvProfileScreen(
     /** Músicas já analisadas pelo motor e o total da biblioteca. */
     analysed: Int,
     analysisTotal: Int,
-    /** Nome do estilo atual ("Clássico"), mostrado no item Ajustes. */
-    styleName: String,
     contentPadding: PaddingValues,
     onStats: () -> Unit,
+    onRetro: () -> Unit,
     onSettings: () -> Unit,
     onAnalysis: () -> Unit,
 ) {
-    val nc = SonivellTheme.colors
+    val c = LocalBlocos.current
     val icons = SonivellTheme.icons
-    val hours = (monthListenedMs / 3_600_000L).toInt()
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(top = contentPadding.calculateTopPadding() + 16.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp)
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        // Ajustes viram um botão no topo, ao lado do título (antes era o último cartão da lista).
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SvTitle(stringResource(R.string.nav_profile), stringResource(R.string.sv_profile_sub), Modifier.weight(1f))
-            SvSquare(icons.settings, stringResource(R.string.sv_row_settings) + " · " + styleName, onSettings)
-        }
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Stat(count(trackCount), stringResource(R.string.sv_stat_songs), Modifier.weight(1f))
-            Stat(count(artistCount), stringResource(R.string.sv_stat_artists), Modifier.weight(1f))
-        }
-        // Análise concluída vira um selo discreto; em andamento, o cartão com a barra.
-        if (smartAvailable) {
-            if (analysisTotal > 0 && analysed >= analysisTotal) {
-                Row(
-                    Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(nc.accent.copy(alpha = 0.14f))
-                        .clickable(role = Role.Button, onClick = onAnalysis)
-                        .heightIn(min = 32.dp)
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(icons.smart, null, Modifier.size(14.dp), tint = nc.accent)
-                    Text(count(analysed) + " " + stringResource(R.string.sv_analysis_done), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = nc.textPrimary)
-                }
-            } else {
-                AnalysisItem(analysed, analysisTotal, onAnalysis)
+    TelaColuna(contentPadding, espaco = 20.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Titulo(stringResource(R.string.nav_profile), Titulos.tela)
+                Text(stringResource(R.string.sv_profile_sub), color = c.apoio, style = Textos.corpo)
             }
+            BotaoIcone(icons.settingsFilled, stringResource(R.string.sv_row_settings), onSettings)
         }
 
-        // Seu perfil sonoro em destaque: as horas do mês em número grande.
-        SvCard(Modifier.fillMaxWidth(), onClick = onStats, elevation = 0.dp) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.sv_row_profile).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.8.sp),
-                        fontWeight = FontWeight.ExtraBold,
-                        color = nc.textSecondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(icons.chevron, null, Modifier.size(20.dp), tint = nc.textSecondary)
-                }
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(count(hours) + " h", style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp), color = nc.textPrimary)
-                    Text(stringResource(R.string.sv_stat_hours), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = nc.textSecondary, modifier = Modifier.padding(bottom = 8.dp))
-                }
-                Text(stringResource(R.string.sv_row_profile_hint), style = MaterialTheme.typography.bodyMedium, color = nc.textSecondary)
-            }
+        BlocoCor(Bloco.Pessego, canto = Medidas.cantoDestaque) {
+            Text(stringResource(R.string.profile_month), color = Bloco.Tinta, style = Textos.ladrilho)
+            Titulo(tempoDeMusica(monthListenedMs), Titulos.destaque, cor = Bloco.Tinta)
+            OndaGrossa(Modifier.fillMaxWidth().height(70.dp), voltas = 3, traco = 18.dp)
+            Botao(stringResource(R.string.retro_title), onRetro, Modifier.padding(top = 6.dp).fillMaxWidth(), TipoBotao.SobreBloco)
         }
+
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+            Numero(count(trackCount), stringResource(R.string.sv_stat_songs), Modifier.weight(1f).fillMaxHeight())
+            Numero(count(artistCount), stringResource(R.string.sv_stat_artists), Modifier.weight(1f).fillMaxHeight())
+        }
+
+        CartaoDeLinhas(
+            listOfNotNull(
+                peca {
+                    LinhaQueAbre(stringResource(R.string.sv_row_profile), stringResource(R.string.sv_row_profile_hint), onStats) {
+                        LadrilhoIcone(icons.trendUpFilled, c.destaque)
+                    }
+                },
+                if (!smartAvailable) null else peca {
+                    LinhaQueAbre(stringResource(R.string.sv_analysis_title), stringResource(R.string.sv_analysis_count, analysed, analysisTotal), onAnalysis) {
+                        LadrilhoIcone(icons.smartFilled, Bloco.Lilas)
+                    }
+                },
+            ),
+        )
     }
 }
 
+/** "26 horas de música"; antes da primeira hora, em minutos. */
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    val highlight = false
-    val nc = SonivellTheme.colors
-    val shape = RoundedCornerShape(18.dp)
+private fun tempoDeMusica(ms: Long): String {
+    val minutos = (ms / 60_000L).toInt()
+    val horas = minutos / 60
+    return if (horas > 0) pluralStringResource(R.plurals.profile_hours, horas, horas) else pluralStringResource(R.plurals.profile_minutes, minutos, minutos)
+}
+
+/** Um número grande com o que ele conta embaixo. */
+@Composable
+internal fun Numero(valor: String, nome: String, modifier: Modifier = Modifier, menor: Boolean = false) {
+    val c = LocalBlocos.current
     Column(
-        modifier
-            .then(
-                // Vidro: o destaque ("este mês") ganha o brilho na cor de destaque.
-                if (SonivellTheme.glass) Modifier.glassSurface(shape, nc.surface, nc.outline, if (highlight) nc.accent else null, elevation = 8.dp)
-                else Modifier.clip(shape).background(nc.surface),
-            )
-            .padding(vertical = 14.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier.clip(RoundedCornerShape(Medidas.cantoCartao)).background(c.cartao)
+            .padding(horizontal = if (menor) 14.dp else 18.dp, vertical = if (menor) 16.dp else 18.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = if (highlight) nc.accent else nc.textPrimary, textAlign = TextAlign.Center, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = nc.textSecondary, maxLines = 1)
-    }
-}
-
-/** Análise do som com barra de progresso e contagem ("[N] de 1.990 músicas analisadas"). */
-@Composable
-private fun AnalysisItem(analysed: Int, total: Int, onClick: () -> Unit) {
-    val nc = SonivellTheme.colors
-    val fraction = if (total > 0) (analysed.toFloat() / total).coerceIn(0f, 1f) else 0f
-    SvCard(Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SvIconTile(SonivellTheme.icons.smart)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.sv_analysis_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = nc.textPrimary, maxLines = 1)
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(nc.track)) {
-                    Box(Modifier.fillMaxWidth(fraction).height(4.dp).background(nc.accent))
-                }
-                Text(stringResource(R.string.sv_analysis_count, analysed, total), style = MaterialTheme.typography.bodyMedium, color = nc.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(SonivellTheme.icons.chevron, null, Modifier.size(20.dp), tint = nc.textSecondary)
-        }
+        Titulo(valor, if (menor) Titulos.folha else Titulos.bloco, maxLinhas = 1)
+        Text(nome, color = c.apoio, style = if (menor) Textos.apoio else Textos.apoioMaior)
     }
 }
 
 /** Contagem com separador de milhar ("1.990"). */
-private fun count(n: Int): String = String.format(java.util.Locale.getDefault(), "%,d", n)
+internal fun count(n: Int): String = String.format(java.util.Locale.getDefault(), "%,d", n)

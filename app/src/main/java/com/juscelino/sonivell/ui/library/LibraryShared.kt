@@ -30,6 +30,12 @@ data class LibraryActions(
     val onOpenFolder: (String) -> Unit = {},
     val onOpenPlaylist: (Long) -> Unit = {},
     val onNewPlaylist: () -> Unit = {},
+    /** O "+" da Biblioteca: playlist comum, inteligente ou importada. */
+    val onCreate: () -> Unit = {},
+    val onPlaylistMenu: (com.juscelino.sonivell.data.Playlist) -> Unit = {},
+    val onSmartPlaylistMenu: (com.juscelino.sonivell.data.SmartPlaylist) -> Unit = {},
+    /** "Ver todos os gêneros": abre a Biblioteca no filtro Gêneros. */
+    val onOpenGenres: () -> Unit = {},
     val onImportPlaylist: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
     /** Playlists automáticas: chave como "mais-ouvidas" ou "decada-1990". */

@@ -14,10 +14,12 @@
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-    <!-- Despertador com música. -->
     <!-- Só para o visualizador (opcional): o Android exige esta permissão para ler o som que o app toca. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Só para o botão "Buscar atualização": falar com o GitHub e entregar o APK ao instalador. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- MissingIntentFilterForMediaSearch: o app ainda não tem busca por voz ("tocar X no Sonivell").
          Um intent-filter sem quem trate a busca só abriria o app sem tocar nada. -->

@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
 import com.juscelino.sonivell.ui.theme.SonivellTheme
 import kotlinx.coroutines.launch
 
@@ -71,10 +73,10 @@ fun FastScroller(listState: LazyListState, letters: List<Char>, modifier: Modifi
             Box(
                 Modifier.padding(end = 8.dp).size(64.dp)
                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp))
-                    .background(c.accent),
+                    .background(LocalBlocos.current.destaque),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(current.toString(), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = c.onAccent)
+                Text(current.toString(), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Bloco.Tinta)
             }
         }
         Column(
@@ -109,7 +111,7 @@ fun FastScroller(listState: LazyListState, letters: List<Char>, modifier: Modifi
                     l.toString(),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (l == active) c.accent else c.textSecondary,
+                    color = if (l == active) c.textPrimary else c.textSecondary,
                 )
             }
         }

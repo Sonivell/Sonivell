@@ -20,7 +20,7 @@ object AppShortcuts {
 
     fun publish(context: Context) {
         val shortcuts = listOf(
-            shortcut(context, "mix", ACTION_MIX_NOW, R.string.shortcut_mix_now, R.drawable.ic_w_play),
+            shortcut(context, "mix", ACTION_MIX_NOW, R.string.shortcut_mix_now, R.drawable.ic_s_play),
             shortcut(context, "shuffle", ACTION_SHUFFLE, R.string.shuffle_all, R.drawable.ic_s_shuffle),
             shortcut(context, "liked", ACTION_LIKED, R.string.source_liked, R.drawable.ic_s_heart),
             shortcut(context, "search", ACTION_SEARCH, R.string.nav_search, R.drawable.ic_s_search),

@@ -9,7 +9,15 @@ O Sonivell toca as músicas que você já tem guardadas no celular. Organiza por
 Fiz para ouvir as minhas próprias músicas e deixei aberto porque pode servir para as suas também.
 
 <p>
-  <img src="docs/readme/smart.png" width="50%" alt="Uma fila que combina. O SMART escuta como cada música soa e escolhe as próximas."><img src="docs/readme/para-voce.png" width="50%" alt="Redescubra o que é seu. Favoritas esquecidas, músicas pela metade e o que combina com a hora.">
+  <img src="docs/readme/smart.png" width="50%" alt="Uma fila que combina. O Smart escuta como cada música soa e escolhe as próximas."><img src="docs/readme/para-voce.png" width="50%" alt="Redescubra o que é seu. Favoritas esquecidas, músicas pela metade e o que combina com a hora.">
+</p>
+
+<p>
+  <img src="docs/readme/biblioteca.png" width="50%" alt="Tudo no lugar. Playlists, álbuns, artistas, gêneros e as pastas do celular."><img src="docs/readme/busca.png" width="50%" alt="Ache rápido. Entende erro de digitação e décadas, como anos 80.">
+</p>
+
+<p>
+  <img src="docs/readme/numeros.png" width="50%" alt="Seu mês em música. Quantas horas você ouviu e o que mais tocou."><img src="docs/readme/carro.png" width="50%" alt="Modo carro. Botões grandes, para usar de relance.">
 </p>
 
 <p>
@@ -20,7 +28,7 @@ Fiz para ouvir as minhas próprias músicas e deixei aberto porque pode servir p
 
 Existem duas, e elas podem ficar instaladas ao mesmo tempo.
 
-O **Sonivell LITE** tem o player completo e ocupa cerca de 2 MB. Na dúvida, comece por ele.
+O **Sonivell LITE** tem o player completo e ocupa cerca de 3 MB. Na dúvida, comece por ele.
 
 O **Sonivell** tem tudo isso e mais o aleatório SMART, que monta uma fila com músicas parecidas com a que você escolheu. A análise é feita no próprio celular e nada sai do aparelho. O APK é bem maior, porque leva junto os modelos de áudio.
 
@@ -33,8 +41,9 @@ Por enquanto, a edição SMART é só para uso pessoal. Ela usa os modelos do [L
 - Busca que entende erro de digitação e décadas, como "anos 80".
 - Encontra músicas repetidas e músicas sem informação.
 - Mostra o que você mais ouviu em cada período.
+- Widgets na cor da capa e atualização pelo próprio app, quando você pede.
 
-A [lista completa](docs/RECURSOS.md) tem o resto. Widgets e Android Auto ainda vão chegar.
+A [lista completa](docs/RECURSOS.md) tem o resto. O Android Auto ainda vai chegar.
 
 ## Participe
 
@@ -50,6 +59,7 @@ Uso IA para escrever o código do Sonivell. Eu decido o que ele faz, testo e esc
 
 - Motor SMART e modelos: [LatentJam](https://github.com/Nikita-sud/latentjam), Apache License 2.0 (veja `NOTICE`). Os próprios autores avisam que parte dos pesos dos modelos ainda não passou pela revisão de direitos dos dados de treino; por isso a edição SMART é, por enquanto, só para uso pessoal.
 - Fonte [Manrope](https://github.com/googlefonts/manrope), licença SIL Open Font License 1.1.
+- Fonte dos títulos: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), licença SIL Open Font License 1.1.
 - Ícones do app (Android): [Phosphor](https://phosphoricons.com), licença MIT (veja `LICENSE-Phosphor.txt`).
 - Ícones opcionais (Android, Aparência → Estilo dos ícones): [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons), licença MIT (veja `LICENSE-Fluent.txt`).
 

@@ -2,49 +2,63 @@ package com.juscelino.sonivell.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.juscelino.sonivell.R
-import com.juscelino.sonivell.data.Ranked
 import com.juscelino.sonivell.data.StatsPeriod
 import com.juscelino.sonivell.data.StatsState
 import com.juscelino.sonivell.data.Track
 import com.juscelino.sonivell.ui.components.AlbumArt
-import com.juscelino.sonivell.ui.components.Chip
-import com.juscelino.sonivell.ui.components.IconBtn
-import com.juscelino.sonivell.ui.components.SectionLabel
-import com.juscelino.sonivell.ui.theme.screenBackground
+import com.juscelino.sonivell.ui.components.BlocoCor
+import com.juscelino.sonivell.ui.components.Cabecalho
+import com.juscelino.sonivell.ui.components.Grafico
+import com.juscelino.sonivell.ui.components.Linha
+import com.juscelino.sonivell.ui.components.ListaVazia
+import com.juscelino.sonivell.ui.components.Segmentos
+import com.juscelino.sonivell.ui.components.TelaColuna
+import com.juscelino.sonivell.ui.components.Titulo
+import com.juscelino.sonivell.ui.components.TituloSecao
+import com.juscelino.sonivell.ui.components.tempoLongo
+import com.juscelino.sonivell.ui.sonivell.Numero
+import com.juscelino.sonivell.ui.sonivell.count
+import com.juscelino.sonivell.ui.theme.Bloco
+import com.juscelino.sonivell.ui.theme.LocalBlocos
+import com.juscelino.sonivell.ui.theme.Medidas
 import com.juscelino.sonivell.ui.theme.SonivellTheme
+import com.juscelino.sonivell.ui.theme.Textos
+import com.juscelino.sonivell.ui.theme.Titulos
 import java.text.DateFormatSymbols
-import com.juscelino.sonivell.ui.theme.cardSurface
-import com.juscelino.sonivell.ui.theme.glassSurface
 
+private val Periodos = listOf(
+    StatsPeriod.Semana to R.string.period_week,
+    StatsPeriod.Mes to R.string.period_month,
+    StatsPeriod.Ano to R.string.period_year,
+    StatsPeriod.Tudo to R.string.period_all,
+)
+
+/** Seu perfil sonoro: o tempo ouvido em destaque, os números, os mais ouvidos e os gráficos. */
 @Composable
 fun StatsScreen(
     stats: StatsState,
@@ -52,81 +66,109 @@ fun StatsScreen(
     onBack: () -> Unit,
     onPeriod: (StatsPeriod) -> Unit,
     onPlayTrack: (Track) -> Unit,
-    onRetro: (() -> Unit)? = null,
+    onRetro: () -> Unit,
+    /** Uma música do artista ou do gênero, para a capa da lista. */
+    capaDoArtista: (String) -> Track?,
+    capaDoGenero: (String) -> Track?,
 ) {
-    val c = SonivellTheme.colors
-    Column(
-        Modifier
-            .fillMaxSize()
-            .screenBackground()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, top = contentPadding.calculateTopPadding() + 8.dp, bottom = contentPadding.calculateBottomPadding() + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBtn(SonivellTheme.icons.back, stringResource(R.string.cd_back), onBack, background = c.surface)
-            Text(stringResource(R.string.sv_row_profile), style = MaterialTheme.typography.displaySmall, color = c.textPrimary)
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                StatsPeriod.Semana to R.string.period_week,
-                StatsPeriod.Mes to R.string.period_month,
-                StatsPeriod.Ano to R.string.period_year,
-                StatsPeriod.Tudo to R.string.period_all,
-            ).forEach { (p, label) -> Chip(stringResource(label), selected = stats.period == p) { onPeriod(p) } }
+    TelaColuna(contentPadding) {
+        Cabecalho(stringResource(R.string.sv_row_profile), onBack)
+        Segmentos(Periodos.map { stringResource(it.second) }, Periodos.indexOfFirst { it.first == stats.period }, { onPeriod(Periodos[it].first) })
+
+        if (stats.isEmpty) {
+            ListaVazia(stringResource(R.string.stats_empty_title), stringResource(R.string.stats_empty), null) {}
+            return@TelaColuna
         }
 
-        if (onRetro != null && !stats.isEmpty) {
-            val glass = SonivellTheme.glass
-            val bannerShape = RoundedCornerShape(20.dp)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .then(
-                        // Vidro: translúcido, contorno e brilho na cor de destaque.
-                        if (glass) Modifier.glassSurface(bannerShape, c.surface, c.accent.copy(alpha = 0.55f), tone = c.accent)
-                        else Modifier.clip(bannerShape).background(c.accent),
-                    )
-                    .clickable(onClick = onRetro)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(stringResource(R.string.retro_title), style = MaterialTheme.typography.titleMedium, color = if (glass) c.accent else c.onAccent)
-                Text(stringResource(R.string.retro_hint), style = MaterialTheme.typography.bodyMedium, color = if (glass) c.textSecondary else c.onAccent)
+        BlocoCor(Bloco.Pessego, canto = Medidas.cantoDestaque) {
+            Text(stringResource(R.string.stats_listened_time), color = Bloco.Tinta, style = Textos.ladrilho)
+            Titulo(tempoLongo(stats.listenedMs), Titulos.capa, cor = Bloco.Tinta)
+            comparison(stats)?.let { Text(it, color = Bloco.Tinta, style = Textos.sobreBloco) }
+        }
+
+        val numeros = listOf(
+            count(stats.plays) to pluralStringResource(R.plurals.stats_plays_name, stats.plays),
+            count(stats.distinctTracks) to stringResource(R.string.stats_distinct),
+            count(stats.firstListens) to stringResource(R.string.stats_first),
+        )
+        // Com a letra grande, um embaixo do outro.
+        if (LocalDensity.current.fontScale > 1.3f) {
+            numeros.forEach { (n, nome) -> Numero(n, nome, Modifier.fillMaxWidth(), menor = true) }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Medidas.entreLadrilhos)) {
+                numeros.forEach { (n, nome) -> Numero(n, nome, Modifier.weight(1f).fillMaxHeight(), menor = true) }
             }
         }
 
-        if (stats.isEmpty) {
-            Text(stringResource(R.string.stats_empty), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
-            return@Column
+        FaixaDoMes(onRetro)
+
+        if (stats.topTracks.isNotEmpty()) Ranking(R.string.stats_top_tracks) {
+            stats.topTracks.forEachIndexed { i, r ->
+                Posicao(i + 1, r.item.title, pluralStringResource(R.plurals.times_count, r.plays, r.plays), r.item, redondo = false) { onPlayTrack(r.item) }
+            }
+        }
+        if (stats.topArtists.isNotEmpty()) Ranking(R.string.stats_top_artists) {
+            stats.topArtists.forEachIndexed { i, r -> Posicao(i + 1, r.item, tempoLongo(r.listenedMs), capaDoArtista(r.item), redondo = true) }
+        }
+        if (stats.topAlbums.isNotEmpty()) Ranking(R.string.stats_top_albums) {
+            stats.topAlbums.forEachIndexed { i, r -> Posicao(i + 1, r.item.album, tempoLongo(r.listenedMs), r.item, redondo = false) }
+        }
+        if (stats.topGenres.isNotEmpty()) Ranking(R.string.stats_top_genres) {
+            stats.topGenres.forEachIndexed { i, r -> Posicao(i + 1, r.item, tempoLongo(r.listenedMs), capaDoGenero(r.item), redondo = false) }
         }
 
-        // Números principais
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigNumber(formatListening(stats.listenedMs), stringResource(R.string.stats_listened), Modifier.weight(1f), comparison(stats))
-            BigNumber(stats.plays.toString(), stringResource(R.string.stats_plays), Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigNumber(stats.distinctTracks.toString(), stringResource(R.string.stats_distinct), Modifier.weight(1f))
-            BigNumber(stats.firstListens.toString(), stringResource(R.string.stats_first), Modifier.weight(1f))
-        }
+        val minutos = stringResource(R.string.stats_minutes_label)
+        TituloSecao(stringResource(R.string.stats_by_hour)) { Text(minutos, color = LocalBlocos.current.apoio, style = Textos.apoio) }
+        // De três em três horas: 24 barras finas não dão para ler no celular.
+        Grafico(stats.byHour.chunked(3).map { it.sum() }, (0 until 24 step 3).map { "${it}h" }, minutos)
 
-        if (stats.topTracks.isNotEmpty()) {
-            SectionLabel(stringResource(R.string.stats_top_tracks))
-            stats.topTracks.forEachIndexed { i, r -> TrackLine(i + 1, r, onPlayTrack) }
-        }
-        RankList(stringResource(R.string.stats_top_artists), stats.topArtists.map { it.item to it.plays })
-        if (stats.topAlbums.isNotEmpty()) {
-            RankList(stringResource(R.string.stats_top_albums), stats.topAlbums.map { it.item.album to it.plays })
-        }
-        RankList(stringResource(R.string.stats_top_genres), stats.topGenres.map { it.item to it.plays })
-
-        SectionLabel(stringResource(R.string.stats_by_hour))
-        Bars(stats.byHour, labels = (0 until 24).map { if (it % 6 == 0) "${it}h" else "" })
-        SectionLabel(stringResource(R.string.stats_by_weekday))
-        val days = DateFormatSymbols.getInstance().shortWeekdays.drop(1) // índice 1 = domingo
-        Bars(stats.byWeekday, labels = days)
+        TituloSecao(stringResource(R.string.stats_by_weekday)) { Text(minutos, color = LocalBlocos.current.apoio, style = Textos.apoio) }
+        val dias = remember { DateFormatSymbols.getInstance().shortWeekdays.drop(1).map { it.trimEnd('.') } } // índice 0 = domingo
+        // A semana começa na segunda.
+        val ordem = listOf(1, 2, 3, 4, 5, 6, 0)
+        Grafico(ordem.map { stats.byWeekday.getOrElse(it) { 0L } }, ordem.map { dias.getOrElse(it) { "" } }, minutos)
     }
+}
+
+/** "Seu mês em música", no destaque: leva para a retrospectiva. */
+@Composable
+private fun FaixaDoMes(onRetro: () -> Unit) {
+    val icons = SonivellTheme.icons
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Medidas.cantoCartao))
+            .background(LocalBlocos.current.destaque)
+            .clickable(role = Role.Button, onClick = onRetro)
+            .padding(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icons.calendarFilled, null, Modifier.size(30.dp), tint = Bloco.Tinta)
+        Column(Modifier.weight(1f)) {
+            Titulo(stringResource(R.string.retro_title), Titulos.secao, cor = Bloco.Tinta)
+            Text(stringResource(R.string.retro_hint), color = Bloco.Tinta, style = Textos.artista)
+        }
+        Icon(icons.chevron, null, Modifier.size(20.dp), tint = Bloco.Tinta)
+    }
+}
+
+@Composable
+private fun Ranking(titulo: Int, linhas: @Composable () -> Unit) {
+    Column {
+        TituloSecao(stringResource(titulo), Modifier.padding(bottom = 7.dp))
+        linhas()
+    }
+}
+
+@Composable
+private fun Posicao(numero: Int, nome: String, apoio: String, capa: Track?, redondo: Boolean, onClick: (() -> Unit)? = null) {
+    Linha(nome, apoio, onClick, arte = {
+        Row(horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("$numero", Modifier.widthIn(min = 28.dp), color = LocalBlocos.current.texto, style = Titulos.cartao, maxLines = 1)
+            AlbumArt(capa, Modifier.size(48.dp), corner = if (redondo) 24.dp else 12.dp)
+        }
+    })
 }
 
 /** "Mais/menos que no período anterior", quando dá para comparar. */
@@ -136,93 +178,4 @@ private fun comparison(stats: StatsState): String? {
     if (prev <= 0) return null
     val change = ((stats.listenedMs - prev) * 100 / prev).toInt()
     return if (change >= 0) stringResource(R.string.stats_more, change) else stringResource(R.string.stats_less, -change)
-}
-
-@Composable
-private fun formatListening(ms: Long): String {
-    val minutes = (ms / 60_000).toInt()
-    return if (minutes >= 60) pluralStringResource(R.plurals.hours_short, minutes / 60, minutes / 60)
-    else pluralStringResource(R.plurals.minutes_short, minutes, minutes)
-}
-
-@Composable
-private fun BigNumber(value: String, label: String, modifier: Modifier = Modifier, note: String? = null) {
-    val c = SonivellTheme.colors
-    Column(
-        modifier.cardSurface(RoundedCornerShape(18.dp)).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = c.textPrimary, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-        if (note != null) Text(note, style = MaterialTheme.typography.labelMedium, color = c.accent)
-    }
-}
-
-@Composable
-private fun TrackLine(position: Int, ranked: Ranked<Track>, onPlay: (Track) -> Unit) {
-    val c = SonivellTheme.colors
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPlay(ranked.item) }.padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("$position", style = MaterialTheme.typography.titleSmall, color = c.textSecondary, modifier = Modifier.width(20.dp))
-        AlbumArt(ranked.item, Modifier.size(44.dp))
-        Column(Modifier.weight(1f)) {
-            Text(ranked.item.title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(ranked.item.artist, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Text(pluralStringResource(R.plurals.plays_count, ranked.plays, ranked.plays), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
-    }
-}
-
-@Composable
-private fun RankList(title: String, items: List<Pair<String, Int>>) {
-    if (items.isEmpty()) return
-    val c = SonivellTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(title)
-        val top = items.first().second.coerceAtLeast(1)
-        items.forEachIndexed { i, (name, plays) ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row {
-                    Text("${i + 1}. $name", style = MaterialTheme.typography.bodyLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    Text(pluralStringResource(R.plurals.plays_count, plays, plays), style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
-                }
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.track)) {
-                    Box(Modifier.fillMaxWidth(plays.toFloat() / top).height(4.dp).background(c.accent))
-                }
-            }
-        }
-    }
-}
-
-/** Gráfico de barras simples (minutos ouvidos), com o total de cada barra para leitores de tela. */
-@Composable
-private fun Bars(values: List<Long>, labels: List<String>) {
-    val c = SonivellTheme.colors
-    val max = (values.maxOrNull() ?: 0L).coerceAtLeast(1L)
-    val minutesLabel = stringResource(R.string.stats_minutes_label)
-    Row(
-        Modifier.fillMaxWidth().height(120.dp).cardSurface(RoundedCornerShape(18.dp)).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        values.forEachIndexed { i, v ->
-            Column(
-                Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = "${labels.getOrElse(i) { "" }} $v $minutesLabel" },
-                verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight((v.toFloat() / max).coerceIn(0.02f, 1f) * 0.8f)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(if (v == max) c.accent else c.textSecondary.copy(alpha = 0.5f))
-                )
-                Text(labels.getOrElse(i) { "" }, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
-            }
-        }
-    }
 }

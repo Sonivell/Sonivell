@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.juscelino.sonivell.update.Atualizador
 import com.juscelino.sonivell.data.Album
 import com.juscelino.sonivell.data.albumArtistOf
 import com.juscelino.sonivell.data.Artist
@@ -26,7 +27,6 @@ import com.juscelino.sonivell.data.Genre
 import com.juscelino.sonivell.data.M3u
 import com.juscelino.sonivell.data.Playlist
 import com.juscelino.sonivell.data.PlaylistStore
-import com.juscelino.sonivell.data.SavedSession
 import com.juscelino.sonivell.data.SessionStore
 import android.net.Uri
 import kotlinx.coroutines.delay
@@ -158,7 +158,8 @@ data class LibrarySorts(
     val albums: GroupSort = GroupSort.Nome,
     val artists: GroupSort = GroupSort.Nome,
     val folders: GroupSort = GroupSort.Nome,
-    val genres: GroupSort = GroupSort.Nome,
+    /** Do gênero com mais músicas para o com menos: os blocos coloridos e maiores ficam com os principais. */
+    val genres: GroupSort = GroupSort.Faixas,
     val playlists: PlaylistSort = PlaylistSort.Padrao,
     val reversed: Set<SortTarget> = emptySet(),
 )
@@ -202,6 +203,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repository = MusicRepository(app)
     val player = PlayerConnection(app, viewModelScope)
+
+    /** Busca e baixa versões novas do próprio app, só quando a pessoa pede. */
+    val atualizador = Atualizador(app, viewModelScope)
     val playerState: StateFlow<PlayerState> = player.state
 
     private val _smartSeeds = MutableStateFlow<Map<Long, Long>>(emptyMap())
@@ -323,7 +327,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             albums = GroupSort.entries.getOrElse(prefs.getInt("sort_albums", 0)) { GroupSort.Nome },
             artists = GroupSort.entries.getOrElse(prefs.getInt("sort_artists", 0)) { GroupSort.Nome },
             folders = GroupSort.entries.getOrElse(prefs.getInt("sort_folders", 0)) { GroupSort.Nome },
-            genres = GroupSort.entries.getOrElse(prefs.getInt("sort_genres", 0)) { GroupSort.Nome },
+            genres = GroupSort.entries.getOrElse(prefs.getInt("sort_genres", GroupSort.Faixas.ordinal)) { GroupSort.Faixas },
             playlists = PlaylistSort.entries.getOrElse(prefs.getInt("sort_playlists", 0)) { PlaylistSort.Padrao },
             reversed = prefs.getStringSet("sort_reversed", emptySet()).orEmpty()
                 .mapNotNull { n -> SortTarget.entries.firstOrNull { it.name == n } }.toSet(),
