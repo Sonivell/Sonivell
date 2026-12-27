@@ -99,7 +99,7 @@ class ShotTest {
     @Test fun d8() = shot("dados", false) { Aj(SettingsPage.Dados) }
     @Test @Config(qualifiers = "pt-rBR-w412dp-h1050dp-xhdpi") fun d9() = shot("sobre", true) { Aj(SettingsPage.Sobre) }
     @Test fun e10() = shot("equalizador", true) { EqualizerScreen(EqualizerState(EqualizerInfo(-1500, 1500, listOf(60, 230, 910, 3600, 14000), listOf(EqPreset("Rock", listOf(0, 0, 0, 0, 0))), true), true, listOf(500, 200, 0, 100, 400), 400, "Fone de ouvido"), pad, EqualizerActions({}, {}, { _, _ -> }, {})) }
-    @Test fun e11() = shot("permissao", true) { PermissionScreen {} }
+    @Test fun e11() = shot("permissao", true) { PermissionScreen(onRequest = {}) }
     @Test fun e12() = shot("boasvindas", true) { WelcomeScreen(1248, false, true, SmartProgress(true, 214, 1248)) {} }
     @Test fun e13() = shot("carro", true) { CarModeScreen(ts[5], true, true, {}, {}, {}, {}, {}, {}) }
     @Test @Config(qualifiers = "pt-rBR-w840dp-h390dp-land-xhdpi") fun e14() = shot("carro-deitado", true) { CarModeScreen(ts[5], true, true, {}, {}, {}, {}, {}, {}) }
@@ -136,4 +136,8 @@ class ShotTest {
     @Test fun h2() = shot("perfil-contraste", true, UiStyle.CONTRASTE) { SvProfileScreen(1248, 96, 93_600_000, true, 1012, 1248, pad, {}, {}, {}, {}) }
     @Test @Config(qualifiers = "pt-rBR-w412dp-h1300dp-xhdpi") fun h3() = shot("biblioteca-essencial", false, UiStyle.ESSENCIAL) { Bib(0) }
     @Test fun h4() = shot("equalizador-classico", false, UiStyle.CLASSICA) { EqualizerScreen(EqualizerState(EqualizerInfo(-1500, 1500, listOf(60, 230, 910, 3600, 14000), listOf(EqPreset("Rock", listOf(0, 0, 0, 0, 0))), true), true, listOf(500, 200, 0, 100, 400), 400, "Fone de ouvido"), pad, EqualizerActions({}, {}, { _, _ -> }, {})) }
+
+    @Test fun z1() = shot("permissao-bloqueada", true) { PermissionScreen(permanentlyDenied = true, onRequest = {}) }
+    @Test @Config(qualifiers = "pt-rBR-w640dp-h320dp-land-xhdpi") fun z2() = shot("carro-baixo", true) { CarModeScreen(ts[5], true, true, {}, {}, {}, {}, {}, {}) }
+    @Test fun z3() = shot("eq-dez", true) { EqualizerScreen(EqualizerState(EqualizerInfo(-1500, 1500, listOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000), listOf(EqPreset("Rock", List(10) { 0 })), true), true, List(10) { it * 100 }, 400, "Fone de ouvido"), pad, EqualizerActions({}, {}, { _, _ -> }, {})) }
 }
