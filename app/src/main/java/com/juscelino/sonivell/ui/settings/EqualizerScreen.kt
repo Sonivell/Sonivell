@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
@@ -82,19 +83,21 @@ fun EqualizerScreen(state: EqualizerState, contentPadding: PaddingValues, action
         val fone = stringResource(R.string.eq_headphones)
         val caixa = stringResource(R.string.eq_speaker)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Filtro(fone, state.preset == fone) { actions.onLevels(outputCurve(OutputPreset.Fone, info.bandFrequencies, info.minLevel, info.maxLevel), fone) }
-            Filtro(caixa, state.preset == caixa) { actions.onLevels(outputCurve(OutputPreset.AltoFalante, info.bandFrequencies, info.minLevel, info.maxLevel), caixa) }
-            Filtro(plano, state.preset == plano) { actions.onLevels(List(levels.size) { 0 }, plano) }
+            Filtro(fone, state.preset == PRESET_HEADPHONES || state.preset == fone) { actions.onLevels(outputCurve(OutputPreset.Fone, info.bandFrequencies, info.minLevel, info.maxLevel), PRESET_HEADPHONES) }
+            Filtro(caixa, state.preset == PRESET_SPEAKER || state.preset == caixa) { actions.onLevels(outputCurve(OutputPreset.AltoFalante, info.bandFrequencies, info.minLevel, info.maxLevel), PRESET_SPEAKER) }
+            Filtro(plano, state.preset == PRESET_FLAT || state.preset == plano) { actions.onLevels(List(levels.size) { 0 }, PRESET_FLAT) }
             info.presets.forEach { p -> Filtro(p.name, state.preset == p.name) { actions.onLevels(p.levels, p.name) } }
         }
 
         TituloSecao(stringResource(R.string.eq_bands))
+        val bandRowModifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Medidas.cantoBloco)).background(c.cartao).padding(horizontal = 14.dp, vertical = 18.dp)
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(Medidas.cantoBloco)).background(c.cartao).padding(horizontal = 14.dp, vertical = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(if (info.bandFrequencies.size > 6) 5.dp else 9.dp),
+            if (info.bandFrequencies.size > 6) bandRowModifier.horizontalScroll(rememberScrollState()) else bandRowModifier,
+            horizontalArrangement = Arrangement.spacedBy(if (info.bandFrequencies.size > 6) 8.dp else 9.dp),
         ) {
             info.bandFrequencies.forEachIndexed { band, hz ->
-                Banda(formatHz(hz), levels[band], info.minLevel, info.maxLevel, Modifier.weight(1f)) { novo ->
+                val bandMod = if (info.bandFrequencies.size > 6) Modifier.width(48.dp) else Modifier.weight(1f)
+                Banda(formatHz(hz), levels[band], info.minLevel, info.maxLevel, bandMod) { novo ->
                     actions.onLevels(levels.toMutableList().also { it[band] = novo }, null)
                 }
             }
@@ -154,6 +157,7 @@ private fun Banda(nome: String, valorMb: Int, min: Int, max: Int, modifier: Modi
                     detectVerticalDragGestures(
                         onVerticalDrag = { m, _ -> m.consume(); valor = naAltura(m.position.y, size.height) },
                         onDragEnd = { soltar(valor.roundToInt()) },
+                        onDragCancel = { valor = valorMb.toFloat() },
                     )
                 },
             contentAlignment = Alignment.BottomCenter,
@@ -167,6 +171,10 @@ private fun Banda(nome: String, valorMb: Int, min: Int, max: Int, modifier: Modi
         Text(nome, color = c.apoio, style = Textos.aba, maxLines = 1, softWrap = false)
     }
 }
+
+private const val PRESET_HEADPHONES = "sonivell:headphones"
+private const val PRESET_SPEAKER = "sonivell:speaker"
+private const val PRESET_FLAT = "sonivell:flat"
 
 private fun formatHz(hz: Int) = if (hz >= 1000) String.format(java.util.Locale.getDefault(), "%.1f kHz", hz / 1000f).replace(Regex("[.,]0 "), " ") else "$hz Hz"
 

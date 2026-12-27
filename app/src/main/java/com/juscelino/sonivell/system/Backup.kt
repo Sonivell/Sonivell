@@ -35,7 +35,7 @@ object Backup {
                 context.filesDir.listFiles()?.forEach { f ->
                     when {
                         f.isFile && f.length() <= MAX_FILE -> zip.add(FILES_DIR + f.name, f)
-                        f.isDirectory && f.name in KEEP_DIRS -> f.listFiles()?.filter { it.isFile }?.forEach { c ->
+                        f.isDirectory && f.name in KEEP_DIRS -> f.listFiles()?.filter { it.isFile && it.length() <= MAX_FILE }?.forEach { c ->
                             zip.add(FILES_DIR + f.name + "/" + c.name, c)
                         }
                     }
@@ -93,6 +93,7 @@ object Backup {
     /** Reabre o app do zero para que tudo seja lido do backup restaurado. */
     fun restart(context: Context) {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+        runCatching { context.stopService(Intent(context, com.juscelino.sonivell.playback.PlaybackService::class.java)) }
         context.startActivity(Intent.makeRestartActivityTask(launch.component))
         exitProcess(0)
     }

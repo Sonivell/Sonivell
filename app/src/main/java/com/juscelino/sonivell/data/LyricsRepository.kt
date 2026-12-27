@@ -52,10 +52,12 @@ data class Lyrics(
 @OptIn(UnstableApi::class)
 class LyricsRepository(private val context: Context, private val prefs: SharedPreferences) {
 
-    private val cache = HashMap<Long, Lyrics?>()
+    private val cache = object : LinkedHashMap<Long, Lyrics?>(128, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Lyrics?>?) = size > MAX_CACHE_ENTRIES
+    }
     private val lock = Mutex()
     private var lrcIndex: Map<String, Uri>? = null
-    /** Texto das letras da pasta, lido uma vez para a busca: nome do arquivo → letra. */
+    /** Texto das letras da pasta, lido uma vez para a busca: nome do arquivo → letra (com teto). */
     private var textIndex: Map<String, Lyrics>? = null
 
     val lrcFolder: Uri? get() = prefs.getString(KEY_FOLDER, null)?.let(Uri::parse)
@@ -121,12 +123,17 @@ class LyricsRepository(private val context: Context, private val prefs: SharedPr
         val texts = lock.withLock {
             textIndex ?: run {
                 val index = lrcIndex ?: buildIndex().also { lrcIndex = it }
-                index.mapNotNull { (stem, uri) ->
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.use { BoundedRead.bytes(it, BoundedRead.LYRICS_MAX)?.decodeToString() }
-                            ?.let { parse(it, fromFile = true) }?.let { stem to it }
-                    }.getOrNull()
-                }.toMap().also { textIndex = it }
+                val out = LinkedHashMap<String, Lyrics>()
+                var totalBytes = 0L
+                for ((stem, uri) in index) {
+                    if (out.size >= MAX_TEXT_INDEX_FILES || totalBytes >= MAX_TEXT_INDEX_BYTES) break
+                    val raw = runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { BoundedRead.bytes(it, BoundedRead.LYRICS_MAX) }
+                    }.getOrNull() ?: continue
+                    totalBytes += raw.size
+                    parse(raw.decodeToString(), fromFile = true)?.let { out[stem] = it }
+                }
+                out.also { textIndex = it }
             }
         }
         val embedded = lock.withLock { cache.filterValues { it != null && !it.fromFile }.mapValues { it.value!! } }
@@ -184,6 +191,9 @@ class LyricsRepository(private val context: Context, private val prefs: SharedPr
 
     companion object {
         private const val TAG = "SonivellLyrics"
+        private const val MAX_CACHE_ENTRIES = 120
+        private const val MAX_TEXT_INDEX_FILES = 1_000
+        private const val MAX_TEXT_INDEX_BYTES = 16L * 1024 * 1024
         private val DIACRITICS = Regex("\\p{Mn}+")
         private const val KEY_FOLDER = "lyrics_folder"
         private const val KEY_OFFSET = "lyrics_offset_"

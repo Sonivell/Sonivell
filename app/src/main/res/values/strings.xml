@@ -424,7 +424,7 @@
     <string name="welcome_point_better">Gets better over time</string>
     <string name="welcome_point_better_text">Queues by sound get sharper with every song analyzed.</string>
     <string name="welcome_point_private">Everything stays on your device</string>
-    <string name="welcome_point_private_text">Nothing is sent to the internet.</string>
+    <string name="welcome_point_private_text">Works offline; only uses the internet if you check for updates.</string>
     <string name="welcome_start">Start listening</string>
     <string name="widget_large_name">Sonivell · player</string>
     <string name="widget_small_name">Sonivell · compacto</string>
@@ -663,6 +663,14 @@
     <string name="update_downloading">Downloading… %1$d%%</string>
     <string name="update_install">Install version %1$s</string>
     <string name="update_install_hint">Android asks you to confirm the install. Your songs, playlists and settings stay.</string>
+    <string name="permission_denied_settings">Permission blocked. Allow audio access in device settings.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="cover_removed">Custom cover removed</string>
+    <string name="tags_invalid_year">Use a year between 1000 and 2999</string>
+    <string name="backup_restoring">Restoring backup…</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="update_install_error">Couldn\'t open the installer. Try again or allow installs in settings.</string>
     <string name="welcome_smart_background">Continues in the background, faster while charging.</string>
     <string name="welcome_smart_progress">%1$,d of %2$,d</string>
     <plurals name="history_plays">

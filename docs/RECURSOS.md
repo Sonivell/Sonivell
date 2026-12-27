@@ -14,7 +14,7 @@
 |---|---|---|
 | Player, biblioteca, fila | ✓ | ✓ |
 | Aleatório SMART | — | ✓ |
-| Tamanho do APK | ~2 MB | maior (modelos + ONNX Runtime) |
+| Tamanho do APK | ~3 MB | maior (modelos + ONNX Runtime) |
 
 O **aleatório SMART** usa o motor do [LatentJam](https://github.com/Nikita-sud/latentjam): o app analisa no próprio celular como cada música *soa* (modelo de áudio), além de gênero, artista, ano e idioma, e monta uma fila de faixas parecidas com a que você escolheu. Nada sai do aparelho.
 

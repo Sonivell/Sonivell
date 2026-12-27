@@ -13,5 +13,7 @@ class AtualizadorTest {
         assertFalse(Atualizador.maisNova("1.6.0", "1.6.0"))
         assertFalse(Atualizador.maisNova("1.5.9", "1.6.0"))
         assertEquals(false, Atualizador.maisNova("1.6", "1.6.0"))
+        assertFalse(Atualizador.maisNova("1.7.0-beta", "1.6.0"))
+        assertFalse(Atualizador.maisNova("2.0.0-rc1", "1.6.0"))
     }
 }

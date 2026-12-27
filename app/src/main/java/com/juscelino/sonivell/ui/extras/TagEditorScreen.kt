@@ -58,6 +58,7 @@ fun TagEditorScreen(original: Track, current: TagEdit?, contentPadding: PaddingV
     }
 
     val faltando = stringResource(R.string.tags_missing)
+    val yearInvalid = year.isNotBlank() && (year.trim().toIntOrNull()?.let { it !in 1000..2999 } ?: true)
     fun vazio(v: String) = faltando.takeIf { v.isBlank() }
     TelaColuna(contentPadding) {
         Cabecalho(stringResource(R.string.tags_title), onBack)
@@ -78,11 +79,12 @@ fun TagEditorScreen(original: Track, current: TagEdit?, contentPadding: PaddingV
             aviso = vazio(genre) ?: if (isGenericGenre(genre)) stringResource(R.string.tags_generic) else null,
         )
         Campo(
-            year, { year = it.filter(Char::isDigit).take(4) }, stringResource(R.string.tags_field_year), aviso = vazio(year),
+            year, { year = it.filter(Char::isDigit).take(4) }, stringResource(R.string.tags_field_year),
+            aviso = if (yearInvalid) stringResource(R.string.tags_invalid_year) else vazio(year),
             teclado = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         Text(stringResource(R.string.tags_note), color = c.apoio, style = Textos.apoioMaior)
-        Botao(stringResource(R.string.tags_save), { onSave(edit()); onBack() }, Modifier.fillMaxWidth(), altura = 60.dp)
+        Botao(stringResource(R.string.tags_save), { onSave(edit()); onBack() }, Modifier.fillMaxWidth(), altura = 60.dp, ativo = !yearInvalid)
         if (current != null && !current.isEmpty) {
             Botao(stringResource(R.string.tags_restore), { onSave(TagEdit()); onBack() }, Modifier.fillMaxWidth(), TipoBotao.Neutro, fundoProprio = Color.Transparent)
         }

@@ -35,6 +35,8 @@ class SmartQueueFiller(
 
     /** Última faixa a partir da qual o motor não achou continuação: não pede de novo em loop. */
     private var exhaustedSeedId: Long? = null
+    private var lastQueueCount: Int = 0
+    private var lastExhaustedAtMs: Long = 0L
 
     private val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = check()
@@ -55,7 +57,8 @@ class SmartQueueFiller(
         if (count == 0 || count - player.currentMediaItemIndex - 1 >= TOP_UP_BELOW) return
         val queueIds = List(count) { player.getMediaItemAt(it).mediaId.toLongOrNull() }.filterNotNull()
         val lastId = queueIds.lastOrNull() ?: return
-        if (lastId == exhaustedSeedId) return
+        val now = System.currentTimeMillis()
+        if (lastId == exhaustedSeedId && count == lastQueueCount && now - lastExhaustedAtMs < EXHAUSTED_RETRY_MS) return
         job = scope.launch {
             val settings = SettingsStore(prefs).settings.value
             val blocked = RecommendationPrefs(prefs)
@@ -77,8 +80,11 @@ class SmartQueueFiller(
             if (AppUi.isOpen) return@launch
             if (more.isEmpty()) {
                 exhaustedSeedId = lastId
+                lastQueueCount = count
+                lastExhaustedAtMs = System.currentTimeMillis()
                 return@launch
             }
+            exhaustedSeedId = null
             player.addMediaItems(more.map { it.toMediaItem() })
         }
     }
@@ -90,5 +96,6 @@ class SmartQueueFiller(
         const val TOP_UP_BELOW = 5
         const val PLAN_LENGTH = 25
         const val HISTORY_LIMIT = 2_000
+        const val EXHAUSTED_RETRY_MS = 60_000L
     }
 }

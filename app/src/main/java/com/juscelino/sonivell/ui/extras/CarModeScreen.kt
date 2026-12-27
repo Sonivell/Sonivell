@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -108,14 +110,18 @@ fun CarModeScreen(
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(destaque).safeDrawingPadding().padding(PaddingValues(start = Medidas.margem, end = Medidas.margem, top = 16.dp, bottom = 16.dp))) {
         if (maxWidth > maxHeight) {
-            // Deitado, como costuma ficar no suporte: pausar à esquerda e o resto à direita.
+            // Deitado, como costuma ficar no suporte: pausar à esquerda e o resto à direita (rola em telas baixas).
+            val baixa = maxHeight < 400.dp
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 tocar(Modifier.weight(1f).fillMaxHeight())
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(if (baixa) 8.dp else 12.dp, Alignment.CenterVertically),
+                ) {
                     topo()
-                    faixa(88.dp)
-                    pular(84.dp)
-                    extras(60.dp)
+                    faixa(if (baixa) 64.dp else 88.dp)
+                    pular(if (baixa) 68.dp else 84.dp)
+                    extras(if (baixa) 52.dp else 60.dp)
                 }
             }
         } else {

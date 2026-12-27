@@ -158,7 +158,8 @@ data class LibrarySorts(
     val albums: GroupSort = GroupSort.Nome,
     val artists: GroupSort = GroupSort.Nome,
     val folders: GroupSort = GroupSort.Nome,
-    val genres: GroupSort = GroupSort.Nome,
+    /** Do gênero com mais músicas para o com menos: os blocos coloridos e maiores ficam com os principais. */
+    val genres: GroupSort = GroupSort.Faixas,
     val playlists: PlaylistSort = PlaylistSort.Padrao,
     val reversed: Set<SortTarget> = emptySet(),
 )
@@ -206,6 +207,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Busca e baixa versões novas do próprio app, só quando a pessoa pede. */
     val atualizador = Atualizador(app, viewModelScope)
     val playerState: StateFlow<PlayerState> = player.state
+    val positionMs: StateFlow<Long> = player.positionMs
 
     private val _smartSeeds = MutableStateFlow<Map<Long, Long>>(emptyMap())
 
@@ -237,6 +239,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val playlistStore = PlaylistStore(app)
     val playlists: StateFlow<List<Playlist>> = playlistStore.playlists
+    val playlistsLoaded: StateFlow<Boolean> = playlistStore.loadedFlow
 
     /** Ajustes do app (tema, cor, comportamento). */
     private val settingsStore = SettingsStore(prefs)
@@ -326,7 +329,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             albums = GroupSort.entries.getOrElse(prefs.getInt("sort_albums", 0)) { GroupSort.Nome },
             artists = GroupSort.entries.getOrElse(prefs.getInt("sort_artists", 0)) { GroupSort.Nome },
             folders = GroupSort.entries.getOrElse(prefs.getInt("sort_folders", 0)) { GroupSort.Nome },
-            genres = GroupSort.entries.getOrElse(prefs.getInt("sort_genres", 0)) { GroupSort.Nome },
+            genres = GroupSort.entries.getOrElse(prefs.getInt("sort_genres", GroupSort.Faixas.ordinal)) { GroupSort.Faixas },
             playlists = PlaylistSort.entries.getOrElse(prefs.getInt("sort_playlists", 0)) { PlaylistSort.Padrao },
             reversed = prefs.getStringSet("sort_reversed", emptySet()).orEmpty()
                 .mapNotNull { n -> SortTarget.entries.firstOrNull { it.name == n } }.toSet(),
@@ -366,7 +369,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 compareBy({ keys.of(it.album) }, { it.discNumber ?: 0 }, { it.trackNumber ?: 0 }, { keys.of(it.title) })
             )
             SortOrder.Duracao -> filtered.sortedByDescending { it.durationMs }
-            SortOrder.Ano -> filtered.sortedWith(compareByDescending<Track> { it.year ?: 0 }.thenBy { it.album.lowercase() })
+            SortOrder.Ano -> filtered.sortedWith(compareByDescending<Track> { it.year ?: 0 }.thenBy { keys.of(it.album) })
             SortOrder.Recentes -> filtered.sortedByDescending { it.dateAdded }
         }.let { if (scored == null && SortTarget.Musicas in gs.reversed) it.asReversed() else it }
         // Artista de cada álbum pela biblioteca inteira (não só pelas faixas que a busca achou).
@@ -499,8 +502,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (tracks.isEmpty()) return
         // Se alguma faixa sumiu do aparelho, a atual pode ter mudado de posição.
         val currentId = saved.queueIds.getOrNull(saved.index)
-        val index = tracks.indexOfFirst { it.id == currentId }.takeIf { it >= 0 } ?: 0
-        player.restore(tracks, index, if (index == saved.index) saved.positionMs else 0L, saved.shuffle, saved.repeatMode)
+        val foundIndex = tracks.indexOfFirst { it.id == currentId }
+        val index = if (foundIndex >= 0) foundIndex else 0
+        player.restore(tracks, index, if (foundIndex >= 0) saved.positionMs else 0L, saved.shuffle, saved.repeatMode)
     }
 
     // ---- Ajustes ----
@@ -732,6 +736,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // MediaStore fora do ar: fica a lista de antes (antes virava uma biblioteca vazia).
             scanned = repository.loadTracks() ?: if (allTracks.value == null) emptyList() else return@launch
+            exhaustedSeedId = null
             _scannedFolders.value = scanned.map { it.folder }.distinct().sortedBy { sortKey(it.substringAfterLast('/')) }
             val tracks = applyLibraryFilter()
             if (smart.isAvailable) {
@@ -1022,6 +1027,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayStats(emptyMap(), emptyMap()))
 
     val smartPlaylists: StateFlow<List<SmartPlaylist>> = smartPlaylistStore.items
+    val smartPlaylistsLoaded: StateFlow<Boolean> = smartPlaylistStore.loadedFlow
 
     fun saveSmartPlaylist(p: SmartPlaylist, then: (Long) -> Unit = {}) {
         viewModelScope.launch { then(smartPlaylistStore.save(p)) }
