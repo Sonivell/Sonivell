@@ -84,7 +84,7 @@ fun FastScroller(listState: LazyListState, letters: List<Char>, modifier: Modifi
         Column(
             Modifier
                 .fillMaxHeight()
-                .width(32.dp)
+                .width(24.dp)
                 .clearAndSetSemantics { }
                 .pointerInput(shown) {
                     fun pick(y: Float) {

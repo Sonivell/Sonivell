@@ -158,11 +158,11 @@ fun SmartPlaylistEditor(initial: SmartPlaylist, contentPadding: PaddingValues, a
     var aberta by remember { mutableStateOf(Aberta.Nenhuma) }
     // Índice da regra que está sendo editada; -1 = nenhuma.
     var regra by remember { mutableIntStateOf(-1) }
-    // Só reavalia quando regras/ordem/limites mudam (não ao digitar o nome).
-    val combinam = remember(draft.rules, draft.matchAll, draft.sort) {
+    // Só reavalia quando regras, ordem, limites ou a biblioteca mudam (não ao digitar o nome).
+    val combinam = remember(actions.preview, draft.rules, draft.matchAll, draft.sort) {
         actions.preview(draft.copy(limitCount = 0, limitMinutes = 0))
     }
-    val fica = remember(draft.rules, draft.matchAll, draft.sort, draft.limitCount, draft.limitMinutes) {
+    val fica = remember(actions.preview, draft.rules, draft.matchAll, draft.sort, draft.limitCount, draft.limitMinutes) {
         actions.preview(draft)
     }
 

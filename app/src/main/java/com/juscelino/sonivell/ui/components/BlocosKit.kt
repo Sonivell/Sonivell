@@ -252,7 +252,7 @@ fun Filtro(texto: String, ligado: Boolean, modifier: Modifier = Modifier, fundo:
     val c = LocalBlocos.current
     Box(
         modifier
-            .heightIn(min = Medidas.toque)
+            .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(Medidas.cantoChip))
             .background(if (ligado) c.destaque else fundo)
             .selectable(selected = ligado, role = Role.Tab, onClick = onClick)

@@ -90,6 +90,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -225,6 +226,12 @@ fun SonivellApp(vm: MainViewModel) {
             )
         }
         Unit
+    }
+
+    // Quem libera a permissão nas configurações volta para cá: o Android não avisa, então confere de novo.
+    LifecycleResumeEffect(Unit) {
+        if (!granted) granted = ContextCompat.checkSelfPermission(context, audioPermission()) == PackageManager.PERMISSION_GRANTED
+        onPauseOrDispose { }
     }
 
     LaunchedEffect(granted) {
@@ -844,7 +851,12 @@ private fun Telas(vm: MainViewModel) {
                 }
                 composable(Routes.SMART_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val id = entry.arguments?.getLong("id") ?: 0L
+                    // Editando uma que já existe: espera carregar, senão o rascunho começaria vazio.
+                    if (id > 0 && !smartPlaylistsLoaded) return@composable
                     val existing = smartPlaylists.firstOrNull { it.id == id }
+                    val previa = remember(library.allTracks, playStats, favorites) {
+                        { p: SmartPlaylist -> SmartPlaylists.evaluate(p, library.allTracks, playStats, favorites).size }
+                    }
                     val initial = existing ?: SmartPlaylist(0, "", listOf(SmartRule(RuleField.Genero, RuleOp.Contem)))
                     SmartPlaylistEditor(
                         initial = initial,
@@ -858,7 +870,7 @@ private fun Telas(vm: MainViewModel) {
                                 }
                             },
                             onDelete = existing?.let { e -> { deletingSmart = e } },
-                            preview = { p -> SmartPlaylists.evaluate(p, library.allTracks, playStats, favorites).size },
+                            preview = previa,
                         ),
                     )
                 }

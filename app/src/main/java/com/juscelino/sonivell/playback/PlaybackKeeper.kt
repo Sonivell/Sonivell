@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import com.juscelino.sonivell.data.ListenSessionTracker
 import com.juscelino.sonivell.data.ListeningHistory
 import com.juscelino.sonivell.data.SavedSession
@@ -67,6 +68,11 @@ class PlaybackKeeper(
             saveSession(force = true)
             handler.removeCallbacks(tick)
             if (isPlaying) handler.postDelayed(tick, TICK_MS)
+        }
+
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            // Arrastar uma música na fila não muda a quantidade nem a atual: sem isto a ordem velha seria salva.
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) cachedQueueIds = emptyList()
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {

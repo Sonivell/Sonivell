@@ -183,16 +183,16 @@ class ListenSessionTracker {
         val id = trackId ?: return null
         trackId = null
         val minListened = if (durationMs > 0) minOf(ListenEvent.SKIP_THRESHOLD_MS, durationMs / 2) else ListenEvent.SKIP_THRESHOLD_MS
-        val completed = durationMs > 0 &&
-            maxPositionMs >= (durationMs * ListenEvent.COMPLETION_THRESHOLD).toLong() &&
-            listenedMs >= minListened
+        val chegouAoFim = durationMs > 0 && maxPositionMs >= (durationMs * ListenEvent.COMPLETION_THRESHOLD).toLong()
+        val completed = chegouAoFim && listenedMs >= minListened
         return ListenEvent(
             trackId = id,
             startedAtMs = startedAtMs,
             playedMs = maxPositionMs,
             durationMs = durationMs,
             completed = completed,
-            skipped = !completed && listenedMs < ListenEvent.SKIP_THRESHOLD_MS,
+            // Chegar ao fim ouvindo pouco (retomada perto do final ou arrasto) não conta como pulo.
+            skipped = !chegouAoFim && listenedMs < ListenEvent.SKIP_THRESHOLD_MS,
         )
     }
 
