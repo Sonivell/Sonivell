@@ -63,8 +63,10 @@ fun FastScroller(listState: LazyListState, letters: List<Char>, modifier: Modifi
         active = letter
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         val offsetInList = index[letter] ?: return
-        val firstRow = (listState.layoutInfo.totalItemsCount - letters.size).coerceAtLeast(0)
-        scope.launch { listState.scrollToItem(firstRow + offsetInList) }
+        val total = listState.layoutInfo.totalItemsCount
+        if (total == 0) return
+        val firstRow = (total - letters.size).coerceAtLeast(0)
+        scope.launch { listState.scrollToItem((firstRow + offsetInList).coerceIn(0, total - 1)) }
     }
 
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -86,6 +88,7 @@ fun FastScroller(listState: LazyListState, letters: List<Char>, modifier: Modifi
                 .clearAndSetSemantics { }
                 .pointerInput(shown) {
                     fun pick(y: Float) {
+                        if (size.height <= 0 || shown.isEmpty()) return
                         val i = (y / size.height * shown.size).toInt().coerceIn(0, shown.lastIndex)
                         jump(shown[i])
                     }

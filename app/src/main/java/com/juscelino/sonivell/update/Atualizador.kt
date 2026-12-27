@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.juscelino.sonivell.data.BoundedRead
 import com.juscelino.sonivell.smart.SMART_EDITION
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -33,7 +34,7 @@ sealed interface EstadoDaAtualizacao {
     data class Disponivel(val versao: VersaoNova) : EstadoDaAtualizacao
     data class Baixando(val versao: VersaoNova, val fracao: Float) : EstadoDaAtualizacao
     /** Baixado e conferido: falta a pessoa confirmar no instalador do Android. */
-    data class Pronto(val versao: VersaoNova) : EstadoDaAtualizacao
+    data class Pronto(val versao: VersaoNova, val erroInstalador: Boolean = false) : EstadoDaAtualizacao
     data object SemConexao : EstadoDaAtualizacao
     data object Falhou : EstadoDaAtualizacao
 }
@@ -54,21 +55,38 @@ class Atualizador(private val app: Application, private val scope: CoroutineScop
 
     fun buscar() = iniciar {
         _estado.value = EstadoDaAtualizacao.Procurando
-        val nova = withContext(Dispatchers.IO) { versaoNova(abrir(API).inputStream.use { it.bufferedReader().readText() }, versaoInstalada, edicao) }
+        val nova = withContext(Dispatchers.IO) {
+            val conexao = abrir(API)
+            val body = try {
+                conexao.inputStream.use { BoundedRead.bytes(it, API_MAX_BYTES)?.decodeToString() }
+                    ?: error("Resposta da API grande demais")
+            } finally {
+                conexao.disconnect()
+            }
+            versaoNova(body, versaoInstalada, edicao)
+        }
         _estado.value = if (nova == null) EstadoDaAtualizacao.EmDia else EstadoDaAtualizacao.Disponivel(nova)
     }
 
     fun baixar(versao: VersaoNova) = iniciar {
         _estado.value = EstadoDaAtualizacao.Baixando(versao, 0f)
         val apk = withContext(Dispatchers.IO) { baixarArquivo(versao) }
-        _estado.value = EstadoDaAtualizacao.Pronto(versao)
-        instalar(app, apk)
+        val abriu = instalar(app, apk)
+        _estado.value = EstadoDaAtualizacao.Pronto(versao, erroInstalador = !abriu)
     }
 
     /** Abre de novo o instalador, se a pessoa saiu dele sem confirmar. */
     fun instalar() {
         val apk = File(pasta, ARQUIVO)
-        if (apk.exists()) instalar(app, apk) else _estado.value = EstadoDaAtualizacao.Parado
+        val atual = _estado.value
+        if (!apk.exists()) {
+            _estado.value = EstadoDaAtualizacao.Parado
+            return
+        }
+        val abriu = instalar(app, apk)
+        if (atual is EstadoDaAtualizacao.Pronto) {
+            _estado.value = atual.copy(erroInstalador = !abriu)
+        }
     }
 
     fun cancelar() {
@@ -118,7 +136,8 @@ class Atualizador(private val app: Application, private val scope: CoroutineScop
         }
         val calculado = soma.digest().joinToString("") { "%02x".format(it) }
         // Arquivo cortado ou trocado no caminho não chega ao instalador.
-        check(parcial.length() == versao.bytes && (versao.sha256 == null || calculado == versao.sha256))
+        val esperado = versao.sha256?.lowercase()
+        check(parcial.length() == versao.bytes && (esperado == null || calculado == esperado))
         // Só entra o próprio Sonivell: outro pacote seria instalado ao lado, sem atualizar nada.
         check(app.packageManager.getPackageArchiveInfo(parcial.path, 0)?.packageName == app.packageName)
         File(pasta, ARQUIVO).also { check(parcial.renameTo(it)) }
@@ -135,23 +154,33 @@ class Atualizador(private val app: Application, private val scope: CoroutineScop
         }
     }
 
-    private fun instalar(context: Context, apk: File) {
+    private fun instalar(context: Context, apk: File): Boolean = runCatching {
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            return true
+        }
         val uri: Uri = FileProvider.getUriForFile(context, context.packageName + ".share", apk)
         context.startActivity(
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-    }
+    }.isSuccess
 
     companion object {
         private const val API = "https://api.github.com/repos/Sonivell/Sonivell/releases/latest"
+        private const val API_MAX_BYTES = 1024 * 1024
         private const val ARQUIVO = "sonivell.apk"
+        private val SHA256_HEX = Regex("^[0-9a-f]{64}$")
         private val edicao = if (SMART_EDITION) "smart" else "lite"
 
         /** A versão publicada em [resposta], se for mais nova que [atual] e tiver o APK da edição. */
         internal fun versaoNova(resposta: String, atual: String, edicao: String): VersaoNova? {
             val release = JSONObject(resposta)
+            if (release.optBoolean("prerelease", false) || release.optBoolean("draft", false)) return null
             val nome = release.getString("tag_name").removePrefix("v")
             if (!maisNova(nome, atual)) return null
             val arquivos = release.getJSONArray("assets")
@@ -160,13 +189,15 @@ class Atualizador(private val app: Application, private val scope: CoroutineScop
                 if (!a.getString("name").endsWith("-$edicao.apk")) continue
                 val url = a.getString("browser_download_url")
                 if (!url.startsWith("https://github.com/Sonivell/Sonivell/")) return null
-                return VersaoNova(nome, url, a.getLong("size"), a.optString("digest").removePrefix("sha256:").takeIf { it.length == 64 })
+                val digest = a.optString("digest").removePrefix("sha256:").lowercase().takeIf { SHA256_HEX.matches(it) }
+                return VersaoNova(nome, url, a.getLong("size"), digest)
             }
             return null
         }
 
         internal fun maisNova(nome: String, atual: String): Boolean {
-            fun partes(v: String) = v.split('.').map { it.toIntOrNull() ?: 0 }
+            if ('-' in nome.substringBefore('+')) return false
+            fun partes(v: String) = v.substringBefore('-').substringBefore('+').split('.').map { it.toIntOrNull() ?: 0 }
             val a = partes(nome)
             val b = partes(atual)
             for (i in 0 until maxOf(a.size, b.size)) {

@@ -36,7 +36,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -130,6 +132,10 @@ fun QueueScreen(
                     val latestIndex by rememberUpdatedState(queueIndex)
                     val isDragging = dragging == queueIndex
                     val dragLabel = stringResource(R.string.cd_drag_reorder, track.title)
+                    val moveUpLabel = stringResource(R.string.cd_move_up)
+                    val moveDownLabel = stringResource(R.string.cd_move_down)
+                    val canMoveUp = queueIndex > first
+                    val canMoveDown = queueIndex < last
                     Row(
                         Modifier
                             .zIndex(if (isDragging) 1f else 0f)
@@ -154,7 +160,13 @@ fun QueueScreen(
                         Box(
                             Modifier
                                 .size(Medidas.toque)
-                                .semantics { contentDescription = dragLabel }
+                                .semantics {
+                                    contentDescription = dragLabel
+                                    customActions = buildList {
+                                        if (canMoveUp) add(CustomAccessibilityAction(moveUpLabel) { actions.onMove(latestIndex, latestIndex - 1); true })
+                                        if (canMoveDown) add(CustomAccessibilityAction(moveDownLabel) { actions.onMove(latestIndex, latestIndex + 1); true })
+                                    }
+                                }
                                 .pointerInput(itemKey) {
                                     detectVerticalDragGestures(
                                         onDragStart = { dragging = latestIndex; dragOffset = 0f },
@@ -162,14 +174,15 @@ fun QueueScreen(
                                             change.consume()
                                             dragOffset += amount
                                             val from = dragging ?: return@detectVerticalDragGestures
-                                            if (dragOffset > rowPx * 0.6f && from < last) {
+                                            val step = rowPx.coerceAtLeast(1)
+                                            if (dragOffset > step * 0.6f && from < last) {
                                                 actions.onMove(from, from + 1)
                                                 dragging = from + 1
-                                                dragOffset -= rowPx
-                                            } else if (dragOffset < -rowPx * 0.6f && from > first) {
+                                                dragOffset -= step
+                                            } else if (dragOffset < -step * 0.6f && from > first) {
                                                 actions.onMove(from, from - 1)
                                                 dragging = from - 1
-                                                dragOffset += rowPx
+                                                dragOffset += step
                                             }
                                         },
                                         onDragEnd = { dragging = null; dragOffset = 0f },

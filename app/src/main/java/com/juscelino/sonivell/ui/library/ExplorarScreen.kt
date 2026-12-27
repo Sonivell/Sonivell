@@ -180,7 +180,7 @@ private fun LazyListScope.navegar(state: LibraryState, decadas: List<Int>, doMes
 /** Botão baixo, para o fim de uma linha: "Revisar", "Editar". */
 @Composable
 internal fun BotaoPequeno(texto: String, onClick: () -> Unit, noCartao: Boolean = false) {
-    Botao(texto, onClick, tipo = TipoBotao.Neutro, altura = 44.dp, estilo = Textos.botaoMenor, margem = 14.dp, fundoProprio = if (noCartao) LocalBlocos.current.alto else null)
+    Botao(texto, onClick, tipo = TipoBotao.Neutro, altura = Medidas.toque, estilo = Textos.botaoMenor, margem = 14.dp, fundoProprio = if (noCartao) LocalBlocos.current.alto else null)
 }
 
 @Composable
@@ -189,11 +189,11 @@ private fun BuscasRecentes(itens: List<String>, onBuscar: (String) -> Unit, onTi
     LazyRow(Modifier.padding(top = 8.dp), contentPadding = PaddingValues(horizontal = Medidas.margem), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(itens, key = { it }) { q ->
             Row(
-                Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(Medidas.cantoChip)).background(c.cartao).clickable(role = Role.Button) { onBuscar(q) }.padding(start = 14.dp),
+                Modifier.heightIn(min = Medidas.toque).clip(RoundedCornerShape(Medidas.cantoChip)).background(c.cartao).clickable(role = Role.Button) { onBuscar(q) }.padding(start = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(q, color = c.texto, style = Textos.filtro, maxLines = 1)
-                BotaoIcone(SonivellTheme.icons.close, stringResource(R.string.cd_remove_recent, q), { onTirar(q) }, lado = 44.dp, icon = 16.dp, fundo = Color.Transparent, tinta = c.apoio)
+                BotaoIcone(SonivellTheme.icons.close, stringResource(R.string.cd_remove_recent, q), { onTirar(q) }, lado = Medidas.toque, icon = 16.dp, fundo = Color.Transparent, tinta = c.apoio)
             }
         }
     }
@@ -375,7 +375,8 @@ private fun LazyListScope.resultados(
     }
 
     // Só na edição Smart: o que soa parecido com a descrição.
-    val extra = parecidas.filter { r -> musicas.none { it.id == r.id } }.take(12)
+    val musicasIds = musicas.mapTo(HashSet(musicas.size)) { it.id }
+    val extra = parecidas.filter { it.id !in musicasIds }.take(12)
     if (extra.isNotEmpty()) {
         parte("parecidas") { TituloSecao(stringResource(R.string.search_semantic)) { Etiqueta(stringResource(R.string.np_smart)) } }
         respiro("parecidas")
@@ -430,7 +431,7 @@ private fun Entendi(texto: String, busca: Search.Query, genero: Genre?, palavraG
 @Composable
 private fun Pedaco(texto: String, cor: Color, onTirar: () -> Unit) {
     Box(
-        Modifier.heightIn(min = 40.dp).clickable(role = Role.Button, onClickLabel = stringResource(R.string.cd_remove_filter, texto), onClick = onTirar),
+        Modifier.heightIn(min = Medidas.toque).clickable(role = Role.Button, onClickLabel = stringResource(R.string.cd_remove_filter, texto), onClick = onTirar),
         contentAlignment = Alignment.Center,
     ) { Etiqueta(texto, cor) }
 }

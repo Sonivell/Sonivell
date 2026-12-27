@@ -57,7 +57,12 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
     private val _state = MutableStateFlow(PlayerState())
     val state: StateFlow<PlayerState> = _state.asStateFlow()
 
+    private val _positionMs = MutableStateFlow(0L)
+    /** Posição atual separada do [state], para não recompor a árvore inteira a cada 500 ms. */
+    val positionMs: StateFlow<Long> = _positionMs.asStateFlow()
+
     private var controller: MediaController? = null
+    private var connectJob: Job? = null
 
     private val _connected = MutableStateFlow(false)
     /** true quando a ligação com o serviço de reprodução está pronta. */
@@ -72,10 +77,16 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
     }
 
     fun connect() {
-        if (controller != null) return
-        scope.launch {
-            val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-            val c = MediaController.Builder(context, token).buildAsync().await()
+        if (controller != null || connectJob?.isActive == true) return
+        connectJob = scope.launch {
+            val c = runCatching {
+                val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+                MediaController.Builder(context, token).buildAsync().await()
+            }.getOrNull() ?: return@launch
+            if (!isActive) {
+                c.release()
+                return@launch
+            }
             controller = c
             c.addListener(listener)
             publish(c)
@@ -86,6 +97,8 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
 
     fun release() {
         _connected.value = false
+        connectJob?.cancel()
+        connectJob = null
         stopProgress()
         controller?.removeListener(listener)
         controller?.release()
@@ -96,8 +109,9 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
 
     fun play(tracks: List<Track>, startIndex: Int, shuffle: Boolean = false, startPositionMs: Long = 0L) {
         val c = controller ?: return
+        if (tracks.isEmpty()) return
         c.shuffleModeEnabled = shuffle
-        c.setMediaItems(tracks.map { it.toMediaItem() }, startIndex.coerceAtLeast(0), startPositionMs.coerceAtLeast(0L))
+        c.setMediaItems(tracks.map { it.toMediaItem() }, startIndex.coerceIn(0, tracks.lastIndex), startPositionMs.coerceAtLeast(0L))
         c.prepare()
         c.play()
     }
@@ -116,8 +130,10 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
     fun previous() = controller?.seekToPrevious()
 
     fun seekTo(positionMs: Long) {
-        controller?.seekTo(positionMs)
-        _state.update { it.copy(positionMs = positionMs) }
+        val clamped = positionMs.coerceAtLeast(0L)
+        controller?.seekTo(clamped)
+        _positionMs.value = clamped
+        _state.update { it.copy(positionMs = clamped) }
     }
 
     fun playAt(index: Int) {
@@ -211,11 +227,13 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
 
     private fun publish(p: Player) {
         val items = List(p.mediaItemCount) { p.getMediaItemAt(it) }
+        val pos = p.currentPosition.coerceAtLeast(0)
+        _positionMs.value = pos
         _state.value = PlayerState(
             queue = items,
             currentIndex = if (items.isEmpty()) -1 else p.currentMediaItemIndex,
             isPlaying = p.isPlaying,
-            positionMs = p.currentPosition.coerceAtLeast(0),
+            positionMs = pos,
             durationMs = p.duration.takeIf { it > 0 } ?: 0,
             shuffle = p.shuffleModeEnabled,
             repeat = when (p.repeatMode) {
@@ -239,11 +257,11 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
         progressJob = scope.launch {
             while (isActive) {
                 controller?.let { c ->
-                    _state.update {
-                        it.copy(
-                            positionMs = c.currentPosition.coerceAtLeast(0),
-                            durationMs = c.duration.takeIf { d -> d > 0 } ?: it.durationMs,
-                        )
+                    val pos = c.currentPosition.coerceAtLeast(0)
+                    _positionMs.value = pos
+                    val dur = c.duration.takeIf { d -> d > 0 }
+                    if (dur != null && dur != _state.value.durationMs) {
+                        _state.update { it.copy(durationMs = dur) }
                     }
                 }
                 delay(500)

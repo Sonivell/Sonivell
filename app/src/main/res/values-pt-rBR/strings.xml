@@ -418,7 +418,7 @@
     <string name="welcome_point_better">Melhora com o tempo</string>
     <string name="welcome_point_better_text">Filas pelo som ficam mais certeiras a cada música analisada.</string>
     <string name="welcome_point_private">Tudo fica no seu aparelho</string>
-    <string name="welcome_point_private_text">Nada é enviado para a internet.</string>
+    <string name="welcome_point_private_text">Funciona offline; só usa internet se você buscar atualização.</string>
     <string name="welcome_start">Começar a ouvir</string>
     <string name="widget_large_name">Sonivell · player</string>
     <string name="widget_small_name">Sonivell · compacto</string>
@@ -658,6 +658,14 @@
     <string name="update_downloading">Baixando… %1$d%%</string>
     <string name="update_install">Instalar a versão %1$s</string>
     <string name="update_install_hint">O Android pede a sua confirmação para instalar. Suas músicas, playlists e ajustes continuam.</string>
+    <string name="permission_denied_settings">Permissão bloqueada. Libere o acesso a áudio nas configurações do aparelho.</string>
+    <string name="permission_open_settings">Abrir configurações</string>
+    <string name="cover_removed">Capa personalizada removida</string>
+    <string name="tags_invalid_year">Use um ano entre 1000 e 2999</string>
+    <string name="backup_restoring">Restaurando backup…</string>
+    <string name="cd_move_up">Mover para cima</string>
+    <string name="cd_move_down">Mover para baixo</string>
+    <string name="update_install_error">Não deu para abrir o instalador. Tente de novo ou libere a instalação nas configurações.</string>
     <string name="welcome_smart_background">Continua em segundo plano, mais rápido com o celular carregando.</string>
     <string name="welcome_smart_progress">%1$,d de %2$,d</string>
     <plurals name="history_plays">

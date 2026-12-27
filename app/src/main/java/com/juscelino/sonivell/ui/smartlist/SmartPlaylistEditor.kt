@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,17 +118,53 @@ data class SmartEditorActions(
 /** Que folha está aberta no editor. */
 private enum class Aberta { Nenhuma, Ordem, Limite }
 
+private val SmartPlaylistSaver = listSaver<SmartPlaylist, Any>(
+    save = { p ->
+        val arr = org.json.JSONArray()
+        p.rules.forEach { r ->
+            arr.put(org.json.JSONObject().put("f", r.field.ordinal).put("o", r.op.ordinal).put("t", r.text).put("a", r.a).put("b", r.b))
+        }
+        listOf(p.id, p.name, p.matchAll, p.sort.ordinal, p.limitCount, p.limitMinutes, arr.toString())
+    },
+    restore = { list ->
+        val arr = org.json.JSONArray(list[6] as String)
+        val rules = List(arr.length()) { j ->
+            val r = arr.getJSONObject(j)
+            SmartRule(
+                field = RuleField.entries.getOrElse(r.getInt("f")) { RuleField.Genero },
+                op = RuleOp.entries.getOrElse(r.getInt("o")) { RuleOp.Contem },
+                text = r.optString("t"),
+                a = r.optInt("a"),
+                b = r.optInt("b"),
+            )
+        }
+        SmartPlaylist(
+            id = list[0] as Long,
+            name = list[1] as String,
+            rules = rules,
+            matchAll = list[2] as Boolean,
+            sort = SmartSort.entries.getOrElse(list[3] as Int) { SmartSort.Aleatoria },
+            limitCount = list[4] as Int,
+            limitMinutes = list[5] as Int,
+        )
+    },
+)
+
 @Composable
 fun SmartPlaylistEditor(initial: SmartPlaylist, contentPadding: PaddingValues, actions: SmartEditorActions) {
     val c = LocalBlocos.current
     val icons = SonivellTheme.icons
-    var draft by remember(initial.id) { mutableStateOf(initial) }
+    var draft by rememberSaveable(initial.id, stateSaver = SmartPlaylistSaver) { mutableStateOf(initial) }
     var aberta by remember { mutableStateOf(Aberta.Nenhuma) }
     // Índice da regra que está sendo editada; -1 = nenhuma.
     var regra by remember { mutableIntStateOf(-1) }
-    // Quantas combinam sem o limite e com ele: a diferença entra na frase do bloco.
-    val combinam = actions.preview(draft.copy(limitCount = 0, limitMinutes = 0))
-    val fica = actions.preview(draft)
+    // Só reavalia quando regras, ordem, limites ou a biblioteca mudam (não ao digitar o nome).
+    val combinam = remember(actions.preview, draft.rules, draft.matchAll, draft.sort) {
+        actions.preview(draft.copy(limitCount = 0, limitMinutes = 0))
+    }
+    val fica = remember(actions.preview, draft.rules, draft.matchAll, draft.sort, draft.limitCount, draft.limitMinutes) {
+        actions.preview(draft)
+    }
 
     TelaColuna(contentPadding) {
         Cabecalho(stringResource(if (initial.id > 0) R.string.edit_smart_playlist else R.string.new_smart_playlist), actions.onBack, estilo = Titulos.bloco) {

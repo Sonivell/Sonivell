@@ -159,6 +159,17 @@ class ListenSessionTracker {
             }
             return finished
         }
+        // Repetição da mesma faixa (REPEAT_MODE_ONE): reiniciou após chegar perto do fim.
+        if (durationMs > 0 && lastPositionMs >= (durationMs * ListenEvent.COMPLETION_THRESHOLD).toLong() && positionMs < lastPositionMs / 2) {
+            val finished = finish()
+            trackId = currentId
+            startedAtMs = nowMs
+            maxPositionMs = positionMs
+            lastPositionMs = positionMs
+            listenedMs = 0
+            this.durationMs = durationMs
+            return finished
+        }
         if (durationMs > 0) this.durationMs = durationMs
         // Conta só o tempo realmente ouvido: avanços pequenos e contínuos (um arrasto não conta).
         val delta = positionMs - lastPositionMs
@@ -171,14 +182,17 @@ class ListenSessionTracker {
     fun finish(): ListenEvent? {
         val id = trackId ?: return null
         trackId = null
-        val completed = durationMs > 0 && maxPositionMs >= (durationMs * ListenEvent.COMPLETION_THRESHOLD).toLong()
+        val minListened = if (durationMs > 0) minOf(ListenEvent.SKIP_THRESHOLD_MS, durationMs / 2) else ListenEvent.SKIP_THRESHOLD_MS
+        val chegouAoFim = durationMs > 0 && maxPositionMs >= (durationMs * ListenEvent.COMPLETION_THRESHOLD).toLong()
+        val completed = chegouAoFim && listenedMs >= minListened
         return ListenEvent(
             trackId = id,
             startedAtMs = startedAtMs,
             playedMs = maxPositionMs,
             durationMs = durationMs,
             completed = completed,
-            skipped = !completed && listenedMs < ListenEvent.SKIP_THRESHOLD_MS,
+            // Chegar ao fim ouvindo pouco (retomada perto do final ou arrasto) não conta como pulo.
+            skipped = !chegouAoFim && listenedMs < ListenEvent.SKIP_THRESHOLD_MS,
         )
     }
 

@@ -40,7 +40,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -186,10 +188,20 @@ fun CollectionScreen(
                         trailing = if (reorder == null) null else {
                             {
                                 val dragLabel = stringResource(R.string.cd_drag_reorder, track.title)
+                                val moveUpLabel = stringResource(R.string.cd_move_up)
+                                val moveDownLabel = stringResource(R.string.cd_move_down)
+                                val canMoveUp = index > 0
+                                val canMoveDown = index < lastIndex
                                 Box(
                                     Modifier
                                         .size(Medidas.toque)
-                                        .semantics { contentDescription = dragLabel }
+                                        .semantics {
+                                            contentDescription = dragLabel
+                                            customActions = buildList {
+                                                if (canMoveUp) add(CustomAccessibilityAction(moveUpLabel) { reorder(latestIndex, latestIndex - 1); true })
+                                                if (canMoveDown) add(CustomAccessibilityAction(moveDownLabel) { reorder(latestIndex, latestIndex + 1); true })
+                                            }
+                                        }
                                         .pointerInput(itemKey) {
                                             detectVerticalDragGestures(
                                                 onDragStart = { dragging = latestIndex; dragOffset = 0f },
@@ -197,10 +209,11 @@ fun CollectionScreen(
                                                     change.consume()
                                                     dragOffset += amount
                                                     val from = dragging ?: return@detectVerticalDragGestures
-                                                    if (dragOffset > rowPx * 0.6f && from < lastIndex) {
-                                                        reorder(from, from + 1); dragging = from + 1; dragOffset -= rowPx
-                                                    } else if (dragOffset < -rowPx * 0.6f && from > 0) {
-                                                        reorder(from, from - 1); dragging = from - 1; dragOffset += rowPx
+                                                    val step = rowPx.coerceAtLeast(1)
+                                                    if (dragOffset > step * 0.6f && from < lastIndex) {
+                                                        reorder(from, from + 1); dragging = from + 1; dragOffset -= step
+                                                    } else if (dragOffset < -step * 0.6f && from > 0) {
+                                                        reorder(from, from - 1); dragging = from - 1; dragOffset += step
                                                     }
                                                 },
                                                 onDragEnd = { dragging = null; dragOffset = 0f },

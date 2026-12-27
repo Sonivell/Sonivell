@@ -46,8 +46,11 @@ class AudioEffects(private val prefs: SharedPreferences) {
         eq?.let { e ->
             runCatching {
                 val levels = parseLevels(prefs.getString(KEY_LEVELS, null))
+                val range = e.bandLevelRange
+                val minMb = range[0].toInt()
+                val maxMb = range[1].toInt()
                 for (band in 0 until e.numberOfBands) {
-                    val level = levels.getOrNull(band) ?: 0
+                    val level = (levels.getOrNull(band) ?: 0).coerceIn(minMb, maxMb)
                     e.setBandLevel(band.toShort(), level.toShort())
                 }
                 e.enabled = enabled
