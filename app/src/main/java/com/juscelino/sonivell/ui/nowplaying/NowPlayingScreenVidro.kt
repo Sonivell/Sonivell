@@ -92,8 +92,8 @@ fun NowPlayingScreenVidro(
         val altura = maxHeight
         val topo = @Composable { Topo(sourceLabel, actions) }
         val capa = @Composable { m: Modifier -> Capa(track, state.isPlaying && visualizer, visualizer, m) }
-        val controles = @Composable { largura: Dp ->
-            Controles(track, state, shuffleMode, smartAvailable, isFavorite, spatialLabel, actions, estreito = largura < 300.dp)
+        val controles = @Composable { largura: Dp, emScroll: Boolean ->
+            Controles(track, state, shuffleMode, smartAvailable, isFavorite, spatialLabel, actions, estreito = largura < 300.dp, emScroll = emScroll)
         }
         if (maxWidth > maxHeight) {
             val lado = minOf(altura, maxWidth * 0.45f)
@@ -105,7 +105,7 @@ fun NowPlayingScreenVidro(
                     verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
                 ) {
                     topo()
-                    controles(minOf(resto, 299.dp)) // deitado, o play menor deixa mais controles à vista
+                    controles(minOf(resto, 299.dp), true) // deitado, o play menor deixa mais controles à vista
                 }
             }
         } else {
@@ -114,7 +114,7 @@ fun NowPlayingScreenVidro(
                 alturaDaTela = altura,
                 topo = topo,
                 capa = { capa(Modifier.fillMaxSize()) },
-                controles = { controles(maxWidth) },
+                controles = { controles(maxWidth, false) },
             )
         }
     }
@@ -195,6 +195,7 @@ private fun Controles(
     spatialLabel: String?,
     actions: NowPlayingActions,
     estreito: Boolean,
+    emScroll: Boolean = false,
 ) {
     val icons = SonivellTheme.icons
     val duracao = state.durationMs.takeIf { it > 0 } ?: track.durationMs
@@ -248,7 +249,7 @@ private fun Controles(
             BlocoSmart(shuffleMode == ShuffleMode.SMART) { on -> actions.onSetShuffle(if (on) ShuffleMode.SMART else ShuffleMode.OFF) }
         }
 
-        Box(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) { Rodape(actions) }
+        Box(if (emScroll) Modifier.fillMaxWidth() else Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) { Rodape(actions) }
     }
 }
 

@@ -128,6 +128,7 @@ import com.juscelino.sonivell.system.Backup
 import com.juscelino.sonivell.data.CustomCovers
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.juscelino.sonivell.system.Ringtones
 import com.juscelino.sonivell.ui.components.miniPlayerGestures
@@ -140,6 +141,7 @@ import com.juscelino.sonivell.ui.nowplaying.NowPlayingScreenVidro
 import com.juscelino.sonivell.ui.nowplaying.rememberSpatialLabel
 import com.juscelino.sonivell.ui.nowplaying.PlayReason
 import com.juscelino.sonivell.data.formatDuration
+import com.juscelino.sonivell.data.sortKey
 import com.juscelino.sonivell.ui.queue.QueueActions
 import com.juscelino.sonivell.ui.queue.QueueScreen
 import com.juscelino.sonivell.ui.theme.SonivellTheme
@@ -200,8 +202,14 @@ fun SonivellApp(vm: MainViewModel) {
             ContextCompat.checkSelfPermission(context, audioPermission()) == PackageManager.PERMISSION_GRANTED
         )
     }
+    var permanentlyDenied by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        granted = result[audioPermission()] == true
+        val ok = result[audioPermission()] == true
+        granted = ok
+        if (!ok) {
+            val activity = context as? android.app.Activity
+            permanentlyDenied = activity != null && !activity.shouldShowRequestPermissionRationale(audioPermission())
+        }
     }
     val requestPermissions = {
         val perms = buildList {
@@ -210,11 +218,28 @@ fun SonivellApp(vm: MainViewModel) {
         }
         launcher.launch(perms.toTypedArray())
     }
+    val openAppSettings = {
+        runCatching {
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+            )
+        }
+        Unit
+    }
 
-    LaunchedEffect(granted) { if (granted) vm.onPermissionGranted() }
+    LaunchedEffect(granted) {
+        if (granted) {
+            permanentlyDenied = false
+            vm.onPermissionGranted()
+        }
+    }
 
     if (!granted) {
-        PermissionScreen(onRequest = requestPermissions)
+        PermissionScreen(
+            permanentlyDenied = permanentlyDenied,
+            onRequest = requestPermissions,
+            onOpenSettings = openAppSettings,
+        )
     } else {
         val showWelcome by vm.showWelcome.collectAsStateWithLifecycle()
         Box(Modifier.fillMaxSize()) {
@@ -318,6 +343,7 @@ private fun Telas(vm: MainViewModel) {
     val recentSearches by vm.recentSearches.collectAsStateWithLifecycle()
     val scannedFolders by vm.scannedFolders.collectAsStateWithLifecycle()
     val playlists by vm.playlists.collectAsStateWithLifecycle()
+    val playlistsLoaded by vm.playlistsLoaded.collectAsStateWithLifecycle()
     val sleepTimer by vm.sleepTimer.collectAsStateWithLifecycle()
 
     val defaultSource = stringResource(R.string.nav_library)
@@ -367,7 +393,7 @@ private fun Telas(vm: MainViewModel) {
     var svLibraryTab by rememberSaveable { mutableIntStateOf(0) }
     var focarBusca by remember { mutableStateOf(false) }
     var criando by remember { mutableStateOf(false) }
-    var startRouted by rememberSaveable { mutableStateOf(false) }
+    var restoringBackup by remember { mutableStateOf(false) }
     val equalizer by vm.equalizer.collectAsStateWithLifecycle()
     val stats by vm.stats.collectAsStateWithLifecycle()
     val monthStats by vm.monthStats.collectAsStateWithLifecycle()
@@ -396,6 +422,7 @@ private fun Telas(vm: MainViewModel) {
         }
     }
     val smartPlaylists by vm.smartPlaylists.collectAsStateWithLifecycle()
+    val smartPlaylistsLoaded by vm.smartPlaylistsLoaded.collectAsStateWithLifecycle()
     val semanticResults by vm.semanticResults.collectAsStateWithLifecycle()
     val lyricHits by vm.lyricHits.collectAsStateWithLifecycle()
     val duplicates by vm.duplicates.collectAsStateWithLifecycle()
@@ -577,10 +604,11 @@ private fun Telas(vm: MainViewModel) {
                     faixa = current?.let { t ->
                         {
                             Box(Modifier.miniPlayerGestures(onNext = { vm.player.next() }, onPrevious = { vm.player.previous() }, onOpen = { nav.navigate(Routes.PLAYER) })) {
+                                val posMs by vm.positionMs.collectAsStateWithLifecycle()
                                 MiniPlayerSonivell(
                                     track = t,
                                     isPlaying = player.isPlaying,
-                                    progress = if (player.durationMs > 0) player.positionMs.toFloat() / player.durationMs else 0f,
+                                    progress = if (player.durationMs > 0) posMs.toFloat() / player.durationMs else 0f,
                                     onOpen = { nav.navigate(Routes.PLAYER) },
                                     onTogglePlay = vm.player::togglePlay,
                                     onNext = { vm.player.next() },
@@ -648,7 +676,7 @@ private fun Telas(vm: MainViewModel) {
         Box(Modifier.fillMaxSize()) {
             NavHost(
                 navController = nav,
-                startDestination = Routes.LIBRARY,
+                startDestination = Routes.HOME,
                 modifier = Modifier.fillMaxSize(),
                 enterTransition = { fadeIn(tween(180)) },
                 exitTransition = { fadeOut(tween(180)) },
@@ -661,22 +689,8 @@ private fun Telas(vm: MainViewModel) {
                     composable(r) {
                         // Só o Explorar tem campo de busca; Início e Biblioteca mostram tudo.
                         val modeState = if (mode == LibraryMode.Buscar) library else browse
-                        if (r == Routes.LIBRARY && !startRouted) {
-                            LaunchedEffect(Unit) {
-                                startRouted = true
-                                nav.navigate(Routes.HOME) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        }
                         when (mode) {
                             LibraryMode.Inicio -> {
-                                // Início é a raiz do tema: voltar daqui sai do app, não cai na biblioteca
-                                // (o destino inicial do grafo), que deixou de ser uma aba.
-                                val activity = androidx.activity.compose.LocalActivity.current
-                                BackHandler { activity?.finish() }
                                 SvHomeScreen(
                                     contentPadding = listPadding,
                                     state = modeState,
@@ -750,14 +764,18 @@ private fun Telas(vm: MainViewModel) {
 
                 composable(Routes.ALBUM, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val id = entry.arguments?.getLong("id")
-                    val tracks = library.allTracks.filter { it.albumId == id }
-                        .sortedWith(compareBy({ it.discNumber ?: 0 }, { it.trackNumber ?: 0 }, { it.title.lowercase() }))
+                    val tracks = remember(library.allTracks, id) {
+                        library.allTracks.filter { it.albumId == id }
+                            .sortedWith(compareBy({ it.discNumber ?: 0 }, { it.trackNumber ?: 0 }, { sortKey(it.title) }))
+                    }
                     Collection(tracks.firstOrNull()?.let { CollectionData(it.album, null, tracks, kind = "album") })
                 }
                 composable(Routes.ARTIST) { entry ->
                     val name = entry.arguments?.getString("name")
-                    val tracks = library.allTracks.filter { it.artist == name }
-                        .sortedWith(compareBy({ it.album.lowercase() }, { it.discNumber ?: 0 }, { it.trackNumber ?: 0 }))
+                    val tracks = remember(library.allTracks, name) {
+                        library.allTracks.filter { it.artist == name }
+                            .sortedWith(compareBy({ sortKey(it.album) }, { it.discNumber ?: 0 }, { it.trackNumber ?: 0 }))
+                    }
                     Collection(if (name == null || tracks.isEmpty()) null else CollectionData(name, null, tracks, kind = "artist"))
                 }
                 composable(Routes.GENRE) { entry ->
@@ -786,7 +804,7 @@ private fun Telas(vm: MainViewModel) {
                         )
                     }
                     // Enquanto as playlists carregam, não volta da tela.
-                    if (data == null && playlists.isEmpty()) return@composable
+                    if (data == null && !playlistsLoaded) return@composable
                     Collection(data)
                 }
 
@@ -819,7 +837,7 @@ private fun Telas(vm: MainViewModel) {
                 composable(Routes.SMARTLIST, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val id = entry.arguments?.getLong("id")
                     val sp = smartPlaylists.firstOrNull { it.id == id }
-                    if (sp == null && smartPlaylists.isEmpty()) return@composable
+                    if (sp == null && !smartPlaylistsLoaded) return@composable
                     Collection(sp?.let {
                         CollectionData(it.name, stringResource(R.string.kind_smart_label), SmartPlaylists.evaluate(it, library.allTracks, playStats, favorites), smart = it, kind = "smart")
                     })
@@ -1001,9 +1019,10 @@ private fun Telas(vm: MainViewModel) {
                             onSleepTimer = { timerSheet = true },
                             onSetShuffle = vm::setShuffleMode,
                         )
+                        val posMs by vm.positionMs.collectAsStateWithLifecycle()
                         val spatialLabel = rememberSpatialLabel(player.audio, settings.spatial, settings.systemSpatial)
                         NowPlayingScreenVidro(
-                            track = t, state = player, shuffleMode = shuffleMode, smartAvailable = SMART_EDITION,
+                            track = t, state = player.copy(positionMs = posMs), shuffleMode = shuffleMode, smartAvailable = SMART_EDITION,
                             isFavorite = t.id in favorites, sourceLabel = source, actions = npActions,
                             visualizer = settings.visualizer, spatialLabel = spatialLabel,
                         )
@@ -1019,10 +1038,11 @@ private fun Telas(vm: MainViewModel) {
                     if (t == null) {
                         LaunchedEffect(Unit) { nav.popBackStack() }
                     } else {
+                        val posMs by vm.positionMs.collectAsStateWithLifecycle()
                         LyricsScreen(
                             track = t,
                             state = lyricsState,
-                            positionMs = player.positionMs,
+                            positionMs = posMs,
                             offsetMs = lyricsOffset,
                             hasFolder = vm.hasLyricsFolder,
                             durationMs = player.durationMs.takeIf { it > 0 } ?: t.durationMs,
@@ -1115,11 +1135,21 @@ private fun Telas(vm: MainViewModel) {
                 coverLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             })
             if (CustomCovers.has(track.albumId)) {
-                add(MenuOption(SonivellTheme.icons.imageRemove, stringResource(R.string.cover_remove)) { CustomCovers.clear(track.albumId) })
+                add(MenuOption(SonivellTheme.icons.imageRemove, stringResource(R.string.cover_remove)) {
+                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        CustomCovers.clear(track.albumId)
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            toast(res.getString(R.string.cover_removed))
+                        }
+                    }
+                })
             }
             add(MenuOption(SonivellTheme.icons.ringtone, stringResource(R.string.set_ringtone)) {
                 if (Ringtones.canWrite(context)) {
-                    toast(res.getString(if (Ringtones.setAsRingtone(context, track)) R.string.ringtone_set else R.string.ringtone_failed))
+                    scope.launch {
+                        val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Ringtones.setAsRingtone(context, track) }
+                        toast(res.getString(if (ok) R.string.ringtone_set else R.string.ringtone_failed))
+                    }
                 } else {
                     toast(res.getString(R.string.ringtone_permission))
                     runCatching { context.startActivity(Ringtones.permissionIntent(context)) }
@@ -1332,8 +1362,13 @@ private fun Telas(vm: MainViewModel) {
             message = stringResource(R.string.backup_restore_confirm),
             confirmLabel = stringResource(R.string.restore),
             onConfirm = {
+                if (restoringBackup) return@ConfirmDialog
+                restoringBackup = true
+                toast(res.getString(R.string.backup_restoring))
                 scope.launch {
-                    if (vm.restoreBackup(uri)) Backup.restart(context)
+                    val ok = vm.restoreBackup(uri)
+                    restoringBackup = false
+                    if (ok) Backup.restart(context)
                     else toast(res.getString(R.string.backup_invalid))
                 }
             },
@@ -1419,10 +1454,13 @@ private fun StarRow(stars: Int, onRate: (Int) -> Unit) {
             val label = pluralStringResource(R.plurals.rating_stars, n, n)
             Box(
                 Modifier
-                    .size(44.dp)
+                    .size(Medidas.toque)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(role = Role.Button, onClickLabel = label) { onRate(n) }
-                    .semantics { contentDescription = label },
+                    .semantics {
+                        contentDescription = label
+                        selected = on
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(if (on) SonivellTheme.icons.starFilled else SonivellTheme.icons.star, null, Modifier.size(26.dp), tint = if (on) c.textPrimary else c.textSecondary)

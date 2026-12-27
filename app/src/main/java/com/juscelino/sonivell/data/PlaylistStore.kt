@@ -33,12 +33,15 @@ class PlaylistStore(context: Context) {
     private val lock = Mutex()
     private val _playlists = MutableStateFlow<List<Playlist>>(emptyList())
     val playlists: StateFlow<List<Playlist>> = _playlists.asStateFlow()
+    private val _loaded = MutableStateFlow(false)
+    val loadedFlow: StateFlow<Boolean> = _loaded.asStateFlow()
     private var loaded = false
 
     suspend fun load() = lock.withLock {
         if (loaded) return@withLock
         _playlists.value = withContext(Dispatchers.IO) { read() }
         loaded = true
+        _loaded.value = true
     }
 
     suspend fun create(name: String, trackIds: List<Long> = emptyList()): Long = edit { list ->
@@ -78,6 +81,7 @@ class PlaylistStore(context: Context) {
         if (!loaded) {
             _playlists.value = withContext(Dispatchers.IO) { read() }
             loaded = true
+            _loaded.value = true
         }
         val (next, result) = change(_playlists.value)
         _playlists.value = next

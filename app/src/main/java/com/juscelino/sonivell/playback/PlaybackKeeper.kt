@@ -31,10 +31,17 @@ class PlaybackKeeper(
     private val tracker = ListenSessionTracker()
     private val sessionStore = SessionStore(prefs)
     private var lastSessionSaveMs = 0L
+    private var lastQueueCount = -1
+    private var lastQueueIndex = -1
+    private var cachedQueueIds: List<Long> = emptyList()
 
     /** Enquanto toca: acompanha a posição (para medir o que foi ouvido) e salva a sessão de tempos em tempos. */
     private val tick = object : Runnable {
         override fun run() {
+            val endsAt = SleepTimerPrefs.read(prefs).endsAtMs
+            if (endsAt != null && System.currentTimeMillis() >= endsAt) {
+                sleepAtTime.run()
+            }
             observe()
             saveSession(force = false)
             handler.postDelayed(this, TICK_MS)
@@ -127,13 +134,25 @@ class PlaybackKeeper(
         val now = System.currentTimeMillis()
         if (!force && now - lastSessionSaveMs < SESSION_SAVE_EVERY_MS) return
         lastSessionSaveMs = now
+        val index = player.currentMediaItemIndex
+        val pos = player.currentPosition.coerceAtLeast(0)
+        val shuffle = player.shuffleModeEnabled
+        val repeat = player.repeatMode
+        // Evita reconstruir/copiar listas enormes de IDs na thread principal a cada 5 s quando a fila não mudou.
+        val queueIds = if (force || count != lastQueueCount || index != lastQueueIndex || cachedQueueIds.isEmpty()) {
+            List(count) { player.getMediaItemAt(it).mediaId.toLongOrNull() }.filterNotNull().also {
+                cachedQueueIds = it
+                lastQueueCount = count
+                lastQueueIndex = index
+            }
+        } else cachedQueueIds
         sessionStore.save(
             SavedSession(
-                queueIds = List(count) { player.getMediaItemAt(it).mediaId.toLongOrNull() }.filterNotNull(),
-                index = player.currentMediaItemIndex,
-                positionMs = player.currentPosition.coerceAtLeast(0),
-                shuffle = player.shuffleModeEnabled,
-                repeatMode = player.repeatMode,
+                queueIds = queueIds,
+                index = index,
+                positionMs = pos,
+                shuffle = shuffle,
+                repeatMode = repeat,
             ),
         )
     }

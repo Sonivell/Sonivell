@@ -158,8 +158,13 @@ class SmartPlaylistStore(context: Context) {
     private val lock = Mutex()
     private val _items = MutableStateFlow<List<SmartPlaylist>>(emptyList())
     val items: StateFlow<List<SmartPlaylist>> = _items.asStateFlow()
+    private val _loaded = MutableStateFlow(false)
+    val loadedFlow: StateFlow<Boolean> = _loaded.asStateFlow()
 
-    suspend fun load() = lock.withLock { _items.value = withContext(Dispatchers.IO) { read() } }
+    suspend fun load() = lock.withLock {
+        _items.value = withContext(Dispatchers.IO) { read() }
+        _loaded.value = true
+    }
 
     /** Cria ou atualiza; devolve o id. */
     suspend fun save(p: SmartPlaylist): Long = lock.withLock {

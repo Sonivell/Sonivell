@@ -42,7 +42,7 @@ fun BlocoDeAtualizacao(estado: EstadoDaAtualizacao, onBuscar: () -> Unit, onBaix
             EstadoDaAtualizacao.EmDia -> R.string.update_current
             EstadoDaAtualizacao.SemConexao -> R.string.update_offline
             EstadoDaAtualizacao.Falhou -> R.string.update_failed
-            is EstadoDaAtualizacao.Pronto -> R.string.update_install_hint
+            is EstadoDaAtualizacao.Pronto -> if (estado.erroInstalador) R.string.update_install_error else R.string.update_install_hint
             else -> null
         }
         if (aviso != null) Text(stringResource(aviso), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = LocalBlocos.current.apoio, style = Textos.apoioMaior)

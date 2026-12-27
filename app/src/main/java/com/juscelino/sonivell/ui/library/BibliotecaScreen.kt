@@ -105,6 +105,7 @@ fun BibliotecaScreen(
     val aba = Abas[tab.coerceIn(Abas.indices)]
     val origem = stringResource(R.string.nav_library)
     val lista = rememberLazyListState()
+    val porId = remember(state.allTracks) { state.allTracks.associateBy { it.id } }
     // Letras do índice lateral: uma por linha da lista, só na ordem alfabética.
     val letras = remember(aba, state) {
         if (!state.alphabetical(aba)) emptyList() else when (aba) {
@@ -132,7 +133,7 @@ fun BibliotecaScreen(
             when {
                 state.loading && state.allTracks.isEmpty() -> parte("lendo", topo = 24.dp) { ListaCarregando() }
                 state.allTracks.isEmpty() -> parte("vazio") { Aviso(stringResource(R.string.library_empty)) }
-                aba == LibraryTab.Tudo -> tudo(state, favorites, playlists, smartPlaylists, actions, onTab)
+                aba == LibraryTab.Tudo -> tudo(state, porId, favorites, playlists, smartPlaylists, actions, onTab)
                 aba == LibraryTab.Musicas -> {
                     parte("aleatorio") {
                         Botao(stringResource(R.string.shuffle_all), actions.onShuffleAll, Modifier.fillMaxWidth(), icone = icons.shuffle)
@@ -199,13 +200,14 @@ private fun LazyListScope.contagem(state: LibraryState, aba: LibraryTab, actions
 
 @Composable
 private fun VerTodos(onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.heightIn(min = Medidas.toque).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.sv_see_all), color = LocalBlocos.current.texto, style = Textos.rotulo.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline))
     }
 }
 
 private fun LazyListScope.tudo(
     state: LibraryState,
+    porId: Map<Long, com.juscelino.sonivell.data.Track>,
     favorites: Set<Long>,
     playlists: List<Playlist>,
     smartPlaylists: List<SmartPlaylist>,
@@ -238,7 +240,6 @@ private fun LazyListScope.tudo(
             ListaVazia(stringResource(R.string.playlists_none), stringResource(R.string.playlists_none_hint), stringResource(R.string.new_playlist), actions.onNewPlaylist)
         }
     }
-    val porId = state.allTracks.associateBy { it.id }
     respiro("playlists")
     items(sortPlaylists(playlists, state.sorts), key = { "pl-${it.id}" }) { p ->
         val faixas = remember(p, state.allTracks) { p.trackIds.mapNotNull(porId::get) }

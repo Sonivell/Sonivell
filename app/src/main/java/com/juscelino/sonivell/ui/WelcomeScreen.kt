@@ -58,24 +58,40 @@ private fun Abertura(fundo: Color, espaco: Dp, botao: @Composable () -> Unit, co
         Column(
             Modifier.widthIn(max = Medidas.larguraMaxima).verticalScroll(rememberScrollState()).heightIn(min = maxHeight).fillMaxWidth()
                 .padding(start = Medidas.margem, end = Medidas.margem, top = 24.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(espaco),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            conteudo()
-            Spacer(Modifier.weight(1f))
-            botao()
+            Column(verticalArrangement = Arrangement.spacedBy(espaco), content = conteudo)
+            Box(Modifier.padding(top = espaco)) { botao() }
         }
     }
 }
 
 /** Primeira tela, antes do acesso aos arquivos: o que o Sonivell lê e que nada sai do aparelho. */
 @Composable
-internal fun PermissionScreen(onRequest: () -> Unit) {
+internal fun PermissionScreen(
+    permanentlyDenied: Boolean = false,
+    onRequest: () -> Unit,
+    onOpenSettings: () -> Unit = onRequest,
+) {
     val icons = SonivellTheme.icons
     IconesDoSistemaEscuros()
-    Abertura(LocalBlocos.current.destaque, 18.dp, { Botao(stringResource(R.string.permission_allow), onRequest, Modifier.fillMaxWidth(), TipoBotao.SobreBloco, altura = 62.dp) }) {
+    Abertura(
+        LocalBlocos.current.destaque,
+        18.dp,
+        {
+            if (permanentlyDenied) {
+                Botao(stringResource(R.string.permission_open_settings), onOpenSettings, Modifier.fillMaxWidth(), TipoBotao.SobreBloco, altura = 62.dp)
+            } else {
+                Botao(stringResource(R.string.permission_allow), onRequest, Modifier.fillMaxWidth(), TipoBotao.SobreBloco, altura = 62.dp)
+            }
+        },
+    ) {
         OndaGrossa(Modifier.padding(top = 26.dp).fillMaxWidth().height(170.dp), voltas = 2, traco = 36.dp)
         Titulo(stringResource(R.string.permission_title), Titulos.abertura, Modifier.padding(top = 12.dp), cor = Bloco.Tinta)
-        Text(stringResource(R.string.permission_message), color = Bloco.Tinta, style = Textos.aviso)
+        Text(
+            stringResource(if (permanentlyDenied) R.string.permission_denied_settings else R.string.permission_message),
+            color = Bloco.Tinta, style = Textos.aviso,
+        )
         Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Ponto(icons.libraryActive, stringResource(R.string.permission_point_audio), stringResource(R.string.permission_point_audio_text))
             Ponto(icons.lockFilled, stringResource(R.string.welcome_point_private), stringResource(R.string.welcome_point_private_text))

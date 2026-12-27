@@ -65,9 +65,9 @@ fun MiniPlayerSonivell(
                 if (isPlaying) icons.pause else icons.play,
                 stringResource(if (isPlaying) R.string.cd_pause else R.string.cd_play),
                 onTogglePlay,
-                lado = 46.dp, icon = 20.dp, canto = 16.dp, fundo = Bloco.Tinta, tinta = Color.White,
+                lado = Medidas.toque, icon = 20.dp, canto = 16.dp, fundo = Bloco.Tinta, tinta = Color.White,
             )
-            BotaoIcone(icons.skipNext, stringResource(R.string.cd_next), onNext, lado = 44.dp, fundo = Color.Transparent, tinta = Bloco.Tinta)
+            BotaoIcone(icons.skipNext, stringResource(R.string.cd_next), onNext, lado = Medidas.toque, fundo = Color.Transparent, tinta = Bloco.Tinta)
         }
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(progress.coerceIn(0f, 1f)).height(3.dp).background(Bloco.Tinta))
     }

@@ -148,7 +148,7 @@ fun Botao(texto: String, onClick: () -> Unit, modifier: Modifier = Modifier, tip
         TipoBotao.Neutro -> c.cartao to c.texto
         TipoBotao.Perigo -> c.cartao to c.perigo
     }
-    val tinta = corDoTexto ?: corTipo
+    val tinta = (corDoTexto ?: corTipo).let { if (ativo) it else it.copy(alpha = it.alpha * 0.5f) }
     Row(
         modifier
             .heightIn(min = altura)
@@ -182,7 +182,7 @@ fun BotaoIcone(
             .size(lado)
             .clip(RoundedCornerShape(canto))
             .background(fundo)
-            .clickable(role = Role.Button, onClickLabel = descricao, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icone, descricao, Modifier.size(icon), tint = tinta) }
 }
@@ -252,7 +252,7 @@ fun Filtro(texto: String, ligado: Boolean, modifier: Modifier = Modifier, fundo:
     val c = LocalBlocos.current
     Box(
         modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = Medidas.toque)
             .clip(RoundedCornerShape(Medidas.cantoChip))
             .background(if (ligado) c.destaque else fundo)
             .selectable(selected = ligado, role = Role.Tab, onClick = onClick)
